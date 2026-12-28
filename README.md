@@ -14,7 +14,9 @@ To prototyp. Modele pozostają na Twoim komputerze i nie są nigdzie wysyłane.
 | B, potem litera | wybór pędzla |
 | Shift / Alt / Ctrl | wygładź / odwróć pędzel / maskuj |
 | S, U, O + ruch | rozmiar, siła, twardość |
-| X | symetria |
+| X, I | symetria, odwrotność (wypukłe / wklęsłe) |
+| Alt | chwilowa odwrotność |
+| Boczny przycisk pióra | przesuwanie widoku |
 | Ctrl+D / Ctrl+R | Divide / Remesh |
 | Ctrl+Z / Shift+Ctrl+Z | cofnij / ponów |
 | Ctrl+S | zapisz OBJ |
@@ -24,7 +26,7 @@ Na Macu działa też Cmd.
 ## Możliwości
 
 - OBJ: wczytywanie i zapis w oryginalnej skali; STL do druku 3D
-- 13 pędzli, maska i własne pędzle (tekstura z obrazu, rysowany profil, stempel)
+- 13 pędzli, maska i własne pędzle (tekstura z obrazu, rysowany profil, stempel), eksport do PNG
 - modele do 5 mln ścian
 
 ## Wacom na Windows
@@ -33,4 +35,4 @@ Jeśli panel „Pióro” pokazuje „Mysz”, włącz „Użyj Windows Ink” w
 
 ## Kod
 
-Źródła są w `src/`. `python3 build.py` składa je w `index.html`, a `node src/test.js` uruchamia testy silnika.
+Źródła są w `src/`, tekstury w `assets/`. `python3 build.py` składa je w `index.html`, a `node src/test.js` uruchamia testy silnika.

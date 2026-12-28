@@ -24,7 +24,7 @@ class Mesh {
     this.mask = o.mask || new Float32Array(this.nv);
     this.uv = o.uv || null; this.fuv = o.fuv || null;
     this.grp = o.grp || null; this.grpNames = o.grpNames || null;
-    this.ord = o.ord || null; this.clean = !!o.clean; this.ready = false;
+    this.ord = o.ord || null; this.tuv = null; this.clean = !!o.clean; this.ready = false;
   }
   build() { if (!this.nL) this.initOrder(); this.buildTopo(); this.buildGeom(); this.ready = true; return this; }
   strip() { // zostaje tylko to, czego nie da się szybko odtworzyć (undo)
@@ -37,6 +37,7 @@ class Mesh {
     let nt = 0; for (let f = 0; f < nf; f++) nt += F[f*4+3] !== NONE ? 2 : 1;
     const T = new Uint32Array(nt*3); let k = 0;
     for (let f = 0; f < nf*4; f += 4) { const a = F[f], c = F[f+2], d = F[f+3]; T[k++] = a; T[k++] = F[f+1]; T[k++] = c; if (d !== NONE) { T[k++] = a; T[k++] = c; T[k++] = d; } }
+    let U = null; if (this.fuv) { const fu = this.fuv; U = new Uint32Array(nt*3); let q = 0; for (let f = 0; f < nf*4; f += 4) { U[q++] = fu[f]; U[q++] = fu[f+1]; U[q++] = fu[f+2]; if (F[f+3] !== NONE) { U[q++] = fu[f]; U[q++] = fu[f+2]; U[q++] = fu[f+3]; } } }
     this.nBox = null; const b = this.bbox(), sc = 1023.99/(Math.max(b[3]-b[0],b[4]-b[1],b[5]-b[2])||1)/3;
     const sp = new Uint32Array(1024); for (let i = 0; i < 1024; i++) for (let j = 0; j < 10; j++) if (i>>j&1) sp[i] |= 1<<(3*j);
     let C = new Uint32Array(nt), O = new Uint32Array(nt), C2 = new Uint32Array(nt), O2 = new Uint32Array(nt);
@@ -55,12 +56,18 @@ class Mesh {
     const re = new Uint32Array(nv).fill(NONE), nT = new Uint32Array(nt*3), v0 = new Uint32Array(this.nn), v1 = new Uint32Array(this.nn); let n = 0;
     for (const l of leaves) { v0[l] = n; for (let t = this.nS[l], e = t+this.nC[l]; t < e; t++) { const o = O[t]*3; for (let j = 0; j < 3; j++) { const v = T[o+j]; if (re[v] === NONE) re[v] = n++; nT[t*3+j] = re[v]; } } v1[l] = n; }
     for (let v = 0; v < nv; v++) if (re[v] === NONE) re[v] = n++;
+    if (U) { const nU = new Uint32Array(nt*3); for (let t = 0; t < nt; t++) { const o = O[t]*3; nU[t*3] = U[o]; nU[t*3+1] = U[o+1]; nU[t*3+2] = U[o+2]; } this.tuv = nU; }
     this.tris = nT; this.nt = nt; this.nV0 = v0; this.nV1 = v1;
     const Q = new Float32Array(nv*3), M = new Float32Array(nv), ord = new Uint32Array(nv);
     for (let v = 0; v < nv; v++) { const r = re[v]; Q[r*3] = P[v*3]; Q[r*3+1] = P[v*3+1]; Q[r*3+2] = P[v*3+2]; M[r] = this.mask[v]; ord[r] = this.ord ? this.ord[v] : v; }
     const G = new Uint32Array(nf*4); for (let i = 0; i < nf*4; i++) G[i] = F[i] === NONE ? NONE : re[F[i]];
     this.pos = Q; this.mask = M; this.ord = ord; this.faces = G;
   }
+  /* UV na punkt; na szwach dokładamy kopie punktów (src mówi, czyje to kopie). Porównujemy wartości, nie indeksy. */
+  splitUV() { const { nv, tris: T, tuv: U, uv } = this, A = new Buf(Float32Array,nv*2+1024), src = new Buf(Uint32Array,1024), nxt = new Buf(Int32Array,1024), has = new Uint8Array(nv), head = new Int32Array(nv).fill(-1), I = new Uint32Array(T.length); A.n = nv*2; const E = 2e-6;
+    for (let i = 0; i < T.length; i++) { const v = T[i], k = U[i], a = k === NONE ? 0 : uv[k*2], b = k === NONE ? 0 : uv[k*2+1]; if (!has[v]) { has[v] = 1; A.a[v*2] = a; A.a[v*2+1] = b; I[i] = v; continue; } if (Math.abs(A.a[v*2]-a) < E && Math.abs(A.a[v*2+1]-b) < E) { I[i] = v; continue; }
+      let e = head[v]; while (e >= 0 && !(Math.abs(A.a[(nv+e)*2]-a) < E && Math.abs(A.a[(nv+e)*2+1]-b) < E)) e = nxt.a[e]; if (e < 0) { e = src.n; src.p1(v); nxt.p1(head[v]); head[v] = e; A.p1(a); A.p1(b); } I[i] = nv+e; }
+    return { uv: A.done(), src: src.done(), tris: I }; }
   buildTopo() {
     const { faces: F, nf, nv, nt, tris: T, nn } = this, k = nt*3, S = new Uint32Array(nv+1); let nc = 0;
     for (let i = 0; i < k; i++) S[T[i]+1]++; for (let i = 0; i < nv; i++) S[i+1] += S[i];
