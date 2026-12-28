@@ -1,0 +1,36 @@
+# Glina
+
+Rzeźbienie 3D w przeglądarce: pędzle w stylu ZBrusha, nawigacja jak w Cinema 4D, obsługa nacisku pióra.
+
+**Uruchom:** https://toniefer.github.io/glina/ (Chrome, Mac lub PC). Możesz też pobrać `index.html` i otworzyć go bez internetu.
+
+To prototyp. Modele pozostają na Twoim komputerze i nie są nigdzie wysyłane.
+
+## Najważniejsze skróty
+
+| Klawisz | Działanie |
+|---|---|
+| 1, 2, 3 + pociągnięcie | przesuń, zoom, obrót |
+| B, potem litera | wybór pędzla |
+| Shift / Alt / Ctrl | wygładź / odwróć pędzel / maskuj |
+| S, U, O + ruch | rozmiar, siła, twardość |
+| X | symetria |
+| Ctrl+D / Ctrl+R | Divide / Remesh |
+| Ctrl+Z / Shift+Ctrl+Z | cofnij / ponów |
+| Ctrl+S | zapisz OBJ |
+
+Na Macu działa też Cmd.
+
+## Możliwości
+
+- OBJ: wczytywanie i zapis w oryginalnej skali; STL do druku 3D
+- 13 pędzli, maska i własne pędzle (tekstura z obrazu, rysowany profil, stempel)
+- modele do 5 mln ścian
+
+## Wacom na Windows
+
+Jeśli panel „Pióro” pokazuje „Mysz”, włącz „Użyj Windows Ink” w ustawieniach tabletu i odśwież stronę.
+
+## Kod
+
+Źródła są w `src/`. `python3 build.py` składa je w `index.html`, a `node src/test.js` uruchamia testy silnika.

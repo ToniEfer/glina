@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Glina</title>
+<style>
+:root{--bg:#27292b;--pan:#2f3234;--in:#1f2122;--ln:#3c4043;--tx:#dcdedf;--mu:#a0a6aa;--ac:#e07a45;--acd:#5b3a2a;color-scheme:dark}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+body{height:100vh;overflow:hidden;background:var(--bg);color:var(--tx);font:13px/1.35 "Segoe UI",-apple-system,"Helvetica Neue",sans-serif;display:grid;grid-template:44px minmax(0,1fr)/92px minmax(0,1fr) 232px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+kbd{font:inherit;font-size:11px;color:var(--mu)}
+body>header{grid-column:1/-1;display:flex;align-items:center;gap:4px;padding:0 10px;border-bottom:1px solid var(--ln);background:var(--pan);white-space:nowrap}
+body>header>strong{font-size:15px;font-weight:650;color:var(--ac);padding:0 8px 0 4px}
+header .h{height:30px;padding:0 9px;border-radius:4px}header .h:hover:enabled{background:var(--ln)}
+#name{color:var(--mu);overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 160px;padding:0 6px}
+#shelf{display:flex;gap:6px;flex:1 1 380px;min-width:0;max-width:680px;margin-left:auto}#shelf .sl{flex:1;min-width:84px}#shelf .tg{width:auto;flex:none}
+.menu{position:relative}.menu div{display:none;position:absolute;top:100%;left:0;background:var(--pan);border:1px solid var(--ln);border-radius:5px;padding:4px;z-index:9}.menu:hover div,.menu:focus-within div{display:grid}.menu div button{padding:7px 16px;text-align:left;border-radius:3px}.menu div button:hover{background:var(--ln)}
+#brushes{border-right:1px solid var(--ln);background:var(--pan);display:flex;flex-direction:column;min-height:0}#blist{flex:1;min-height:0;overflow-y:auto;padding:4px;display:flex;flex-direction:column;gap:1px;scrollbar-width:thin;scrollbar-color:#565c60 transparent}
+#bnew{border-top:1px solid var(--ln);padding:4px;display:grid;gap:3px}#bnew button{height:28px;border-radius:4px;background:#42474a}#bnew button:hover{background:#50565a}.br.own span{max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.br.own:first-of-type{margin-top:6px}.br img{width:26px;height:26px;border-radius:3px;margin-bottom:2px}.br.on img{outline:1.5px solid var(--ac)}
+#ed{position:absolute;left:10px;top:50px;bottom:34px;width:248px;background:var(--pan);border:1px solid var(--ln);border-radius:8px;box-shadow:0 10px 30px #0006;display:flex;flex-direction:column;z-index:4;overflow:hidden}#ed>header{display:flex;justify-content:space-between;padding:8px 8px 8px 12px;font-weight:650;border-radius:0}#edx{padding:4px 10px;border-radius:4px;background:#42474a}#edb{overflow-y:auto;scrollbar-width:thin;scrollbar-color:#565c60 transparent}#edb section:empty{display:none}
+.sel{display:grid;grid-template-columns:76px 1fr;align-items:center}.sel input,.sel select{height:28px;min-width:0;width:100%;background:var(--in);border:0;border-radius:4px;color:inherit;font:inherit;padding:0 6px;user-select:text}
+.alph{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.alph button{aspect-ratio:1;border-radius:4px;background:var(--in);overflow:hidden;color:var(--mu)}.alph img{width:100%;height:100%;display:block}.alph .on{box-shadow:0 0 0 2px var(--ac);color:#fff}.prof{width:100%;height:78px;background:var(--in);border-radius:4px;cursor:crosshair;touch-action:none;display:block}
+.br{display:grid;justify-items:center;padding:3px 0 4px;border-radius:4px;flex:1 0 46px;max-height:58px;align-content:center;color:var(--mu)}
+.br svg{width:42px;height:24px}.br path{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}.br .f{stroke:none;fill:currentColor;opacity:.13}
+.br span{font-size:11px;line-height:1.1}.br:hover{color:var(--tx);background:#383c3f}.br.on{color:#fff;background:var(--acd)}.br.on path{stroke:var(--ac)}.br.on .f{fill:var(--ac);opacity:.3}
+#view{position:relative;overflow:hidden;background:#555}#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#cur{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;color:#fff}#cur.mask{color:#1b1d1f}#cur.smooth{color:#8fd0ff}#cur.inv{color:var(--ac)}
+#cur polygon{fill:none;stroke:currentColor;stroke-width:1.5}#ring2{opacity:.45}#ring3{opacity:.35;stroke-dasharray:4 4}#dot{fill:currentColor}
+#pivot{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border:1.5px solid #fff;border-radius:50%;pointer-events:none;box-shadow:0 0 0 1px #0006}
+#navs{position:absolute;right:10px;top:10px;display:flex;gap:4px}#navs button{width:38px;height:38px;border-radius:5px;background:#27292bd9;display:grid;place-items:center;touch-action:none;position:relative}#navs svg{width:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}#navs button.on{background:var(--ac);color:#1c1411}#navs [data-nav]{cursor:grab}#navs small{position:absolute;right:3px;bottom:1px;font-size:10px;opacity:.75}
+#views{position:absolute;left:10px;top:10px;display:flex;background:#27292bd9;border-radius:5px;overflow:hidden}#views button{padding:6px 10px;color:var(--mu)}#views button:hover,#views button.on{color:#fff}#views button.on{box-shadow:inset 0 -2px var(--ac)}
+#hint{position:absolute;left:12px;bottom:10px;color:#e8eaeb;font-size:12px;pointer-events:none;text-shadow:0 1px 2px #000a}#hint b{font-weight:650}
+#side{border-left:1px solid var(--ln);background:var(--pan);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--ln) transparent}
+section{padding:10px 12px 12px;border-bottom:1px solid var(--ln);display:grid;gap:6px}h2{font-size:13px;font-weight:650}
+.sl{position:relative;height:28px;background:var(--in);border-radius:4px;overflow:hidden;display:flex;align-items:center;justify-content:space-between;padding:0 8px;gap:6px;cursor:ew-resize;touch-action:none}.sl i{position:absolute;inset:0;background:#4a4f53;transform-origin:0 0}.sl span,.sl b{position:relative;font-weight:400;white-space:nowrap}.sl span{overflow:hidden;text-overflow:ellipsis}.sl b{font-variant-numeric:tabular-nums}
+.tg{display:flex;align-items:center;gap:8px;height:26px;width:100%;text-align:left;white-space:nowrap}.tg i{width:14px;height:14px;border:1.5px solid var(--mu);border-radius:3px;flex:none}.tg[aria-pressed=true] i{background:var(--ac);border-color:var(--ac);box-shadow:inset 0 0 0 2px var(--pan)}
+.bt{height:30px;border-radius:4px;background:#42474a;padding:0 10px;flex:1}.bt:hover{background:#50565a}.bt.w{width:100%;display:flex;justify-content:space-between;align-items:center}.row{display:flex;gap:6px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px}dt{color:var(--mu)}dd{text-align:right;font-variant-numeric:tabular-nums}.warn{color:#f0b060}
+.pen{position:relative;height:24px;border-radius:4px;background:var(--in);overflow:hidden;display:flex;align-items:center;padding:0 8px}.pen i{position:absolute;inset:0;background:var(--acd);transform:scaleX(0);transform-origin:0 0}.pen span{position:relative}
+.mats{display:flex;gap:8px;padding:2px}.mt{width:32px;height:32px;border-radius:50%}.mt.on{box-shadow:0 0 0 2px var(--pan),0 0 0 4px var(--ac)}.m0{background:radial-gradient(circle at 35% 28%,#e0b698,#8d6450 60%,#45302a)}.m1{background:radial-gradient(circle at 35% 28%,#f2a08c,#a93524 45%,#3d0f0e)}.m2{background:radial-gradient(circle at 35% 28%,#dcdedf,#86898c 55%,#35383b)}.m3{background:radial-gradient(circle at 35% 28%,#fff 4%,#5a5d61 22%,#17181a)}.m4{background:repeating-linear-gradient(12deg,#eee 0 4px,#222 4px 8px)}
+.num input{width:72px;height:28px;background:var(--in);border:0;border-radius:4px;color:inherit;font:inherit;padding:0 6px;margin:0 4px;user-select:text}
+#pop{position:absolute;display:grid;grid-template-columns:repeat(5,82px);gap:2px;background:var(--pan);border:1px solid var(--ln);border-radius:8px;padding:6px;box-shadow:0 10px 30px #0008;z-index:5}#pop .br{position:relative;height:58px;max-height:none}#pop kbd{position:absolute;right:6px;top:3px}
+#toast{position:absolute;left:50%;bottom:36px;transform:translate(-50%,8px);background:#1d1f20f2;padding:9px 14px;border-radius:6px;opacity:0;transition:.15s;pointer-events:none;max-width:80%;text-align:center}#toast.on{opacity:1;transform:translate(-50%,0)}
+#busy{position:absolute;inset:0;display:grid;place-items:center;background:#0005;z-index:8}#busy>div{background:#1d1f20;padding:14px 20px;border-radius:6px;display:grid;gap:10px;min-width:220px}#busy b{height:4px;border-radius:2px;background:#3c4043;overflow:hidden}#busy i{display:block;height:100%;background:var(--ac);transform-origin:0 0;transform:scaleX(0);transition:transform .2s}
+#perf{position:absolute;right:12px;bottom:10px;font-size:12px;color:#e8eaeb;pointer-events:none;text-shadow:0 1px 2px #000a;font-variant-numeric:tabular-nums}
+#restore{position:absolute;left:50%;top:58px;transform:translateX(-50%);background:#1d1f20f2;border-radius:6px;padding:8px 8px 8px 14px;display:flex;gap:8px;align-items:center;white-space:nowrap}#restore .bt{flex:none}
+dialog{margin:auto;background:var(--pan);color:inherit;border:1px solid var(--ln);border-radius:8px;padding:20px 24px;width:min(760px,92vw)}dialog::backdrop{background:#0008}dialog h2{font-size:16px;margin-bottom:12px}dialog h3{font-size:13px;font-weight:650;margin:0 0 6px}dialog .c{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px 28px}dialog dl{gap:4px 14px}dialog dt{color:var(--tx);white-space:nowrap}dialog dd{text-align:left;color:var(--mu)}dialog p{margin:16px 0;color:var(--mu)}
+body.clean{grid-template:0 minmax(0,1fr)/0 minmax(0,1fr) 0}body.clean>header,body.clean #brushes,body.clean #side{visibility:hidden;overflow:hidden;padding:0;border:0}
+#fatal{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:20}
+@media(max-width:1180px){#perf{bottom:30px}#name,#saveas{display:none}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><strong>Glina</strong><div class="menu"><button class="h">Nowy</button><div><button data-new="sphere">Kula</button><button data-new="cube">Sześcian</button><button data-new="cylinder">Walec</button></div></div>
+<button class="h" id="open" title="Ctrl+O albo przeciągnij plik na okno">Otwórz OBJ</button><button class="h" id="save" title="Ctrl+S">Zapisz</button><button class="h" id="saveas" title="Ctrl+Shift+S">Zapisz jako</button>
+<button class="h" id="undo" title="Ctrl+Z" disabled>Cofnij</button><button class="h" id="redo" title="Ctrl+Shift+Z" disabled>Ponów</button><span id="name"></span><div id="shelf"></div><button class="h" id="hlp" title="?">Skróty</button></header>
+<nav id="brushes" aria-label="Pędzle"><div id="blist"></div><div id="bnew"><button id="badd" title="Tworzy własny pędzel na bazie aktywnego">+ Nowy</button><button id="bload" title="Obraz PNG/JPG jako tekstura albo plik .glina. Możesz też przeciągnąć je na okno.">Wczytaj</button></div></nav>
+<main id="view"><canvas id="cv"></canvas>
+<svg id="cur" aria-hidden="true"><polygon id="ring" visibility="hidden"/><polygon id="ring2" visibility="hidden"/><polygon id="ring3" visibility="hidden"/><circle id="dot" r="2" visibility="hidden"/></svg><div id="pivot" hidden></div>
+<div id="views"><button data-v="persp" title="F1">Perspektywa</button><button data-v="top" title="F2">Góra</button><button data-v="right" title="F3">Prawo</button><button data-v="front" title="F4">Przód</button></div>
+<div id="navs"><button data-nav="move" title="Przesuń (przytrzymaj 1)" aria-label="Przesuń"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg><small>1</small></button><button data-nav="zoom" title="Przybliż (przytrzymaj 2)" aria-label="Przybliż"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6M10 7.500v5M7.500 10h5"/></svg><small>2</small></button><button data-nav="rotate" title="Obróć (przytrzymaj 3)" aria-label="Obróć"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.500-5.800M18 2v4.500h-4.500"/></svg><small>3</small></button><button id="fit" title="Pokaż całość (H)" aria-label="Pokaż całość"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
+<div id="hint">Przytrzymaj <b>1</b> przesuń, <b>2</b> zoom, <b>3</b> obrót. <b>Shift</b> wygładza, <b>Alt</b> odwraca, <b>Ctrl</b> maskuje, <b>B</b> pędzle</div>
+<div id="ed" hidden><header>Edytor pędzla<button id="edx">Gotowe</button></header><div id="edb"></div></div><div id="pop" hidden></div><div id="restore" hidden>Autozapis: <span></span><button class="bt">Przywróć</button><button class="bt">Pomiń</button></div><div id="toast" role="status"></div><div id="perf"></div><div id="busy" hidden><div><span></span><b><i></i></b></div></div></main>
+<aside id="side"></aside><input type="file" id="file" accept=".obj" hidden><input type="file" id="bfile" accept="image/*,.glina,.json" multiple hidden><input type="file" id="afile" accept="image/*" hidden>
+<dialog id="help"><h2>Skróty</h2><div class="c">
+<div><h3>Nawigacja jak w C4D</h3><dl><dt>1 + pociągnięcie</dt><dd>przesuń widok</dd><dt>2 + pociągnięcie</dt><dd>zoom do punktu pod kursorem</dd><dt>3 + pociągnięcie</dt><dd>obrót wokół punktu pod kursorem</dd><dt>F1, F2, F3, F4</dt><dd>perspektywa, góra, prawo, przód</dd><dt>H</dt><dd>pokaż cały model</dd><dt>Prawy przycisk</dt><dd>obrót</dd><dt>Środkowy, kółko</dt><dd>przesuń, zoom</dd></dl></div>
+<div><h3>Rzeźbienie</h3><dl><dt>B, potem litera</dt><dd>wybór pędzla</dd><dt>Shift</dt><dd>wygładzanie</dd><dt>Alt, gumka pióra</dt><dd>odwrócenie pędzla</dd><dt>S, U, O + ruch</dt><dd>rozmiar, siła, twardość</dd><dt>[ i ]</dt><dd>rozmiar skokowo</dd><dt>X</dt><dd>symetria</dd><dt>Własny pędzel</dt><dd>kliknij aktywny, żeby edytować</dd></dl></div>
+<div><h3>Maska</h3><dl><dt>Ctrl + malowanie</dt><dd>maskuj</dd><dt>Ctrl Alt + malowanie</dt><dd>odmaskuj</dd><dt>Ctrl + dotknięcie tła</dt><dd>odwróć maskę</dd><dt>Ctrl + ruch po tle</dt><dd>wyczyść maskę</dd></dl></div>
+<div><h3>Plik i siatka</h3><dl><dt>Ctrl Z, Ctrl Shift Z</dt><dd>cofnij, ponów</dd><dt>Ctrl S, Ctrl O</dt><dd>zapisz, otwórz</dd><dt>Ctrl D</dt><dd>Divide</dd><dt>Ctrl R</dt><dd>Remesh</dd><dt>W, G</dt><dd>krawędzie, podłoga</dd><dt>Tab</dt><dd>ukryj panele</dd></dl></div></div>
+<p>Na Macu działa Cmd i Ctrl, a F1–F4 mogą wymagać klawisza fn. Jeśli na Windows pióro jest widoczne jako „Mysz”, włącz „Użyj Windows Ink” w ustawieniach tabletu Wacom i odśwież stronę.</p><button class="bt" autofocus>Zamknij</button></dialog>
+<div id="fatal" hidden>Ta przeglądarka nie obsługuje WebGL2. Otwórz plik w Chrome.</div>
+<script id="core">
+/* ============================================================
+   GLINA / rdzeń: siatka, BVH, OBJ, Divide, Remesh, pędzle
+   Bez zależności od DOM, więc da się przenieść do Electrona/workera.
+   ============================================================ */
+const NONE = 0xFFFFFFFF, MAXF = 5000000;
+
+class Buf { // rosnąca tablica typowana; zwykłe tablice JS nie znoszą milionów elementów
+  constructor(T, n = 65536) { this.a = new T(n); this.n = 0; }
+  need(k) { if (this.n+k > this.a.length) { const b = new this.a.constructor(Math.max(this.a.length*2,this.n+k)); b.set(this.a); this.a = b; } }
+  p1(x) { if (this.n === this.a.length) this.need(1); this.a[this.n++] = x; }
+  p3(x,y,z) { if (this.n+3 > this.a.length) this.need(3); const a = this.a, n = this.n; a[n] = x; a[n+1] = y; a[n+2] = z; this.n = n+3; }
+  p4(x,y,z,w) { if (this.n+4 > this.a.length) this.need(4); const a = this.a, n = this.n; a[n] = x; a[n+1] = y; a[n+2] = z; a[n+3] = w; this.n = n+4; }
+  done() { return this.a.slice(0,this.n); }
+}
+const CH = 4096, CLUSTER = 24576; // porcja wysyłki na GPU, porcja rysowania
+
+class Mesh {
+  /* faces: 4 indeksy na ścianę, trójkąt ma NONE na końcu.
+     Po build() trójkąty i punkty leżą w pamięci w kolejności przestrzennej,
+     a ord pamięta oryginalną kolejność punktów na potrzeby zapisu. */
+  constructor(pos, faces, o = {}) {
+    this.pos = pos; this.faces = faces;
+    this.nv = pos.length / 3; this.nf = faces.length / 4;
+    this.mask = o.mask || new Float32Array(this.nv);
+    this.uv = o.uv || null; this.fuv = o.fuv || null;
+    this.grp = o.grp || null; this.grpNames = o.grpNames || null;
+    this.ord = o.ord || null; this.clean = !!o.clean; this.ready = false;
+  }
+  build() { if (!this.nL) this.initOrder(); this.buildTopo(); this.buildGeom(); this.ready = true; return this; }
+  strip() { // zostaje tylko to, czego nie da się szybko odtworzyć (undo)
+    for (const k of ['triN','nrm','vtS','vt','nbS','nb','nbB','bnd','nBox','nD','nX','triLeaf','q','vSt','sSt','acc','acl','vl','hit','pend','anc','cl','cone','leafCl','chunk','lod']) this[k] = null;
+    this.ready = false;
+  }
+  /* ---------- kolejność przestrzenna + drzewo (LBVH po kodach Mortona) ---------- */
+  initOrder() {
+    const { faces: F, nf, nv, pos: P } = this, LEAF = 48;
+    let nt = 0; for (let f = 0; f < nf; f++) nt += F[f*4+3] !== NONE ? 2 : 1;
+    const T = new Uint32Array(nt*3); let k = 0;
+    for (let f = 0; f < nf*4; f += 4) { const a = F[f], c = F[f+2], d = F[f+3]; T[k++] = a; T[k++] = F[f+1]; T[k++] = c; if (d !== NONE) { T[k++] = a; T[k++] = c; T[k++] = d; } }
+    this.nBox = null; const b = this.bbox(), sc = 1023.99/(Math.max(b[3]-b[0],b[4]-b[1],b[5]-b[2])||1)/3;
+    const sp = new Uint32Array(1024); for (let i = 0; i < 1024; i++) for (let j = 0; j < 10; j++) if (i>>j&1) sp[i] |= 1<<(3*j);
+    let C = new Uint32Array(nt), O = new Uint32Array(nt), C2 = new Uint32Array(nt), O2 = new Uint32Array(nt);
+    for (let t = 0; t < nt; t++) { const x = T[t*3]*3, y = T[t*3+1]*3, z = T[t*3+2]*3; O[t] = t;
+      C[t] = sp[(P[x]+P[y]+P[z]-3*b[0])*sc|0] | sp[(P[x+1]+P[y+1]+P[z+1]-3*b[1])*sc|0]<<1 | sp[(P[x+2]+P[y+2]+P[z+2]-3*b[2])*sc|0]<<2; }
+    for (let s = 0; s < 30; s += 10) { const H = new Uint32Array(1025); for (let i = 0; i < nt; i++) H[(C[i]>>>s&1023)+1]++; for (let i = 0; i < 1024; i++) H[i+1] += H[i];
+      for (let i = 0; i < nt; i++) { const c = C[i], j = H[c>>>s&1023]++; C2[j] = c; O2[j] = O[i]; } [C,C2] = [C2,C]; [O,O2] = [O2,O]; }
+    C2 = O2 = null;
+    const nL = new Buf(Uint32Array), nS = new Buf(Uint32Array), nC = new Buf(Uint32Array), nP = new Buf(Uint32Array);
+    const node = (s,c,p) => { nL.p1(0); nS.p1(s); nC.p1(c); nP.p1(p); }; node(0,nt,0); const st = [0], leaves = [];
+    while (st.length) { const i = st.pop(), s = nS.a[i], c = nC.a[i]; if (c <= LEAF) { leaves.push(i); continue; }
+      const x = C[s]^C[s+c-1]; let m = s+(c>>1);
+      if (x) { const bit = 1<<(31-Math.clz32(x)); let lo = s, hi = s+c-1; while (lo+1 < hi) { const q = (lo+hi)>>1; if (C[q]&bit) hi = q; else lo = q; } m = hi; }
+      const l = nL.n; nL.a[i] = l; node(s,m-s,i); node(m,s+c-m,i); st.push(l+1,l); }
+    this.nL = nL.done(); this.nS = nS.done(); this.nC = nC.done(); this.nP = nP.done(); this.nn = this.nL.length;
+    const re = new Uint32Array(nv).fill(NONE), nT = new Uint32Array(nt*3), v0 = new Uint32Array(this.nn), v1 = new Uint32Array(this.nn); let n = 0;
+    for (const l of leaves) { v0[l] = n; for (let t = this.nS[l], e = t+this.nC[l]; t < e; t++) { const o = O[t]*3; for (let j = 0; j < 3; j++) { const v = T[o+j]; if (re[v] === NONE) re[v] = n++; nT[t*3+j] = re[v]; } } v1[l] = n; }
+    for (let v = 0; v < nv; v++) if (re[v] === NONE) re[v] = n++;
+    this.tris = nT; this.nt = nt; this.nV0 = v0; this.nV1 = v1;
+    const Q = new Float32Array(nv*3), M = new Float32Array(nv), ord = new Uint32Array(nv);
+    for (let v = 0; v < nv; v++) { const r = re[v]; Q[r*3] = P[v*3]; Q[r*3+1] = P[v*3+1]; Q[r*3+2] = P[v*3+2]; M[r] = this.mask[v]; ord[r] = this.ord ? this.ord[v] : v; }
+    const G = new Uint32Array(nf*4); for (let i = 0; i < nf*4; i++) G[i] = F[i] === NONE ? NONE : re[F[i]];
+    this.pos = Q; this.mask = M; this.ord = ord; this.faces = G;
+  }
+  buildTopo() {
+    const { faces: F, nf, nv, nt, tris: T, nn } = this, k = nt*3, S = new Uint32Array(nv+1); let nc = 0;
+    for (let i = 0; i < k; i++) S[T[i]+1]++; for (let i = 0; i < nv; i++) S[i+1] += S[i];
+    const cur = S.slice(), VT = new Uint32Array(k); for (let t = 0, i = 0; t < nt; t++) for (let j = 0; j < 3; j++) VT[cur[T[i++]]++] = t;
+    this.vtS = S; this.vt = VT;
+    // sąsiedzi po krawędziach wielokątów (bez przekątnych)
+    const fs = new Uint32Array(nv+1); for (let i = 0; i < nf*4; i++) if (F[i] !== NONE) { fs[F[i]+1]++; nc++; } for (let i = 0; i < nv; i++) fs[i+1] += fs[i];
+    const c2 = fs.slice(), vc = new Uint32Array(nc*2); // para (poprzedni, następny)
+    for (let f = 0; f < nf*4; f += 4) { const m = F[f+3] === NONE ? 3 : 4; for (let c = 0; c < m; c++) { const j = c2[F[f+c]]++; vc[j*2] = F[f+(c ? c-1 : m-1)]; vc[j*2+1] = F[f+(c === m-1 ? 0 : c+1)]; } }
+    const nbS = new Uint32Array(nv+1), tmp = new Uint32Array(nc*2), cnt = new Uint8Array(nc*2), bnd = new Uint8Array(nv); let st = null, n = 0, be = 0;
+    for (let v = 0; v < nv; v++) { const s0 = n, a = fs[v]*2, e = fs[v+1]*2; nbS[v] = n;
+      if (e-a < 48) for (let j = a; j < e; j++) { const w = vc[j]; let q = s0; while (q < n && tmp[q] !== w) q++; if (q < n) cnt[q]++; else { tmp[n] = w; cnt[n++] = 1; } }
+      else { st = st || new Int32Array(nv).fill(-1); for (let j = a; j < e; j++) { const w = vc[j]; if (st[w] >= s0) cnt[st[w]]++; else { st[w] = n; tmp[n] = w; cnt[n++] = 1; } } }
+      for (let j = s0; j < n; j++) if (cnt[j] === 1) { bnd[v] = 1; be++; } }
+    nbS[nv] = n; this.nbS = nbS; this.nb = tmp.slice(0,n); this.nbB = cnt.slice(0,n); this.bnd = bnd; this.boundaryEdges = be/2;
+    this.triN = new Float32Array(nt*3); this.nrm = new Float32Array(nv*3);
+    this.q = new Uint32Array(nv); this.vSt = new Uint32Array(nv); this.stamp = 0; this.sSt = new Uint32Array(nv);
+    this.acc = new Float32Array(nv*4); this.acl = new Uint32Array(nv); this.nacl = 0; this.vl = new Uint32Array(nv);
+    this.nBox = new Float32Array(nn*6); this.nD = new Uint8Array(nn); this.nX = new Uint32Array(nn); this.xs = 0;
+    this.hit = new Uint32Array(nn*2); this.nh = 0; this.pend = new Uint32Array(nn); this.np = 0; this.anc = new Uint32Array(nn);
+    this.chunk = new Uint8Array(Math.ceil(nv/CH)||1);
+    // liście trójkątów i klastry rysowania
+    const tl = new Uint32Array(nt), cl = [], lc = new Uint32Array(nn), st2 = [[0,-1]];
+    while (st2.length) { let [i,c] = st2.pop(); if (c < 0 && (this.nC[i] <= CLUSTER || !this.nL[i])) { c = cl.length; cl.push(i); } lc[i] = c < 0 ? 0 : c;
+      if (this.nL[i]) st2.push([this.nL[i]+1,c],[this.nL[i],c]); else tl.fill(i,this.nS[i],this.nS[i]+this.nC[i]); }
+    this.triLeaf = tl; this.leafCl = lc; this.cl = Uint32Array.from(cl); this.cone = new Float32Array(cl.length*4);
+  }
+  buildGeom() { this.calcTris(0,this.nt); const nv = this.nv; for (let v = 0; v < nv; v++) this.calcNrm(v); for (let i = this.nn-1; i >= 0; i--) this.fitNode(i); this.cone.fill(2); this.fitCones(); this.chunk.fill(1); }
+  calcTris(s, e) { const P = this.pos, T = this.tris, N = this.triN;
+    for (let i = s*3; i < e*3; i += 3) { const a = T[i]*3, b = T[i+1]*3, c = T[i+2]*3, ax = P[a], ay = P[a+1], az = P[a+2];
+      const ux = P[b]-ax, uy = P[b+1]-ay, uz = P[b+2]-az, vx = P[c]-ax, vy = P[c+1]-ay, vz = P[c+2]-az; N[i] = uy*vz-uz*vy; N[i+1] = uz*vx-ux*vz; N[i+2] = ux*vy-uy*vx; } }
+  calcNrm(v) {
+    const S = this.vtS, VT = this.vt, N = this.triN; let x = 0, y = 0, z = 0;
+    for (let j = S[v], e = S[v+1]; j < e; j++) { const t = VT[j]*3; x += N[t]; y += N[t+1]; z += N[t+2]; }
+    const l = Math.sqrt(x*x+y*y+z*z) || 1, o = v*3, R = this.nrm; R[o] = x/l; R[o+1] = y/l; R[o+2] = z/l;
+  }
+  bbox() { if (this.nBox && this.nt) return Array.from(this.nBox.subarray(0,6));
+    const P = this.pos, b = [1e30,1e30,1e30,-1e30,-1e30,-1e30];
+    for (let i = 0; i < P.length; i += 3) { const x = P[i], y = P[i+1], z = P[i+2]; if (x < b[0]) b[0] = x; if (x > b[3]) b[3] = x; if (y < b[1]) b[1] = y; if (y > b[4]) b[4] = y; if (z < b[2]) b[2] = z; if (z > b[5]) b[5] = z; }
+    return b; }
+  area() { const N = this.triN; let s = 0; for (let i = 0; i < N.length; i += 3) s += Math.sqrt(N[i]*N[i]+N[i+1]*N[i+1]+N[i+2]*N[i+2]); return s/2; }
+  fitNode(i) {
+    const B = this.nBox, o = i*6, l = this.nL[i];
+    if (l) { const a = l*6, b = a+6; for (let k = 0; k < 3; k++) { const p = B[a+k], q = B[b+k], r = B[a+3+k], s = B[b+3+k]; B[o+k] = p < q ? p : q; B[o+3+k] = r > s ? r : s; } return; }
+    let x0=1e30,y0=1e30,z0=1e30,x1=-1e30,y1=-1e30,z1=-1e30; const T = this.tris, P = this.pos;
+    for (let j = this.nS[i]*3, e = j+this.nC[i]*3; j < e; j++) { const v = T[j]*3, x = P[v], y = P[v+1], z = P[v+2]; if (x<x0) x0=x; if (x>x1) x1=x; if (y<y0) y0=y; if (y>y1) y1=y; if (z<z0) z0=z; if (z>z1) z1=z; }
+    B[o]=x0; B[o+1]=y0; B[o+2]=z0; B[o+3]=x1; B[o+4]=y1; B[o+5]=z1;
+  }
+  /* stożek normalnych klastra: pozwala nie rysować tyłu modelu */
+  fitCones() { const C = this.cone, N = this.triN; for (let c = 0; c < this.cl.length; c++) { if (C[c*4+3] !== 2) continue; const i = this.cl[c], s = this.nS[i]*3, e = s+this.nC[i]*3; let x=0,y=0,z=0;
+      for (let j = s; j < e; j += 3) { x += N[j]; y += N[j+1]; z += N[j+2]; } const l = Math.sqrt(x*x+y*y+z*z)||1; x/=l; y/=l; z/=l; let m = 1;
+      for (let j = s; j < e; j += 3) { const a = N[j], b = N[j+1], d = N[j+2], q = Math.sqrt(a*a+b*b+d*d); if (q > 0) { const w = (a*x+b*y+d*z)/q; if (w < m) m = w; } }
+      C[c*4] = x; C[c*4+1] = y; C[c*4+2] = z; C[c*4+3] = m > .05 ? Math.sqrt(1-m*m)+.001 : 3; } }
+  raycast(ox,oy,oz,dx,dy,dz) {
+    if (!this.nt) return null;
+    const B = this.nBox, ix = 1/(dx||1e-20), iy = 1/(dy||1e-20), iz = 1/(dz||1e-20), T = this.tris, P = this.pos;
+    const box = i => { const o = i*6; let a = (B[o]-ox)*ix, b = (B[o+3]-ox)*ix, lo = Math.min(a,b), hi = Math.max(a,b);
+      a = (B[o+1]-oy)*iy; b = (B[o+4]-oy)*iy; lo = Math.max(lo,Math.min(a,b)); hi = Math.min(hi,Math.max(a,b));
+      a = (B[o+2]-oz)*iz; b = (B[o+5]-oz)*iz; lo = Math.max(lo,Math.min(a,b)); hi = Math.min(hi,Math.max(a,b));
+      return hi >= Math.max(lo,0) ? Math.max(lo,0) : Infinity; };
+    let best = Infinity, bt = -1; const st = [0], sd = [box(0)];
+    while (st.length) {
+      const i = st.pop(), d = sd.pop(); if (d >= best) continue;
+      const l = this.nL[i];
+      if (l) { const a = box(l), b = box(l+1);
+        if (a < b) { if (b < best) { st.push(l+1); sd.push(b); } if (a < best) { st.push(l); sd.push(a); } }
+        else { if (a < best) { st.push(l); sd.push(a); } if (b < best) { st.push(l+1); sd.push(b); } }
+        continue; }
+      for (let t = this.nS[i], e = t+this.nC[i]; t < e; t++) {
+        const a = T[t*3]*3, b = T[t*3+1]*3, c = T[t*3+2]*3;
+        const e1x=P[b]-P[a],e1y=P[b+1]-P[a+1],e1z=P[b+2]-P[a+2],e2x=P[c]-P[a],e2y=P[c+1]-P[a+1],e2z=P[c+2]-P[a+2];
+        const px=dy*e2z-dz*e2y,py=dz*e2x-dx*e2z,pz=dx*e2y-dy*e2x, det=e1x*px+e1y*py+e1z*pz;
+        if (det === 0) continue; const id = 1/det, sx=ox-P[a],sy=oy-P[a+1],sz=oz-P[a+2], u=(sx*px+sy*py+sz*pz)*id;
+        if (u < -1e-6 || u > 1.000001) continue;
+        const qx=sy*e1z-sz*e1y,qy=sz*e1x-sx*e1z,qz=sx*e1y-sy*e1x, v=(dx*qx+dy*qy+dz*qz)*id;
+        if (v < -1e-6 || u+v > 1.000001) continue;
+        const tt=(e2x*qx+e2y*qy+e2z*qz)*id; if (tt > 0 && tt < best) { best = tt; bt = t; }
+      }
+    }
+    return bt < 0 ? null : { t: best, tri: bt, p: [ox+dx*best, oy+dy*best, oz+dz*best] };
+  }
+  /* punkty w kuli -> this.q; trafione liście dopisuje do this.hit (to dokładnie te, których trójkąty się zmienią) */
+  sphere(cx,cy,cz,r) {
+    const B = this.nBox, r2 = r*r, P = this.pos, Q = this.q, L = this.nL, H = this.hit; let n = 0; const st = [0];
+    while (st.length) {
+      const i = st.pop(), o = i*6;
+      let x = B[o]-cx, y = B[o+1]-cy, z = B[o+2]-cz, w; if (x < 0) { w = cx-B[o+3]; x = w > 0 ? w : 0; } if (y < 0) { w = cy-B[o+4]; y = w > 0 ? w : 0; } if (z < 0) { w = cz-B[o+5]; z = w > 0 ? w : 0; }
+      if (x*x+y*y+z*z > r2) continue; const l = L[i]; if (l) { st.push(l+1,l); continue; }
+      if (this.nh < H.length) H[this.nh++] = i;
+      for (let v = this.nV0[i], e = this.nV1[i]; v < e; v++) { const a = P[v*3]-cx, b = P[v*3+1]-cy, c = P[v*3+2]-cz; if (a*a+b*b+c*c < r2) Q[n++] = v; }
+    }
+    return n;
+  }
+  closest(px,py,pz,maxD,out) { // najbliższy punkt powierzchni; out=[x,y,z,maska]
+    const B = this.nBox, T = this.tris, P = this.pos, M = this.mask, L = this.nL, st = CS, sd = CD; let best = maxD*maxD, ok = false, n = 1; st[0] = 0; sd[0] = 0;
+    while (n) {
+      const i = st[--n]; if (sd[n] >= best) continue; const l = L[i];
+      if (l) { let o = l*6, x = Math.max(B[o]-px,0,px-B[o+3]), y = Math.max(B[o+1]-py,0,py-B[o+4]), z = Math.max(B[o+2]-pz,0,pz-B[o+5]); const a = x*x+y*y+z*z; o += 6; x = Math.max(B[o]-px,0,px-B[o+3]); y = Math.max(B[o+1]-py,0,py-B[o+4]); z = Math.max(B[o+2]-pz,0,pz-B[o+5]); const b = x*x+y*y+z*z;
+        if (a < b) { if (b < best) { st[n] = l+1; sd[n++] = b; } if (a < best) { st[n] = l; sd[n++] = a; } } else { if (a < best) { st[n] = l; sd[n++] = a; } if (b < best) { st[n] = l+1; sd[n++] = b; } } continue; }
+      for (let t = this.nS[i]*3, e = t+this.nC[i]*3; t < e; t += 3) { const A = T[t], Bv = T[t+1], C = T[t+2], a=A*3,b=Bv*3,c=C*3;
+        let q = P[a], w0 = P[b], w1 = P[c], g = px-(q > w0 ? (q > w1 ? q : w1) : (w0 > w1 ? w0 : w1)); if (g < 0) { g = (q < w0 ? (q < w1 ? q : w1) : (w0 < w1 ? w0 : w1))-px; if (g < 0) g = 0; } let e2 = g*g; if (e2 >= best) continue;
+        q = P[a+1]; w0 = P[b+1]; w1 = P[c+1]; g = py-(q > w0 ? (q > w1 ? q : w1) : (w0 > w1 ? w0 : w1)); if (g < 0) { g = (q < w0 ? (q < w1 ? q : w1) : (w0 < w1 ? w0 : w1))-py; if (g < 0) g = 0; } e2 += g*g; if (e2 >= best) continue;
+        q = P[a+2]; w0 = P[b+2]; w1 = P[c+2]; g = pz-(q > w0 ? (q > w1 ? q : w1) : (w0 > w1 ? w0 : w1)); if (g < 0) { g = (q < w0 ? (q < w1 ? q : w1) : (w0 < w1 ? w0 : w1))-pz; if (g < 0) g = 0; } e2 += g*g; if (e2 >= best) continue;
+        const d = ptTri(px,py,pz,P[a],P[a+1],P[a+2],P[b],P[b+1],P[b+2],P[c],P[c+1],P[c+2]);
+        if (d < best) { best = d; ok = true; const u=PT[0], v=PT[1], w=1-u-v; for (let k=0;k<3;k++) out[k] = P[a+k]*w+P[b+k]*u+P[c+k]*v; out[3] = M[A]*w+M[Bv]*u+M[C]*v; } }
+    }
+    return ok;
+  }
+  /* liście do przeliczenia; pudełka rosną od razu o d, dokładne dopasowanie robi flush() raz na klatkę */
+  touch(list, n, d) { const D = this.nD, B = this.nBox, X = this.nX, s = ++this.xs;
+    for (let k = 0; k < n; k++) { let i = list[k]; if (!D[i]) { D[i] = 1; this.pend[this.np++] = i; } if (d) while (X[i] !== s) { X[i] = s; const o = i*6; B[o]-=d; B[o+1]-=d; B[o+2]-=d; B[o+3]+=d; B[o+4]+=d; B[o+5]+=d; if (!i) break; i = this.nP[i]; } } }
+  touchVerts(idx, n) { const D = this.nD; for (let i = 0; i < n; i++) for (let v = idx[i], j = this.vtS[v], e = this.vtS[v+1]; j < e; j++) { const l = this.triLeaf[this.vt[j]]; if (!D[l]) { D[l] = 1; this.pend[this.np++] = l; } } }
+  flush() {
+    const n = this.np; if (!n) return false; const s = ++this.stamp, VS = this.vSt, VL = this.vl, T = this.tris, L = this.pend, D = this.nD, X = this.nX, A = this.anc, xs = ++this.xs; let m = 0, na = 0;
+    for (let k = 0; k < n; k++) { const l = L[k]; this.calcTris(this.nS[l],this.nS[l]+this.nC[l]); }
+    for (let k = 0; k < n; k++) { const l = L[k], a = this.nV0[l], b = this.nV1[l]; D[l] = 0; this.cone[this.leafCl[l]*4+3] = 2;
+      for (let v = a; v < b; v++) if (VS[v] !== s) { VS[v] = s; VL[m++] = v; }
+      for (let j = this.nS[l]*3, e = j+this.nC[l]*3; j < e; j++) { const v = T[j]; if ((v < a || v >= b) && VS[v] !== s) { VS[v] = s; VL[m++] = v; } }
+      this.fitNode(l); let i = l; while (i) { i = this.nP[i]; if (X[i] === xs) break; X[i] = xs; A[na++] = i; } }
+    const C = this.chunk; for (let i = 0; i < m; i++) { const v = VL[i]; this.calcNrm(v); C[v>>>12] = 1; }
+    const S = A.subarray(0,na).sort(); for (let i = na-1; i >= 0; i--) this.fitNode(S[i]); this.np = 0; return true;
+  }
+  /* uproszczony indeks na czas obracania: te same punkty, jeden na oczko siatki przestrzennej */
+  buildLOD(res = 380) { const b = this.bbox(), P = this.pos, nv = this.nv, k = res/(Math.max(b[3]-b[0],b[4]-b[1],b[5]-b[2])||1); let cap = 1<<16; while (cap < Math.min(nv,3e6)*2) cap *= 2;
+    const K = new Uint32Array(cap).fill(NONE), V = new Uint32Array(cap), R = new Uint32Array(nv);
+    for (let v = 0; v < nv; v++) { const key = ((P[v*3]-b[0])*k|0)+1024*(((P[v*3+1]-b[1])*k|0)+1024*((P[v*3+2]-b[2])*k|0)); let h = Math.imul(key,0x9E3779B1)>>>0 & cap-1; while (K[h] !== NONE && K[h] !== key) h = h+1 & cap-1; if (K[h] === NONE) { K[h] = key; V[h] = v; } R[v] = V[h]; }
+    const T = this.tris, o = new Buf(Uint32Array,1<<20); for (let i = 0; i < T.length; i += 3) { const a = R[T[i]], c = R[T[i+1]], d = R[T[i+2]]; if (a !== c && c !== d && a !== d) o.p3(a,c,d); } return this.lod = o.done(); }
+}
+const CS = new Int32Array(256), CD = new Float64Array(256);
+
+const PT = [0,0]; // barycentryczne (b, c) najbliższego punktu
+function ptTri(px,py,pz,ax,ay,az,bx,by,bz,cx,cy,cz) {
+  const abx=bx-ax,aby=by-ay,abz=bz-az,acx=cx-ax,acy=cy-ay,acz=cz-az,apx=px-ax,apy=py-ay,apz=pz-az;
+  const d1=abx*apx+aby*apy+abz*apz,d2=acx*apx+acy*apy+acz*apz; let u=0,v=0;
+  if (d1<=0&&d2<=0) {} else {
+    const bpx=px-bx,bpy=py-by,bpz=pz-bz,d3=abx*bpx+aby*bpy+abz*bpz,d4=acx*bpx+acy*bpy+acz*bpz;
+    if (d3>=0&&d4<=d3) u=1; else { const vc=d1*d4-d3*d2;
+      if (vc<=0&&d1>=0&&d3<=0) u=d1/(d1-d3); else {
+        const cpx=px-cx,cpy=py-cy,cpz=pz-cz,d5=abx*cpx+aby*cpy+abz*cpz,d6=acx*cpx+acy*cpy+acz*cpz;
+        if (d6>=0&&d5<=d6) v=1; else { const vb=d5*d2-d1*d6;
+          if (vb<=0&&d2>=0&&d6<=0) v=d2/(d2-d6); else { const va=d3*d6-d5*d4;
+            if (va<=0&&d4-d3>=0&&d5-d6>=0) { v=(d4-d3)/((d4-d3)+(d5-d6)); u=1-v; }
+            else { const q=1/((va+vb+vc)||1e-30); u=vb*q; v=vc*q; } } } } } }
+  PT[0]=u; PT[1]=v; const x=apx-abx*u-acx*v,y=apy-aby*u-acy*v,z=apz-abz*u-acz*v; return x*x+y*y+z*z;
+}
+
+/* ---------- bryły startowe: same czworokąty ---------- */
+function makePrimitive(kind, n) {
+  const map = new Map(), P = [], F = [];
+  const vert = (i,j,k) => { const key = (i*(n+1)+j)*(n+1)+k; let id = map.get(key); if (id !== undefined) return id;
+    let x = 2*i/n-1, y = 2*j/n-1, z = 2*k/n-1;
+    if (kind === 'sphere') { const w = t => Math.tan(t*Math.PI/4); x=w(x); y=w(y); z=w(z); const l=Math.hypot(x,y,z); x/=l; y/=l; z/=l; }
+    else if (kind === 'cylinder') { const m = Math.max(Math.abs(x),Math.abs(z)), l = Math.hypot(x,z); if (l > 0) { x*=m/l*.6; z*=m/l*.6; } }
+    else { x*=.8; y*=.8; z*=.8; }
+    id = P.length/3; P.push(x,y,z); map.set(key,id); return id; };
+  for (let ax = 0; ax < 3; ax++) for (let s = 0; s < 2; s++) for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) {
+    const g = (u,v) => { const c = [0,0,0]; c[ax] = s*n; c[(ax+1)%3] = u; c[(ax+2)%3] = v; return vert(...c); };
+    const q = [g(a,b),g(a+1,b),g(a+1,b+1),g(a,b+1)]; if (!s) q.reverse(); F.push(...q); }
+  return new Mesh(new Float32Array(P), new Uint32Array(F), { clean: true });
+}
+
+/* ---------- OBJ ---------- */
+function parseOBJ(buf) { // parser bajtowy, znosi duże pliki
+  const b = new Uint8Array(buf), N = b.length; let i = 0;
+  const V = new Buf(Float64Array), VT = new Buf(Float32Array), F = new Buf(Uint32Array), FT = new Buf(Int32Array), G = new Buf(Uint16Array), names = []; let hasUV = false, gi = -1, lib = '', obj = '', grpN = '', mtl = '', dirty = true, skipped = 0;
+  const sp = () => { while (i < N && (b[i] === 32 || b[i] === 9)) i++; if (b[i] === 92) { i++; while (i < N && (b[i] === 13 || b[i] === 10 || b[i] === 32 || b[i] === 9)) i++; } };
+  const eol = () => i >= N || b[i] === 10 || b[i] === 13;
+  const num = () => { sp(); let s = 1, x = 0; if (b[i] === 45) { s = -1; i++; } else if (b[i] === 43) i++;
+    while (b[i] >= 48 && b[i] <= 57) x = x*10 + b[i++] - 48;
+    if (b[i] === 46) { i++; let m = 0, d = 1; while (b[i] >= 48 && b[i] <= 57) { m = m*10 + b[i++] - 48; d *= 10; } x += m/d; }
+    if (b[i] === 101 || b[i] === 69) { i++; let es = 1, e = 0; if (b[i] === 45) { es = -1; i++; } else if (b[i] === 43) i++; while (b[i] >= 48 && b[i] <= 57) e = e*10 + b[i++] - 48; x *= Math.pow(10, es*e); }
+    return s*x; };
+  const int = () => { let s = 1, x = 0; if (b[i] === 45) { s = -1; i++; } while (b[i] >= 48 && b[i] <= 57) x = x*10 + b[i++] - 48; return s*x; };
+  const rest = () => { sp(); const s = i; while (!eol()) i++; return new TextDecoder().decode(b.subarray(s,i)).trim(); };
+  const fv = [], ft = [];
+  while (i < N) {
+    sp(); const c = b[i], d = b[i+1], ws = x => x === 32 || x === 9;
+    if (c === 118 && ws(d)) { i++; V.p3(num(), num(), num()); }
+    else if (c === 118 && d === 116 && ws(b[i+2])) { i += 2; VT.p1(num()); VT.p1(num()); }
+    else if (c === 102 && ws(d)) { i++; fv.length = ft.length = 0;
+      for (;;) { sp(); if (eol()) break; const s0 = i; let v = int(), t = 0; if (b[i] === 47) { i++; t = int(); if (b[i] === 47) { i++; int(); } }
+        if (i === s0) { i++; continue; }
+        v = v < 0 ? V.n/3 + v : v - 1; t = t < 0 ? VT.n/2 + t : t - 1;
+        fv.push(v); ft.push(t); if (t >= 0) hasUV = true; }
+      if (dirty) { dirty = false; const k = obj+'\n'+grpN+'\n'+mtl; gi = names.findIndex(n => n.k === k); if (gi < 0) { gi = names.length; names.push({ k, o: obj, g: grpN, m: mtl }); } }
+      const n = fv.length, nv = V.n/3; let bad = n < 3;
+      for (let a = 0; a < n; a++) if (!(fv[a] >= 0 && fv[a] < nv)) bad = true;
+      if (bad) skipped++; else if (n === 4) { F.p4(fv[0],fv[1],fv[2],fv[3]); FT.p4(ft[0],ft[1],ft[2],ft[3]); G.p1(gi); }
+      else for (let a = 1; a < n-1;) { if (a+2 < n) { F.p4(fv[0],fv[a],fv[a+1],fv[a+2]); FT.p4(ft[0],ft[a],ft[a+1],ft[a+2]); a += 2; } else { F.p4(fv[0],fv[a],fv[a+1],NONE); FT.p4(ft[0],ft[a],ft[a+1],-1); a++; } G.p1(gi); } }
+    else if (c === 111 && ws(d)) { i++; obj = rest(); dirty = true; }
+    else if (c === 103 && (ws(d) || d === 10 || d === 13)) { i++; grpN = rest(); dirty = true; }
+    else if (c === 117) { const l = rest(); if (l.startsWith('usemtl')) { mtl = l.slice(6).trim(); dirty = true; } }
+    else if (c === 109) { const l = rest(); if (l.startsWith('mtllib')) lib = l.slice(6).trim(); }
+    while (!eol()) i++; while (i < N && (b[i] === 10 || b[i] === 13)) i++;
+  }
+  if (!F.n) throw new Error('W pliku nie ma ścian (linii „f”).');
+  // normalizacja robocza: środek w zerze, największy wymiar = 2; przy zapisie wracamy do oryginału
+  const lo = [Infinity,Infinity,Infinity], hi = [-Infinity,-Infinity,-Infinity];
+  const A = V.a, L = V.n; for (let a = 0, k = 0; a < L; a++, k = k === 2 ? 0 : k+1) { const x = A[a]; if (x < lo[k]) lo[k] = x; if (x > hi[k]) hi[k] = x; }
+  const c = [0,1,2].map(k => (lo[k]+hi[k])/2), size = Math.max(hi[0]-lo[0], hi[1]-lo[1], hi[2]-lo[2]) || 1, s = 2/size;
+  const pos = new Float32Array(L); for (let a = 0; a < L; a += 3) { pos[a] = (A[a]-c[0])*s; pos[a+1] = (A[a+1]-c[1])*s; pos[a+2] = (A[a+2]-c[2])*s; }
+  const o = { grp: G.done(), grpNames: names };
+  if (hasUV) { o.uv = VT.done(); o.fuv = new Uint32Array(FT.done().buffer); } // -1 to po rzutowaniu NONE
+  return { mesh: new Mesh(pos, F.done(), o), xf: { c, s, lib }, skipped };
+}
+
+function writeOBJ(m, xf, name) { // zwraca kawałki bajtów; punkty w oryginalnej kolejności
+  const out = [], P = m.pos, { c, s } = xf, SZ = 1<<22, te = new TextEncoder(); let b = new Uint8Array(SZ), n = 0;
+  const room = () => { if (n > SZ-256) { out.push(b.subarray(0,n)); b = new Uint8Array(SZ); n = 0; } };
+  const text = t => { const e = te.encode(t); if (n+e.length > SZ) { out.push(b.subarray(0,n)); b = new Uint8Array(Math.max(SZ,e.length)); n = 0; } b.set(e,n); n += e.length; };
+  const uint = x => { let d = 1; while (d*10 <= x) d *= 10; while (d >= 1) { const k = Math.floor(x/d); b[n++] = 48+k; x -= k*d; d /= 10; } };
+  const dec = Math.min(10,Math.max(0,7-Math.ceil(Math.log10(2/s))));
+  const num = (x, dc) => { b[n++] = 32; const e = Math.pow(10,dc); let y = Math.round(Math.abs(x)*e); if (!(y < 9e15)) { text(String(x)); return; } if (x < 0 && y) b[n++] = 45; const i = Math.floor(y/e); y -= i*e; uint(i); if (y) { b[n++] = 46; let d = e; while (y) { d /= 10; const k = Math.floor(y/d); b[n++] = 48+k; y -= k*d; } } };
+  text('# Glina\n'); if (xf.lib && m.grpNames) text('mtllib '+xf.lib+'\n'); if (!m.grp) text('o '+name+'\n');
+  let inv = null; const ord = m.ord; if (ord) { inv = new Uint32Array(m.nv); for (let v = 0; v < m.nv; v++) inv[ord[v]] = v; }
+  for (let k = 0; k < m.nv; k++) { room(); const i = (inv ? inv[k] : k)*3; b[n++] = 118; num(P[i]/s+c[0],dec); num(P[i+1]/s+c[1],dec); num(P[i+2]/s+c[2],dec); b[n++] = 10; }
+  if (m.uv) for (let i = 0; i < m.uv.length; i += 2) { room(); b[n++] = 118; b[n++] = 116; num(m.uv[i],6); num(m.uv[i+1],6); b[n++] = 10; }
+  let g = -1, po = '', pg = '', pm = '';
+  for (let i = 0; i < m.nf; i++) { room();
+    if (m.grp && m.grp[i] !== g) { g = m.grp[i]; const q = m.grpNames[g]; if (q.o !== po) text('o '+(po = q.o)+'\n'); if (q.g !== pg) text('g '+(pg = q.g)+'\n'); if (q.m !== pm) text('usemtl '+(pm = q.m)+'\n'); }
+    b[n++] = 102; for (let k = 0; k < 4; k++) { const v = m.faces[i*4+k]; if (v === NONE) break; b[n++] = 32; uint((ord ? ord[v] : v)+1); if (m.fuv && m.fuv[i*4+k] !== NONE) { b[n++] = 47; uint(m.fuv[i*4+k]+1); } } b[n++] = 10; }
+  out.push(b.subarray(0,n)); return out;
+}
+
+function writeSTL(m, height) { // oś Z w górę, skala do zadanej wysokości w mm, model stoi na zerze
+  const b = m.bbox(), k = height / ((b[4]-b[1]) || 1), cx = (b[0]+b[3])/2, cz = (b[2]+b[5])/2;
+  const buf = new ArrayBuffer(84 + m.nt*50), d = new DataView(buf); d.setUint32(80, m.nt, true); let o = 84;
+  for (let t = 0; t < m.nt; t++) { const x = m.triN[t*3], y = m.triN[t*3+1], z = m.triN[t*3+2], l = Math.hypot(x,y,z) || 1;
+    d.setFloat32(o, x/l, true); d.setFloat32(o+4, -z/l, true); d.setFloat32(o+8, y/l, true); o += 12;
+    for (let j = 0; j < 3; j++) { const v = m.tris[t*3+j]*3;
+      d.setFloat32(o, (m.pos[v]-cx)*k, true); d.setFloat32(o+4, -(m.pos[v+2]-cz)*k, true); d.setFloat32(o+8, (m.pos[v+1]-b[1])*k, true); o += 12; }
+    o += 2; }
+  return buf;
+}
+
+/* ---------- Divide: Catmull-Clark, zachowuje UV i grupy ---------- */
+function divide(m, smooth) {
+  const { nv, nf, faces: F, pos: P, nbS, nb, nbB, mask: M } = m;
+  // id krawędzi = slot w liście sąsiadów mniejszego punktu
+  const eid = new Int32Array(nb.length).fill(-1); let ne = 0;
+  for (let v = 0; v < nv; v++) for (let j = nbS[v]; j < nbS[v+1]; j++) if (nb[j] > v) eid[j] = ne++;
+  const edge = (a,b) => { if (a > b) { const t = a; a = b; b = t; } for (let j = nbS[a]; j < nbS[a+1]; j++) if (nb[j] === b) return eid[j]; return 0; };
+  const NV = nv+ne+nf, Q = new Float32Array(NV*3), K = new Float32Array(NV);
+  let corners = 0; for (let f = 0; f < nf; f++) corners += F[f*4+3] === NONE ? 3 : 4;
+  const G = new Uint32Array(corners*4), fsum = new Float32Array(nv*3), fc = new Uint16Array(nv), esum = new Float32Array(ne*3), ec = new Uint8Array(ne);
+  const grp = m.grp ? new Uint16Array(corners) : null, fuv = m.fuv ? new Uint32Array(corners*4) : null, uv = m.uv ? new Buf(Float32Array,m.uv.length+(corners+nf)*2) : null; if (uv) { uv.a.set(m.uv); uv.n = m.uv.length; }
+  let g = 0; const e = [0,0,0,0];
+  for (let f = 0; f < nf; f++) {
+    const n = F[f*4+3] === NONE ? 3 : 4, fp = nv+ne+f; let x=0,y=0,z=0,k=0;
+    for (let i = 0; i < n; i++) { const v = F[f*4+i]; x+=P[v*3]; y+=P[v*3+1]; z+=P[v*3+2]; k+=M[v]; e[i] = edge(v, F[f*4+(i+1)%n]); }
+    x/=n; y/=n; z/=n; Q[fp*3]=x; Q[fp*3+1]=y; Q[fp*3+2]=z; K[fp]=k/n;
+    let hasT = fuv && m.fuv[f*4] !== NONE, uc = 0, ue = 0;
+    if (hasT) { uc = uv.n/2; let a=0,b=0; for (let i=0;i<n;i++) { const t=m.fuv[f*4+i]; a+=m.uv[t*2]; b+=m.uv[t*2+1]; } uv.p1(a/n); uv.p1(b/n); ue = uc+1;
+      for (let i=0;i<n;i++) { const t=m.fuv[f*4+i], s=m.fuv[f*4+(i+1)%n]; uv.p1((m.uv[t*2]+m.uv[s*2])/2); uv.p1((m.uv[t*2+1]+m.uv[s*2+1])/2); } }
+    for (let i = 0; i < n; i++) { const v = F[f*4+i], p = (i+n-1)%n;
+      fsum[v*3]+=x; fsum[v*3+1]+=y; fsum[v*3+2]+=z; fc[v]++;
+      esum[e[i]*3]+=x; esum[e[i]*3+1]+=y; esum[e[i]*3+2]+=z; ec[e[i]]++;
+      G[g*4]=v; G[g*4+1]=nv+e[i]; G[g*4+2]=fp; G[g*4+3]=nv+e[p];
+      if (grp) grp[g] = m.grp[f];
+      if (fuv) { if (hasT) { fuv[g*4]=m.fuv[f*4+i]; fuv[g*4+1]=ue+i; fuv[g*4+2]=uc; fuv[g*4+3]=ue+p; } else fuv.fill(NONE,g*4,g*4+4); }
+      g++; }
+  }
+  for (let v = 0; v < nv; v++) {
+    const s = nbS[v], t = nbS[v+1], n = t-s; let rx=0,ry=0,rz=0,bx=0,by=0,bz=0,bn=0;
+    for (let j = s; j < t; j++) { const w = nb[j], a = w*3; rx+=P[a]; ry+=P[a+1]; rz+=P[a+2]; if (nbB[j]===1) { bx+=P[a]; by+=P[a+1]; bz+=P[a+2]; bn++; }
+      if (w > v) { const q = nv+eid[j], E = eid[j]; K[q]=(M[v]+M[w])/2;
+        for (let k=0;k<3;k++) { const mid=(P[v*3+k]+P[a+k])/2; Q[q*3+k] = smooth && ec[E]===2 ? mid/2+esum[E*3+k]/4 : mid; } } }
+    K[v] = M[v];
+    const o = v*3; let x = P[o], y = P[o+1], z = P[o+2];
+    if (smooth && n > 2 && !m.bnd[v]) { const f = fc[v]; x = (fsum[o]/f+x+rx/n+(n-3)*x)/n; y = (fsum[o+1]/f+y+ry/n+(n-3)*y)/n; z = (fsum[o+2]/f+z+rz/n+(n-3)*z)/n; }
+    else if (smooth && bn === 2 && fc[v] > 1) { x = x*.75+bx/8; y = y*.75+by/8; z = z*.75+bz/8; }
+    Q[o] = x; Q[o+1] = y; Q[o+2] = z;
+  }
+  return new Mesh(Q, G, { mask: K, uv: uv && uv.done(), fuv, grp, grpNames: m.grpNames, clean: m.clean });
+}
+
+/* ---------- sklejanie pokrywających się punktów ---------- */
+function weld(m, eps = 1e-5) {
+  let cap = 1024; while (cap < m.nv*2) cap *= 2; const H = new Uint32Array(cap).fill(NONE), re = new Uint32Array(m.nv), P = new Buf(Float32Array), K = new Buf(Float32Array), O = new Buf(Uint32Array), q = x => Math.round(x/eps), A = m.pos; let n = 0;
+  for (let v = 0; v < m.nv; v++) { const x = A[v*3], y = A[v*3+1], z = A[v*3+2], a = q(x), b = q(y), c = q(z); let h = (Math.imul(a,73856093)^Math.imul(b,19349663)^Math.imul(c,83492791))>>>0 & cap-1;
+    for (;;) { const e = H[h]; if (e === NONE) { H[h] = re[v] = n++; P.p3(x,y,z); K.p1(m.mask[v]); break; } if (q(P.a[e*3]) === a && q(P.a[e*3+1]) === b && q(P.a[e*3+2]) === c) { re[v] = e; break; } h = h+1 & cap-1; } }
+  const F = new Buf(Uint32Array), FT = new Buf(Uint32Array), G = new Buf(Uint16Array);
+  for (let f = 0; f < m.nf; f++) { const c = [], t = [];
+    for (let k = 0; k < 4; k++) { const v = m.faces[f*4+k]; if (v === NONE) break; const w = re[v]; if (!c.includes(w)) { c.push(w); t.push(m.fuv ? m.fuv[f*4+k] : 0); } }
+    if (c.length < 3) continue; if (c.length === 3) { c.push(NONE); t.push(NONE); } F.p4(...c); if (m.fuv) FT.p4(...t); if (m.grp) G.p1(m.grp[f]); }
+  return new Mesh(P.done(), F.done(), { mask: K.done(), uv: m.uv, fuv: m.fuv && FT.done(), grp: m.grp && G.done(), grpNames: m.grpNames });
+}
+
+/* ---------- Remesh: woksele + surface nets + rzut na oryginał ----------
+   Nakładające się bryły zlewają się w jedną, dziury się zamykają.
+   Liczone plastrami, więc pamięć nie rośnie z sześcianem rozdzielczości. */
+function remesh(m, res, symX = 0, prog = () => {}) {
+  const b = m.bbox(), h = Math.max(b[3]-b[0],b[4]-b[1],b[5]-b[2])/res, org = [symX-Math.ceil((symX-b[0])/h+2)*h, b[1]-2.5*h, b[2]-2.5*h];
+  const D = [0,1,2].map(k => Math.ceil((b[k+3]-org[k])/h)+3), [nx,ny,nz] = D, nxy = nx*ny, T = m.tris, P = m.pos, nt = m.nt;
+  const SL = Math.max(8,Math.min(nz,Math.floor(3e7/nxy))), ns = Math.ceil(nz/SL), JU = .000137, JV = .000271, g = new Float64Array(9);
+  const load = t => { for (let i = 0; i < 3; i++) { const v = T[t*3+i]*3; for (let k = 0; k < 3; k++) g[i*3+k] = (P[v+k]-org[k])/h; } };
+  // trójkąty przypisane do plastrów
+  const S0 = new Uint16Array(nt), S1 = new Uint16Array(nt), BS = new Uint32Array(ns+1);
+  for (let t = 0; t < nt; t++) { const a = (P[T[t*3]*3+2]-org[2])/h, c = (P[T[t*3+1]*3+2]-org[2])/h, d = (P[T[t*3+2]*3+2]-org[2])/h; S0[t] = Math.max(0,Math.floor(Math.min(a,c,d)-1.01))/SL|0; S1[t] = Math.min(nz-1,Math.ceil(Math.max(a,c,d)+1.01))/SL|0; for (let s = S0[t]; s <= S1[t]; s++) BS[s+1]++; }
+  for (let s = 0; s < ns; s++) BS[s+1] += BS[s]; const bc = BS.slice(), BT = new Uint32Array(BS[ns]); for (let t = 0; t < nt; t++) for (let s = S0[t]; s <= S1[t]; s++) BT[bc[s]++] = t;
+  const ins = new Uint8Array((SL+1)*nxy), dist = new Float32Array((SL+1)*nxy).fill(1), diff = new Int8Array(SL*nxy), row = new Uint8Array(SL*ny), WZ = new Int16Array(nxy), WY = new Int16Array(nx);
+  const nax = m.boundaryEdges ? 3 : 1; // szczelna siatka: wystarczy jeden kierunek; dziurawa: głosowanie z trzech
+  const V = new Buf(Float32Array,1<<20), F = new Buf(Uint32Array,1<<20), sl = [new Int32Array(nxy),new Int32Array(nxy)], st = [];
+  const E = []; for (let i = 0; i < 8; i++) for (let k = 0; k < 3; k++) if (!(i&(1<<k))) E.push(i,i|(1<<k),k); const EN = Uint8Array.from(E), q = new Float64Array(8), co = [0,1,nx,nx+1,nxy,nxy+1,nxy+nx,nxy+nx+1];
+  for (let s = 0; s < ns; s++) { const zs = s*SL, ze = Math.min(nz,zs+SL), dz = ze-zs, B0 = BS[s], B1 = BS[s+1];
+    if (s) { ins.copyWithin(0,SL*nxy,(SL+1)*nxy); dist.copyWithin(0,SL*nxy,(SL+1)*nxy); } ins.fill(0,nxy); dist.fill(1,nxy);
+    for (let ax = 0; ax < nax; ax++) { diff.fill(0); if (!ax) row.fill(0); const u = (ax+1)%3, v = (ax+2)%3, lim = [[0,nx-1],[0,ny-1],[zs,ze-1]], sa = [1,nx,nxy][ax], su = [1,nx,nxy][u], sv = [1,nx,nxy][v];
+      for (let bi = B0; bi < B1; bi++) { load(BT[bi]);
+        const au=g[u]-JU,av=g[v]-JV,bu=g[3+u]-JU,bv=g[3+v]-JV,cu=g[6+u]-JU,cv=g[6+v]-JV, A=(bu-au)*(cv-av)-(bv-av)*(cu-au); if (A === 0) continue; const sg = A > 0 ? 1 : -1;
+        const u0=Math.max(lim[u][0],Math.ceil(Math.min(au,bu,cu))),u1=Math.min(lim[u][1],Math.floor(Math.max(au,bu,cu))),v0=Math.max(lim[v][0],Math.ceil(Math.min(av,bv,cv))),v1=Math.min(lim[v][1],Math.floor(Math.max(av,bv,cv)));
+        for (let k = v0; k <= v1; k++) for (let p = u0; p <= u1; p++) { const wa=((bu-p)*(cv-k)-(bv-k)*(cu-p))*sg, wb=((cu-p)*(av-k)-(cv-k)*(au-p))*sg, wc=((au-p)*(bv-k)-(av-k)*(bu-p))*sg; if (wa < 0 || wb < 0 || wc < 0) continue;
+          const a = Math.ceil((wa*g[ax]+wb*g[3+ax]+wc*g[6+ax])/(A*sg)); if (ax === 2 && (a < zs || a >= ze)) continue; diff[a*sa+p*su+k*sv-zs*nxy] += sg; if (!ax) row[p+(k-zs)*ny] = 1; } }
+      if (ax === 0) { for (let z = 0; z < dz; z++) for (let y = 0; y < ny; y++) { if (!row[y+z*ny]) continue; let w = 0, i = y*nx+z*nxy; for (let x = 0; x < nx; x++, i++) { w += diff[i]; if (w) ins[i+nxy]++; } } }
+      else if (ax === 1) { for (let z = 0; z < dz; z++) { WY.fill(0); let i = z*nxy; for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++, i++) { const w = WY[x] += diff[i]; if (w) ins[i+nxy]++; } } }
+      else for (let z = 0, i = 0; z < dz; z++) for (let c = 0; c < nxy; c++, i++) { const w = WZ[c] += diff[i]; ins[i+nxy] = ins[i+nxy]+(w ? 1 : 0) > 1 ? 1 : 0; } }
+    // odległość w wąskim paśmie; duże trójkąty dzielimy, żeby nie skanować pustki
+    for (let bi = B0; bi < B1; bi++) { load(BT[bi]); st.push(g);
+      while (st.length) { const a = st.pop(); const x0=Math.min(a[0],a[3],a[6]),x1=Math.max(a[0],a[3],a[6]),y0=Math.min(a[1],a[4],a[7]),y1=Math.max(a[1],a[4],a[7]),z0=Math.min(a[2],a[5],a[8]),z1=Math.max(a[2],a[5],a[8]); if (z1+1 < zs || z0-1 > ze) continue;
+        if (Math.max(x1-x0,y1-y0,z1-z0) > 6) { const l=(i,j)=>Math.hypot(a[i*3]-a[j*3],a[i*3+1]-a[j*3+1],a[i*3+2]-a[j*3+2]), d=[l(0,1),l(1,2),l(2,0)], i=d.indexOf(Math.max(...d)), j=(i+1)%3, x=a.slice(), y=a.slice(); for (let k=0;k<3;k++) x[j*3+k]=y[i*3+k]=(a[i*3+k]+a[j*3+k])/2; st.push(x,y); continue; }
+        let nX=(a[4]-a[1])*(a[8]-a[2])-(a[5]-a[2])*(a[7]-a[1]),nY=(a[5]-a[2])*(a[6]-a[0])-(a[3]-a[0])*(a[8]-a[2]),nZ=(a[3]-a[0])*(a[7]-a[1])-(a[4]-a[1])*(a[6]-a[0]); const nl=Math.sqrt(nX*nX+nY*nY+nZ*nZ); if (nl>1e-12) { nX/=nl;nY/=nl;nZ/=nl; }
+        for (let z=Math.max(zs,Math.ceil(z0-1)),zz=Math.min(ze-1,Math.floor(z1+1));z<=zz;z++) for (let y=Math.ceil(y0-1);y<=y1+1;y++) for (let x=Math.ceil(x0-1);x<=x1+1;x++) {
+          const pd=(x-a[0])*nX+(y-a[1])*nY+(z-a[2])*nZ, i=x+y*nx+(z-zs+1)*nxy, cur=dist[i]; if (pd>cur||-pd>cur) continue;
+          const d=Math.sqrt(ptTri(x,y,z,a[0],a[1],a[2],a[3],a[4],a[5],a[6],a[7],a[8])); if (d<cur) dist[i]=d; } } }
+    // surface nets
+    for (let z = 0; z < dz; z++) { const gz = zs-1+z; if (gz < 0) continue; const cur = sl[gz&1], prv = sl[(gz&1)^1];
+      for (let y = 0; y < ny-1; y++) { let i = y*nx+z*nxy, c0 = ins[i]+ins[i+nx]+ins[i+nxy]+ins[i+nxy+nx];
+        for (let x = 0; x < nx-1; x++, i++) { const c1 = ins[i+1]+ins[i+1+nx]+ins[i+1+nxy]+ins[i+1+nxy+nx], sum = c0+c1; c0 = c1; if (sum === 0 || sum === 8) continue;
+          let ms = 0; for (let k = 0; k < 8; k++) { const j = i+co[k], d = dist[j] > 1e-4 ? dist[j] : 1e-4; if (ins[j]) { ms |= 1<<k; q[k] = -d; } else q[k] = d; }
+          let px=0,py=0,pz=0,c=0; for (let e = 0; e < 36; e += 3) { const a = EN[e], bb = EN[e+1]; if ((ms>>a&1) === (ms>>bb&1)) continue; const k = EN[e+2], t = q[a]/(q[a]-q[bb]); px += (a&1)+(k===0?t:0); py += (a>>1&1)+(k===1?t:0); pz += (a>>2&1)+(k===2?t:0); c++; }
+          const id = V.n/3, o = x+y*nx, s0 = ms&1; V.p3(org[0]+(x+px/c)*h,org[1]+(y+py/c)*h,org[2]+(gz+pz/c)*h); cur[o] = id;
+          if ((ms>>1&1) !== s0 && y && gz) s0 ? F.p4(id,cur[o-nx],prv[o-nx],prv[o]) : F.p4(id,prv[o],prv[o-nx],cur[o-nx]);
+          if ((ms>>2&1) !== s0 && x && gz) s0 ? F.p4(id,prv[o],prv[o-1],cur[o-1]) : F.p4(id,cur[o-1],prv[o-1],prv[o]);
+          if ((ms>>4&1) !== s0 && x && y) s0 ? F.p4(id,cur[o-1],cur[o-1-nx],cur[o-nx]) : F.p4(id,cur[o-nx],cur[o-1-nx],cur[o-1]); } } }
+    if (F.n/4 > MAXF) throw new Error('Wyszłoby ponad '+(MAXF/1e6)+' mln ścian. Zmniejsz rozdzielczość.');
+    prog((s+1)/ns*.55); }
+  if (!F.n) throw new Error('Model jest otwartą powierzchnią bez objętości, więc nie da się go przebudować. Użyj Divide.');
+  const R = V.done(), G = F.done(); let vol = 0; V.a = F.a = null;
+  for (let f = 0; f < G.length; f += 4) for (let k = 1; k < 3; k++) { const a=G[f]*3,b=G[f+k]*3,c=G[f+k+1]*3; vol += R[a]*(R[b+1]*R[c+2]-R[b+2]*R[c+1])+R[a+1]*(R[b+2]*R[c]-R[b]*R[c+2])+R[a+2]*(R[b]*R[c+1]-R[b+1]*R[c]); }
+  if (vol < 0) for (let f = 0; f < G.length; f += 4) { const x = G[f+1]; G[f+1] = G[f+3]; G[f+3] = x; }
+  const r = new Mesh(R,G,{ clean: true }); r.initOrder(); r.ord = null; prog(.65); r.buildTopo(); prog(.72);
+  const free = new Uint8Array(r.nv), out = [0,0,0,0], X = r.pos; let nfr = 0;
+  const relax = only => { const c = X.slice(), S = r.nbS, N = r.nb; for (let v = 0; v < r.nv; v++) { if (only && !free[v]) continue; let x=0,y=0,z=0; const s=S[v],e=S[v+1],n=(e-s)*2; for (let j=s;j<e;j++) { const w=N[j]*3; x+=c[w];y+=c[w+1];z+=c[w+2]; } X[v*3]=c[v*3]/2+x/n; X[v*3+1]=c[v*3+1]/2+y/n; X[v*3+2]=c[v*3+2]/2+z/n; } };
+  for (let i = 0; i < 4; i++) relax(false); // równe oczka, potem rzut na oryginał
+  for (let v = 0; v < r.nv; v++) { if (m.closest(X[v*3],X[v*3+1],X[v*3+2],1.2*h,out)) { X[v*3]=out[0]; X[v*3+1]=out[1]; X[v*3+2]=out[2]; r.mask[v]=out[3]; } else { free[v]=1; nfr++; } if (!(v & 262143)) prog(.75+.22*v/r.nv); }
+  if (nfr) for (let i = 0; i < 20; i++) relax(true); // zaklejone dziury wygładzamy
+  r.buildGeom(); r.ready = true; return r;
+}
+
+/* ---------- pędzle ----------
+   Każde dotknięcie zbiera przesunięcia do m.acc (z wagą), a commit() je nakłada.
+   Dzięki temu obie strony symetrii liczą się z tego samego stanu i szew nie puchnie. */
+function falloff(t, hard) { // t = odległość / promień
+  if (t >= 1) return 0; const k = hard >= .99 ? .99 : hard; t = t <= k ? 0 : (t-k)/(1-k); const a = 1-t*t; return a*a; }
+
+const TOOLS = {
+  standard:{ sp:.12, hard:.0,  s:.30 }, clay:{ sp:.06, hard:.15, s:.35 }, buildup:{ sp:.05, hard:.45, s:.35 },
+  move:{ sp:0, hard:0, s:1 }, snake:{ sp:.08, hard:.1, s:1 }, inflate:{ sp:.12, hard:0, s:.25 },
+  dam:{ sp:.07, hard:0, s:.40 }, crease:{ sp:.08, hard:0, s:.40 }, pinch:{ sp:.1, hard:0, s:.35 },
+  flatten:{ sp:.07, hard:.4, s:.35 }, polish:{ sp:.06, hard:.5, s:.45 }, trim:{ sp:.05, hard:.6, s:.50 },
+  smooth:{ sp:.14, hard:.2, s:.60 }, mask:{ sp:.12, hard:.5, s:.80 }
+};
+
+class Sculptor {
+  constructor(mesh) { this.m = mesh; this.id = 0; this.rec = null; this.guard = true; this.sk = 1; /* rozrzedzenie dotknięć */ }
+  begin() { this.id++; if (this.id === 1) this.m.sSt.fill(0); this.rec = { idx: new Uint32Array(4096), pos: new Float32Array(12288), mask: new Float32Array(4096), n: 0 }; }
+  keep(v) { // zapamiętaj stan punktu sprzed pociągnięcia (undo)
+    const m = this.m, r = this.rec; if (m.sSt[v] === this.id) return; m.sSt[v] = this.id;
+    if (r.n === r.idx.length) { const g = a => { const b = new a.constructor(a.length*2); b.set(a); return b; }; r.idx = g(r.idx); r.pos = g(r.pos); r.mask = g(r.mask); }
+    const i = r.n++; r.idx[i] = v; r.pos[i*3] = m.pos[v*3]; r.pos[i*3+1] = m.pos[v*3+1]; r.pos[i*3+2] = m.pos[v*3+2]; r.mask[i] = m.mask[v];
+  }
+  end() { const r = this.rec; this.rec = null; return r && r.n ? { idx: r.idx.slice(0,r.n), pos: r.pos.slice(0,r.n*3), mask: r.mask.slice(0,r.n) } : null; }
+  add(v,w,x,y,z) { const A = this.m.acc, o = v*4; if (A[o+3] === 0) this.m.acl[this.m.nacl++] = v; A[o]+=w*x; A[o+1]+=w*y; A[o+2]+=w*z; A[o+3]+=w; }
+  commit() { // nakłada przesunięcia; normalne i drzewo czekają na m.flush()
+    const m = this.m, A = m.acc, L = m.acl, P = m.pos, M = m.mask, n = m.nacl; m.nacl = 0; let mx = 0;
+    for (let i = 0; i < n; i++) { const v = L[i], o = v*4, p = v*3, k = (1-M[v])/A[o+3], x = A[o]*k, y = A[o+1]*k, z = A[o+2]*k, d = x*x+y*y+z*z; if (d > mx) mx = d; this.keep(v);
+      P[p] += x; P[p+1] += y; P[p+2] += z; A[o]=A[o+1]=A[o+2]=A[o+3]=0; }
+    if (n) m.touch(m.hit,m.nh,Math.sqrt(mx)*1.001+1e-7); m.nh = 0; return n;
+  }
+  /* c: środek, d: kierunek patrzenia, r: promień, s: siła 0..1, inv: odwrócenie, hard: twardość, mv: wektor (snake) */
+  dab(tool, c, d, r, s, inv, hard, mv, op) { // op: { al: alfa, lut: profil, ta: kierunek osi U, mir }
+    const al = op && op.al, lut = op && op.lut, qr = al ? r*1.19 : r;
+    const m = this.m, P = m.pos, N = m.nrm, Q = m.q, cx = c[0], cy = c[1], cz = c[2], n = m.sphere(cx,cy,cz,qr); if (!n) return 0;
+    const sg = inv ? -1 : 1, d0 = d[0], d1 = d[1], d2 = d[2], ir = 1/r, G = this.guard, hk = hard > .99 ? .99 : hard, hi = 1/(1-hk);
+    // rama alfy: U wzdłuż ta, V w górę; odbicie symetryczne odwraca V
+    let e0=0,e1=0,e2=0,f0=0,f1=0,f2=0; const frame = (x,y,z) => { const t = op.ta, k = t[0]*x+t[1]*y+t[2]*z; e0 = t[0]-x*k; e1 = t[1]-y*k; e2 = t[2]-z*k; const l = Math.sqrt(e0*e0+e1*e1+e2*e2)||1; e0/=l; e1/=l; e2/=l; const h = op.mir ? -1 : 1; f0 = (y*e2-z*e1)*h; f1 = (z*e0-x*e2)*h; f2 = (x*e1-y*e0)*h; };
+    const AW = al ? al.w : 0, AH = al ? al.h : 0, AD = al ? al.d : null; let av = 1; // av: wartość alfy, może być ujemna
+    const shape = (x,y,z) => { let t; if (al) { const u = (x*e0+y*e1+z*e2)*ir, v = (x*f0+y*f1+z*f2)*ir; if (u <= -1 || u >= 1 || v <= -1 || v >= 1) return 0; t = Math.sqrt(Math.sqrt(u*u*u*u+v*v*v*v));
+        const px = (u+1)*.5*(AW-1), py = (1-v)*.5*(AH-1), i = px|0, j = py|0, fx = px-i, fy = py-j, o = j*AW+i; av = (AD[o]*(1-fx)+AD[o+1]*fx)*(1-fy)+(AD[o+AW]*(1-fx)+AD[o+AW+1]*fx)*fy; } else t = Math.sqrt(x*x+y*y+z*z)*ir;
+      if (t >= 1) return 0; if (lut) { const p = t*63, i = p|0; return lut[i]*(1-p+i)+lut[i+1 > 63 ? 63 : i+1]*(p-i); } return falloff(t,hk); };
+    if (tool === 'mask') { m.nh = 0; if (al) frame(-d0,-d1,-d2); const M = m.mask, C = m.chunk; for (let i = 0; i < n; i++) { const v = Q[i], j = v*3; if (G && N[j]*d0+N[j+1]*d1+N[j+2]*d2 > .2) continue;
+        const x = P[j]-cx, y = P[j+1]-cy, z = P[j+2]-cz, w = shape(x,y,z)*av*s; if (!w) continue; this.keep(v); const k = M[v]+sg*w; M[v] = k > 1 ? 1 : k < 0 ? 0 : k; C[v>>>12] = 1; } return n; }
+    if (tool === 'snake') { for (let i = 0; i < n; i++) { const v = Q[i], j = v*3, x = P[j]-cx, y = P[j+1]-cy, z = P[j+2]-cz, w = shape(x,y,z); if (w > 0) this.add(v,w,mv[0]*w,mv[1]*w,mv[2]*w); } return n; }
+    // lokalna płaszczyzna: średnia normalna i środek z punktów zwróconych do kamery (przy dużych pędzlach z próbki)
+    let ax=0,ay=0,az=0,ox=0,oy=0,oz=0,sw=0; const step = n > 24000 ? n/12000|0 : 1;
+    if (tool !== 'smooth' && tool !== 'inflate' || G || al) for (let i = 0; i < n; i += step) { const j = Q[i]*3, nx=N[j],ny=N[j+1],nz=N[j+2]; if (nx*d0+ny*d1+nz*d2 > 0) continue;
+      const px=P[j],py=P[j+1],pz=P[j+2],x=px-cx,y=py-cy,z=pz-cz,w = falloff(Math.sqrt(x*x+y*y+z*z)*ir,.3)+1e-6; ax+=nx*w; ay+=ny*w; az+=nz*w; ox+=px*w; oy+=py*w; oz+=pz*w; sw+=w; }
+    if (!sw) { ax=-d0; ay=-d1; az=-d2; ox=cx; oy=cy; oz=cz; sw=1; }
+    const nl = Math.sqrt(ax*ax+ay*ay+az*az)||1; ax/=nl; ay/=nl; az/=nl; if (al) frame(ax,ay,az); ox/=sw; oy/=sw; oz/=sw;
+    const po = tool==='clay' ? sg*r*.10*(.4+s/this.sk) : tool==='buildup' ? sg*r*.16*(.4+s/this.sk) : tool==='trim' ? -sg*r*.06*s/this.sk : 0; ox+=ax*po; oy+=ay*po; oz+=az*po;
+    const K = tool==='standard' ? 0 : tool==='inflate' ? 1 : tool==='smooth' ? 2 : tool==='dam' ? 3 : tool==='crease' ? 4 : tool==='pinch' ? 5 : 6;
+    const side = tool==='clay'||tool==='buildup' ? -sg : tool==='polish'||tool==='trim' ? sg : 0, pull = Math.min(1,s*(tool==='polish' ? .4 : tool==='buildup' ? .34 : .4)), amp = s*r*.07*sg;
+    const pk = K===5 ? sg*.16 : K===4 ? .12 : .08, cut = s*r*(K===3 ? .10 : .07)*sg, A = m.acc, L = m.acl; let na = m.nacl; const cust = al || lut;
+    for (let i = 0; i < n; i++) {
+      const v = Q[i], j = v*3, x=P[j],y=P[j+1],z=P[j+2], dx=cx-x,dy=cy-y,dz=cz-z, t = Math.sqrt(dx*dx+dy*dy+dz*dz)*ir; let w = 1;
+      if (cust) { w = shape(-dx,-dy,-dz); if (w <= 0 || av === 0) continue; } else { if (t >= 1) continue; if (t > hk) { const q = (t-hk)*hi, u = 1-q*q; w = u*u; } }
+      const nx = N[j], ny = N[j+1], nz = N[j+2]; if (G && K !== 2) { const g = nx*ax+ny*ay+nz*az; if (g < -.1) continue; if (g < .2) w *= (g+.1)/.3; } if (w <= 1e-6) continue; const f = w*av; // w waży średnią na szwie symetrii, f kształtuje ślad
+      let ux, uy, uz;
+      if (K === 6) { const h = (x-ox)*ax+(y-oy)*ay+(z-oz)*az; if (side && h*side <= 0) continue; const k = -h*f*pull; ux = ax*k; uy = ay*k; uz = az*k; }
+      else if (K === 0) { const k = f*amp; ux = ax*k; uy = ay*k; uz = az*k; }
+      else if (K === 1) { const k = f*amp; ux = nx*k; uy = ny*k; uz = nz*k; }
+      else if (K === 2) { const B = m.bnd[v]; let sx=0,sy=0,sz=0,c=0; for (let q = m.nbS[v], e = m.nbS[v+1]; q < e; q++) { if (B && m.nbB[q] !== 1) continue; const u = m.nb[q]*3; sx+=P[u]; sy+=P[u+1]; sz+=P[u+2]; c++; } if (c < 2) continue; const k = f*(s > 1 ? 1 : s); ux = (sx/c-x)*k; uy = (sy/c-y)*k; uz = (sz/c-z)*k; }
+      else { const nd = dx*ax+dy*ay+dz*az, k = Math.min(.8,f*s*pk), i1 = t < 1 ? 1-t : 0, q = -(K===3 ? i1*i1*i1 : K===4 ? i1*i1 : 0)*cut*av; ux = (dx-ax*nd)*k+ax*q; uy = (dy-ay*nd)*k+ay*q; uz = (dz-az*nd)*k+az*q; }
+      const o = v*4; if (A[o+3] === 0) L[na++] = v; A[o]+=w*ux; A[o+1]+=w*uy; A[o+2]+=w*uz; A[o+3]+=w;
+    }
+    m.nacl = na; return n;
+  }
+}
+
+/* ---------- ciężkie operacje: ten sam kod w workerze i w testach ---------- */
+const PAY = { divide: ['pos','faces','mask','uv','fuv','grp','grpNames','nv','nf','nbS','nb','nbB','bnd','clean'], remesh: ['boundaryEdges','pos','mask','tris','triN','nt','nv','nBox','nL','nS','nC'], weld: ['pos','faces','mask','uv','fuv','grp','grpNames','nv','nf'],
+  obj: ['pos','faces','uv','fuv','grp','grpNames','ord','nv','nf'], stl: ['pos','tris','triN','nt','nBox'], build: null, open: null };
+const payload = (op, m) => { const o = {}; for (const k of PAY[op] || Object.keys(m)) if (m[k] !== undefined && m[k] !== null) o[k] = m[k]; return o; };
+const revive = o => { const m = Object.create(Mesh.prototype); for (const k of ['uv','fuv','grp','grpNames','ord','nBox','triN']) m[k] = null; return Object.assign(m,o); };
+const buffers = o => { const s = new Set(), g = x => { if (ArrayBuffer.isView(x)) s.add(x.buffer); else if (x instanceof ArrayBuffer) s.add(x); }; for (const k in o) { g(o[k]); if (Array.isArray(o[k])) o[k].forEach(g); } return [...s]; };
+function runOp(op, m, a, prog) { let r;
+  if (op === 'open') { const p = parseOBJ(a.buf); a.buf = null; prog(.5); r = { mesh: p.mesh.build(), xf: p.xf, skipped: p.skipped }; }
+  else { m = m && revive(m);
+    if (op === 'obj') return { parts: writeOBJ(m,a.xf,a.name) }; if (op === 'stl') return { parts: [new Uint8Array(writeSTL(m,a.mm))] };
+    if (op === 'build') r = { mesh: m.build() }; else if (op === 'remesh') r = { mesh: remesh(m,a.res,a.symX,prog) };
+    else { const w = op === 'divide' ? divide(m,a.smooth) : weld(m); if (op === 'weld' && w.nv === m.nv) return { mesh: null }; m = null; prog(.3); r = { mesh: w.build() }; } }
+  prog(.98); if (r.mesh.nt > 1.5e6) r.mesh.buildLOD(); return r; }
+if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope) self.onmessage = e => { const { op, m, a } = e.data;
+  try { const r = runOp(op,m,a,p => self.postMessage({ p })); const o = r.mesh ? { ...r, mesh: { ...r.mesh } } : r; self.postMessage({ r: o },[...buffers(o),...(o.mesh ? buffers(o.mesh) : [])]); }
+  catch (x) { self.postMessage({ err: x instanceof RangeError ? 'Zabrakło pamięci na tę operację. Zmniejsz rozdzielczość.' : x.message }); } };
+
+if (typeof module !== 'undefined') module.exports = { runOp, Buf,  Mesh, Sculptor, makePrimitive, parseOBJ, writeOBJ, writeSTL, divide, weld, remesh, NONE, falloff, TOOLS };
+
+</script>
+<script>
+/* ============================================================
+   GLINA / aplikacja: WebGL2, nawigacja C4D, pióro, interfejs
+   ============================================================ */
+const $ = s => document.querySelector(s), el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; };
+const cv = $('#cv'), gl = cv.getContext('webgl2', { antialias: true, powerPreference: 'high-performance' });
+if (!gl) { $('#fatal').hidden = false; throw new Error('Brak WebGL2'); }
+
+/* ---------- stan ---------- */
+let mesh = null, sc = null, xf = { c: [0,0,0], s: 1, lib: '' }, docName = 'Bez nazwy', fileHandle = null, unsaved = false;
+const undoS = [], redoS = []; const UNDO_BYTES = 1500e6;
+const BR = [ // id, nazwa, litera, opis, profil przekroju (ikona)
+  ['standard','Standard','S','Wypycha powierzchnię','M2 20H9C14 20 14 8 20 8S26 20 31 20H38'],
+  ['clay','Clay','C','Dokłada płaskie warstwy','M2 20H8L12 13H28L32 20H38'],
+  ['buildup','ClayBuildup','B','Szybko buduje masę','M2 20H9V15H14V10H26V15H31V20H38'],
+  ['move','Move','M','Przesuwa bryłę jak palcem','M2 20H8C16 20 16 6 25 6C31 6 27 20 34 20H38'],
+  ['snake','SnakeHook','K','Wyciąga rogi, włosy, macki','M2 20H12C20 20 17 5 31 4C24 8 25 20 30 20H38'],
+  ['inflate','Inflate','I','Pompuje wzdłuż normalnych','M2 20H11C6 12 12 6 20 6S34 12 29 20H38'],
+  ['dam','DamStandard','D','Tnie ostrą bruzdę','M2 12H13C18 12 19 15 20 23C21 15 22 12 27 12H38'],
+  ['crease','Crease','E','Fałda ze ściągnięciem brzegów','M2 14H9C15 9 18 9 20 22C22 9 25 9 31 14H38'],
+  ['pinch','Pinch','P','Ściąga punkty, ostrzy krawędź','M2 20C13 20 19 17 20 6C21 17 27 20 38 20'],
+  ['flatten','Flatten','F','Wyrównuje do płaszczyzny','M2 20C6 20 7 13 11 13H29C33 13 34 20 38 20'],
+  ['polish','hPolish','H','Szlifuje tylko wypukłości','M2 21C7 21 8 12 12 11H28C32 12 33 21 38 21'],
+  ['trim','TrimDynamic','T','Ścina na płasko','M2 21L9 21L15 10L29 14L32 21H38'],
+  ['smooth','Smooth','W','Wygładza (Shift)','M2 16C8 16 9 13 14 13S26 15 30 14S35 16 38 16'],
+  ['mask','Maska','A','Chroni przed pędzlem (Ctrl)','M2 18H10M12 18H28M30 18H38M12 18V10H28V18']
+];
+const st = { tool: 'standard', size: 60, s: {}, hard: {}, sym: true, pSize: false, pStr: true, gamma: 1, stab: 0, guard: true,
+  mat: 0, wire: false, flat: false, grid: true, cav: true, res: 128, smt: true, symAt: 0, mm: 100 };
+for (const k in TOOLS) { st.s[k] = TOOLS[k].s; st.hard[k] = TOOLS[k].hard; }
+
+/* ---------- kamera ---------- */
+const FOV = 35*Math.PI/180;
+const cam = { pos: [0,0,5], yaw: 0, pitch: 0, dist: 5, ortho: false, R: [1,0,0], U: [0,1,0], F: [0,0,-1] };
+let W = 1, H = 1, center = [0,0,0], radius = 1.5;
+const dot = (a,b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2], addS = (a,b,k) => [a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k], sub = (a,b) => [a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+function basis() { const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+  cam.R = [cy,0,-sy]; cam.F = [-sy*cp,-sp,-cy*cp]; cam.U = [-sy*sp,cp,-cy*sp]; }
+function ray(x, y) { const t = Math.tan(FOV/2), nx = (2*x-W)/H, ny = (H-2*y)/H;
+  if (cam.ortho) { const h = cam.dist*t; let o = addS(addS(cam.pos,cam.R,nx*h),cam.U,ny*h); const back = 50; return [addS(o,cam.F,-back), cam.F]; }
+  let d = addS(addS(cam.F,cam.R,nx*t),cam.U,ny*t); const l = Math.hypot(...d); return [cam.pos, [d[0]/l,d[1]/l,d[2]/l]]; }
+function wpp(p) { const t = 2*Math.tan(FOV/2)/H; return cam.ortho ? cam.dist*t : Math.max(1e-4,dot(sub(p,cam.pos),cam.F))*t; }
+function project(p) { const d = sub(p,cam.pos), z = cam.ortho ? cam.dist : dot(d,cam.F), k = H/2/(z*Math.tan(FOV/2)); return [W/2+dot(d,cam.R)*k, H/2-dot(d,cam.U)*k]; }
+function pick(x, y) { if (!mesh) return null; const [o,d] = ray(x,y), h = mesh.raycast(...o,...d); if (h) h.d = d; return h; }
+function mvp() { // projekcja * widok, kolumnami
+  const { R,U,F,pos } = cam, zc = dot(sub(center,pos),F), t = Math.tan(FOV/2), a = W/H, r = radius*1.05+.6; let n, f, P;
+  if (cam.ortho) { n = zc-r-20; f = zc+r+20; const h = cam.dist*t; P = [1/(h*a),1/h,-2/(f-n),-(f+n)/(f-n),0]; }
+  else { f = Math.max(zc+r+16,.1); n = Math.max(zc-r, cam.dist*.004, .0008); P = [1/(t*a),1/t,-(f+n)/(f-n),-2*f*n/(f-n),-1]; }
+  const tr = [-dot(R,pos),-dot(U,pos),dot(F,pos)], m = new Float32Array(16);
+  for (let i = 0; i < 3; i++) { m[i*4] = P[0]*R[i]; m[i*4+1] = P[1]*U[i]; m[i*4+2] = P[2]*-F[i]; m[i*4+3] = P[4]*-F[i]; }
+  m[12] = P[0]*tr[0]; m[13] = P[1]*tr[1]; m[14] = P[2]*tr[2]+P[3]; m[15] = cam.ortho ? 1 : -tr[2]; return m; }
+function frameAll() { cam.dist = radius/Math.sin(FOV/2)*1.08*Math.max(1,H/W); cam.pos = addS(center,cam.F,-cam.dist); draw(); }
+function setView(v) { const V = { persp: [.6,.35], top: [0,Math.PI/2], right: [Math.PI/2,0], front: [0,0] }[v]; cam.ortho = v !== 'persp'; [cam.yaw,cam.pitch] = V; basis(); frameAll(); ui.view(v); }
+function measure() { const b = mesh.bbox(); center = [(b[0]+b[3])/2,(b[1]+b[4])/2,(b[2]+b[5])/2]; radius = Math.hypot(b[3]-b[0],b[4]-b[1],b[5]-b[2])/2 || 1; mesh.bb = b; }
+
+/* ---------- WebGL ---------- */
+function prog(v, f) { const p = gl.createProgram(); for (const [t,s] of [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]) { const o = gl.createShader(t); gl.shaderSource(o,'#version 300 es\nprecision highp float;\n'+s); gl.compileShader(o); if (!gl.getShaderParameter(o,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); gl.attachShader(p,o); }
+  ['aP','aN','aM'].forEach((n,i) => gl.bindAttribLocation(p,i,n)); gl.linkProgram(p); const u = {}; for (let i = 0; i < gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p,i).name; u[n] = gl.getUniformLocation(p,n); } return { p, u }; }
+const pMesh = prog(`in vec3 aP,aN; in float aM; uniform mat4 M; uniform vec3 R,U,F,E; uniform float ort; out vec3 n,v; out float k;
+void main(){ gl_Position=M*vec4(aP,1.); n=vec3(dot(aN,R),dot(aN,U),-dot(aN,F)); vec3 d=ort>.5?F:aP-E; v=vec3(dot(d,R),dot(d,U),-dot(d,F)); k=aM; }`,
+`in vec3 n,v; in float k; uniform int mat; uniform bool flatS,cav; out vec4 o; uniform float dpr;
+void main(){ vec3 V=-normalize(v), N=normalize(n); if(flatS) N=normalize(cross(dFdx(v),dFdy(v))); if(dot(N,V)<0.) N=-N;
+ vec3 L1=normalize(vec3(-.45,.75,.62)), L2=normalize(vec3(.85,-.1,.35)), Hh=normalize(L1+V);
+ vec3 base,shade; float sp,gls; 
+ if(mat==0){base=vec3(.76,.60,.49);shade=vec3(.25,.15,.13);sp=.10;gls=18.;}
+ else if(mat==1){base=vec3(.72,.24,.17);shade=vec3(.19,.03,.04);sp=.42;gls=46.;}
+ else if(mat==2){base=vec3(.70,.71,.72);shade=vec3(.17,.18,.20);sp=.14;gls=26.;}
+ else {base=vec3(.30,.31,.33);shade=vec3(.05,.05,.06);sp=.85;gls=90.;}
+ vec3 c; if(mat==4){ vec3 r=reflect(-V,N); float s=sin((r.y*1.0+r.x*.25)*26.); float w=fwidth(s)*.8+.02; c=mix(vec3(.10),vec3(.93),smoothstep(-w,w,s)); }
+ else { float d=dot(N,L1)*.5+.5; d=mix(d*d,max(dot(N,L1),0.),.35); c=mix(shade,base,d);
+  c+=base*.22*max(dot(N,L2),0.)*vec3(.75,.88,1.1); c+=sp*pow(max(dot(N,Hh),0.),gls); float f=pow(1.-max(dot(N,V),0.),3.); c+=f*.16*vec3(.8,.9,1.); 
+  if(cav&&!flatS){ vec3 q=normalize(n); float cu=(dFdx(q).x+dFdy(q).y)*dpr; c*=1.+clamp(cu*2.2,-.38,.25); } }
+ c=mix(c,c*vec3(.30,.32,.36),clamp(k,0.,1.)*.92); o=vec4(pow(c,vec3(.92)),1.); }`);
+const pLine = prog(`in vec3 aP; uniform mat4 M; out vec3 w; void main(){ gl_Position=M*vec4(aP,1.); w=aP; }`,
+`in vec3 w; uniform vec4 col; uniform vec3 C; uniform float fade; out vec4 o; void main(){ float a=fade>0.?smoothstep(fade,fade*.2,distance(w.xz,C.xz)):1.; o=vec4(col.rgb,col.a*a); }`);
+const pBg = prog(`out float y; void main(){ vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.); y=p.y*.5+.5; gl_Position=vec4(p,.99999,1.); }`,
+`in float y; out vec4 o; void main(){ float d=fract(sin(dot(gl_FragCoord.xy,vec2(12.9,78.2)))*43758.5)/255.; o=vec4(mix(vec3(.245,.255,.265),vec3(.435,.45,.46),y)+d,1.); }`);
+const buf = { p: gl.createBuffer(), n: gl.createBuffer(), m: gl.createBuffer(), i: gl.createBuffer(), w: gl.createBuffer(), g: gl.createBuffer(), l: gl.createBuffer() };
+const vao = gl.createVertexArray(), vaoG = gl.createVertexArray(), vao0 = gl.createVertexArray();
+gl.bindVertexArray(vao); [[buf.p,3],[buf.n,3],[buf.m,1]].forEach(([b,n],i) => { gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i,n,gl.FLOAT,false,0,0); });
+gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buf.i);
+{ const g = [], n = 24, s = .25; for (let i = -n; i <= n; i++) if (i) g.push(i*s,0,-n*s,i*s,0,n*s,-n*s,0,i*s,n*s,0,i*s); g.push(-n*s,0,0,n*s,0,0, 0,0,-n*s,0,0,n*s);
+  gl.bindVertexArray(vaoG); gl.bindBuffer(gl.ARRAY_BUFFER,buf.g); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(g),gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0); buf.gn = g.length/3; }
+gl.bindVertexArray(null);
+let wireOK = false, wireN = 0, floorY = -1;
+function uploadAll() {
+  for (const [b,a] of [[buf.p,mesh.pos],[buf.n,mesh.nrm],[buf.m,mesh.mask]]) { gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.bufferData(gl.ARRAY_BUFFER,a,gl.DYNAMIC_DRAW); }
+  gl.bindVertexArray(vao); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buf.i); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,mesh.tris,gl.STATIC_DRAW); gl.bindVertexArray(null);
+  mesh.chunk.fill(0); wireOK = lodOK = false; const e = gl.getError(); if (e === gl.OUT_OF_MEMORY) toast('Karcie graficznej zabrakło pamięci na ten model.',6000); draw(); }
+let needUp = false;
+function flushUp() { const chunks = mesh.chunk; needUp = false; for (let a = 0; a < chunks.length; a++) { if (!chunks[a]) continue; let b = a; while (b < chunks.length && chunks[b]) chunks[b++] = 0;
+    const s = a*CH, e = Math.min(b*CH,mesh.nv);
+    gl.bindBuffer(gl.ARRAY_BUFFER,buf.p); gl.bufferSubData(gl.ARRAY_BUFFER,s*12,mesh.pos,s*3,(e-s)*3);
+    gl.bindBuffer(gl.ARRAY_BUFFER,buf.n); gl.bufferSubData(gl.ARRAY_BUFFER,s*12,mesh.nrm,s*3,(e-s)*3);
+    gl.bindBuffer(gl.ARRAY_BUFFER,buf.m); gl.bufferSubData(gl.ARRAY_BUFFER,s*4,mesh.mask,s,e-s); a = b; } }
+function buildWire() { const E = new Uint32Array(mesh.nb.length*2); let k = 0; for (let v = 0; v < mesh.nv; v++) for (let j = mesh.nbS[v]; j < mesh.nbS[v+1]; j++) if (mesh.nb[j] > v) { E[k++] = v; E[k++] = mesh.nb[j]; }
+  gl.bindVertexArray(null); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buf.w); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,E.subarray(0,k),gl.STATIC_DRAW); wireN = k; wireOK = true; }
+let lodOK = false; const ran = []; // widoczne zakresy indeksów
+function buildLodBuf() { if (!mesh.lod) mesh.buildLOD(); gl.bindVertexArray(null); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buf.l); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,mesh.lod,gl.STATIC_DRAW); lodOK = true; }
+function cull(M) { // odrzuca klastry poza kadrem i odwrócone tyłem
+  ran.length = 0; const B = mesh.nBox, C = mesh.cone, back = mesh.clean && !mesh.boundaryEdges, E = cam.pos, F = cam.F;
+  const pl = []; for (let k = 0; k < 2; k++) for (const g of [1,-1]) pl.push([M[3]+g*M[k],M[7]+g*M[4+k],M[11]+g*M[8+k],M[15]+g*M[12+k]]);
+  const id = mesh.cl; for (let c = 0; c < id.length; c++) { const i = id[c], o = i*6, x = (B[o]+B[o+3])/2, y = (B[o+1]+B[o+4])/2, z = (B[o+2]+B[o+5])/2, ex = B[o+3]-x, ey = B[o+4]-y, ez = B[o+5]-z;
+    let out = false; for (const p of pl) if (p[0]*x+p[1]*y+p[2]*z+p[3]+Math.abs(p[0])*ex+Math.abs(p[1])*ey+Math.abs(p[2])*ez < 0) { out = true; break; } if (out) continue;
+    const sn = C[c*4+3]; if (back && sn < 1) { const ax = C[c*4], ay = C[c*4+1], az = C[c*4+2]; if (cam.ortho) { if (ax*F[0]+ay*F[1]+az*F[2] > sn) continue; } else { const dx = x-E[0], dy = y-E[1], dz = z-E[2]; if (dx*ax+dy*ay+dz*az >= sn*Math.sqrt(dx*dx+dy*dy+dz*dz)+Math.sqrt(ex*ex+ey*ey+ez*ez)) continue; } }
+    ran.push(mesh.nS[i],mesh.nC[i]); }
+  // sąsiednie zakresy sklejamy w jedno wywołanie
+  const P = []; for (let i = 0; i < ran.length; i += 2) P.push([ran[i],ran[i+1]]); P.sort((a,b) => a[0]-b[0]); ran.length = 0;
+  for (const [a,n] of P) { const k = ran.length; if (k && ran[k-2]+ran[k-1] === a) ran[k-1] += n; else ran.push(a,n); } }
+let dirty = true; const draw = () => { dirty = true; };
+function render() {
+  const dpr = Math.min(window.devicePixelRatio||1,2), w = Math.round(W*dpr), h = Math.round(H*dpr); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  gl.viewport(0,0,w,h); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.clear(gl.DEPTH_BUFFER_BIT|gl.COLOR_BUFFER_BIT);
+  gl.depthMask(false); gl.useProgram(pBg.p); gl.bindVertexArray(vao0); gl.drawArrays(gl.TRIANGLES,0,3); gl.depthMask(true);
+  if (!mesh) return; const M = mvp();
+  if (needUp) flushUp();
+  gl.useProgram(pMesh.p); let u = pMesh.u; gl.uniformMatrix4fv(u.M,false,M); gl.uniform3fv(u.R,cam.R); gl.uniform3fv(u.U,cam.U); gl.uniform3fv(u.F,cam.F); gl.uniform3fv(u.E,cam.pos);
+  gl.uniform1f(u.ort,cam.ortho?1:0); gl.uniform1i(u.mat,st.mat); gl.uniform1i(u.flatS,st.flat); gl.uniform1i(u.cav,st.cav); gl.uniform1f(u.dpr,dpr*2.5);
+  if (st.wire) { gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1,1); }
+  if (perf.lod && !lodOK) buildLodBuf(); gl.bindVertexArray(vao);
+  if (perf.lod) { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buf.l); gl.drawElements(gl.TRIANGLES,mesh.lod.length,gl.UNSIGNED_INT,0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buf.i); }
+  else { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buf.i); cull(M); for (let i = 0; i < ran.length; i += 2) gl.drawElements(gl.TRIANGLES,ran[i+1]*3,gl.UNSIGNED_INT,ran[i]*12); } gl.disable(gl.POLYGON_OFFSET_FILL);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(pLine.p); u = pLine.u; gl.uniform3fv(u.C,center);
+  if (st.wire && !(perf.lod)) { if (!wireOK) buildWire(); gl.uniformMatrix4fv(u.M,false,M); gl.uniform4f(u.col,.04,.05,.06,.42); gl.uniform1f(u.fade,0); gl.bindVertexArray(vao); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buf.w); gl.drawElements(gl.LINES,wireN,gl.UNSIGNED_INT,0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buf.i); }
+  if (st.grid) { const G = M.slice(); for (let i = 0; i < 4; i++) G[12+i] += M[4+i]*floorY; gl.uniformMatrix4fv(u.M,false,G); gl.uniform1f(u.fade,6); gl.bindVertexArray(vaoG); gl.depthMask(false);
+    gl.uniform4f(u.col,.12,.13,.14,.5); gl.drawArrays(gl.LINES,0,buf.gn-4); gl.uniform4f(u.col,.80,.28,.24,.8); gl.drawArrays(gl.LINES,buf.gn-4,2); gl.uniform4f(u.col,.27,.45,.80,.8); gl.drawArrays(gl.LINES,buf.gn-2,2); gl.depthMask(true); }
+  gl.disable(gl.BLEND); gl.bindVertexArray(null);
+}
+
+/* ---------- dokument, undo ---------- */
+function setMesh(m, o = {}) { if (!m.ready) m.build(); mesh = m; sc = new Sculptor(m); mesh.areaV = mesh.area(); measure(); uploadAll(); if (o.frame) { floorY = mesh.bb[1]; frameAll(); } ui.info(); }
+function newDoc(m, x, name) { if (!m.ready) m.build();  undoS.length = redoS.length = 0; xf = x; docName = name; fileHandle = null;
+  const cx = -x.c[0]*x.s, b = m.bbox(), off = Math.abs(cx-(b[0]+b[3])/2) > .03; st.symAt = off ? (b[0]+b[3])/2 : cx; 
+  basis(); setMesh(m,{ frame: true }); st.res = Math.max(128,Math.min(1000,Math.round(Math.sqrt(m.nf/estimate(1))/8)*8)); ui.sync(); unsaved = false; ui.title(); ui.undo(); }
+const size = e => e.k === 'stroke' ? e.d.idx.length*20 : e.k === 'mask' ? e.mask.byteLength : ['pos','faces','mask','tris','uv','fuv'].reduce((s,k) => s+(e.mesh[k] ? e.mesh[k].byteLength : 0),0);
+function push(e) { undoS.push(e); redoS.length = 0; let b = 0; for (let i = undoS.length-1; i >= 0; i--) { b += size(undoS[i]); if (b > UNDO_BYTES || undoS.length-i > 300) { undoS.splice(0,i+1); break; } } changed(); }
+function changed() { unsaved = true; ui.title(); ui.undo(); clearTimeout(changed.t); changed.t = setTimeout(autosave,12000); }
+function swapEntry(e) { // zamienia stan bieżący z zapisanym, działa w obie strony
+  if (e.k === 'stroke') { const { idx, pos, mask } = e.d; for (let i = 0; i < idx.length; i++) { const v = idx[i]; for (let k = 0; k < 3; k++) { const t = mesh.pos[v*3+k]; mesh.pos[v*3+k] = pos[i*3+k]; pos[i*3+k] = t; } const t = mesh.mask[v]; mesh.mask[v] = mask[i]; mask[i] = t; }
+    mesh.touchVerts(idx,idx.length); mesh.flush(); mesh.fitCones(); needUp = true; draw(); measure(); ui.info(); return e; }
+  if (e.k === 'mask') { const t = mesh.mask.slice(); mesh.mask.set(e.mask); e.mask = t; mesh.chunk.fill(1); needUp = true; draw(); return e; }
+}
+async function history(from, to) { if (stroke || nav || busyOn) return; const e = from[from.length-1]; if (!e) return;
+  if (e.k !== 'mesh') { from.pop(); to.push(swapEntry(e)); changed(); hover(); return; }
+  const r = await heavy('Przywracam siatkę…','build',e.mesh,{}); if (!r) return; from.pop(); const old = mesh; setMesh(r.mesh); old.strip(); to.push({ k: 'mesh', mesh: old }); changed(); hover(); }
+const undo = () => history(undoS,redoS), redo = () => history(redoS,undoS);
+/* Ciężkie operacje idą do osobnego wątku, więc okno nie zamiera. */
+let busyOn = false, wurl = null;
+async function heavy(msg, op, m, a) { if (busyOn) return null; busyOn = true; $('#busy span').textContent = msg; $('#busy i').style.transform = 'scaleX(0)'; $('#busy').hidden = false; const prog = p => { $('#busy i').style.transform = `scaleX(${p})`; };
+  try { if (mesh && op !== 'build' && op !== 'open') { mesh.flush(); } const pl = m && payload(op,m); let r;
+    if (!wurl) wurl = URL.createObjectURL(new Blob([$('#core').textContent],{ type: 'text/javascript' }));
+    let w = null; try { w = new Worker(wurl); } catch (e) { console.warn('worker',e); }
+    if (w) r = await new Promise((ok,no) => { w.onmessage = e => { const d = e.data; if (d.p !== undefined) prog(d.p); else if (d.err) no(new Error(d.err)); else ok(d.r); }; w.onerror = e => no(new Error(e.message || 'Zabrakło pamięci na tę operację.')); w.postMessage({ op, m: pl, a },op === 'open' ? [a.buf] : []); }).finally(() => w.terminate());
+    else { await new Promise(k => setTimeout(k,50)); r = runOp(op,pl,a,prog); }
+    if (r.mesh) r.mesh = revive(r.mesh); return r; }
+  catch (e) { console.warn(e); toast(e.name === 'DataCloneError' || e instanceof RangeError ? 'Zabrakło pamięci na tę operację.' : e.message,6000); return null; }
+  finally { busyOn = false; $('#busy').hidden = true; keys.clear(); ui.nav(null); } }
+async function topo(msg, op, a, none) { if (stroke || nav || busyOn) return false; const t = performance.now(), r = await heavy(msg,op,mesh,a); if (!r) return false; if (!r.mesh) { toast(none); return false; }
+  const old = mesh; setMesh(r.mesh); old.strip(); push({ k: 'mesh', mesh: old }); hover(); toast(`${fmt(mesh.nf)} ścian w ${((performance.now()-t)/1000).toFixed(1).replace('.',',')} s`); return true; }
+const quads = () => { let c = 0; for (let f = 3; f < mesh.faces.length; f += 4) c += mesh.faces[f] === NONE ? 3 : 4; return c; };
+const estimate = res => { const b = mesh.bb, d = Math.max(b[3]-b[0],b[4]-b[1],b[5]-b[2]); return mesh.areaV*res*res/(d*d)*1.5; };
+function doDivide() { if (busyOn) return; const c = quads(); if (c > MAXF) return toast(`Po podziale byłoby ${big(c)} ścian. Limit to ${big(MAXF)}.`); topo('Dzielę siatkę…','divide',{ smooth: st.smt }); }
+async function doRemesh() { if (busyOn) return; const e = estimate(st.res); if (e > MAXF*1.05) return toast(`Wyszłoby ok. ${big(e)} ścian. Limit to ${big(MAXF)}, zmniejsz rozdzielczość.`); const lost = mesh.uv || (mesh.grpNames && mesh.grpNames.length > 1); if (await topo('Przebudowuję siatkę…','remesh',{ res: st.res, symX: st.symAt }) && lost) toast('Remesh usunął UV i podział na obiekty. Ctrl+Z je przywraca.',5000); }
+function doWeld() { topo('Sklejam punkty…','weld',{},'Nie ma pokrywających się punktów.'); }
+function maskOp(op) { if (stroke || busyOn) return; const old = mesh.mask.slice(), M = mesh.mask, n = mesh.nv;
+  if (op === 'inv') for (let i = 0; i < n; i++) M[i] = 1-M[i]; else if (op === 'clr') M.fill(0);
+  else if (op === 'blur') for (let r = 0; r < 3; r++) { const c = M.slice(); for (let v = 0; v < n; v++) { let s = c[v], k = 1; for (let j = mesh.nbS[v]; j < mesh.nbS[v+1]; j++) { s += c[mesh.nb[j]]; k++; } M[v] = s/k; } }
+  else for (let i = 0; i < n; i++) M[i] = Math.min(1,Math.max(0,(M[i]-.5)*1.8+.5));
+  push({ k: 'mask', mask: old }); mesh.chunk.fill(1); needUp = true; draw(); }
+
+/* ---------- pliki ---------- */
+async function openBuffer(buf, name) { const r = await heavy('Wczytuję '+name+'…','open',null,{ buf }); if (!r) return; newDoc(r.mesh,r.xf,name.replace(/\.obj$/i,''));
+  if (r.skipped) toast(`Pominięto ${fmt(r.skipped)} uszkodzonych ścian.`); else if (mesh.nv < 5000) toast(`Model ma tylko ${fmt(mesh.nv)} punktów. Zagęść go: Divide (Ctrl+D) albo Remesh.`,6000); }
+async function readFile(f) { if (!f || busyOn || stroke) return; if (!/\.obj$/i.test(f.name)) return toast('Na razie otwieram tylko pliki OBJ.'); if (unsaved && !confirm('Masz niezapisane zmiany. Otworzyć nowy model?')) return; openBuffer(await f.arrayBuffer(),f.name); }
+async function saveOBJ(as) { if (!mesh || stroke || busyOn) return; keys.clear();
+  try { if (window.showSaveFilePicker && (as || !fileHandle)) fileHandle = await showSaveFilePicker({ suggestedName: docName+'_glina.obj', types: [{ description: 'Wavefront OBJ', accept: { 'text/plain': ['.obj'] } }] }); }
+  catch (e) { if (e.name === 'AbortError') return; fileHandle = null; }
+  const r = await heavy('Zapisuję OBJ…','obj',mesh,{ xf, name: docName }); if (!r) return; const b = new Blob(r.parts,{ type: 'text/plain' });
+  try { if (fileHandle) { const w = await fileHandle.createWritable(); await w.write(b); await w.close(); toast('Zapisano '+fileHandle.name); } else { download(b,docName+'_glina.obj'); toast('Zapisano w folderze Pobrane'); } unsaved = false; ui.title(); }
+  catch (e) { fileHandle = null; toast('Nie udało się zapisać: '+e.message); } }
+function download(b, n) { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = n; a.click(); setTimeout(() => URL.revokeObjectURL(a.href),60000); }
+async function saveSTL() { if (stroke || busyOn) return; const open = mesh.boundaryEdges, r = await heavy('Zapisuję STL…','stl',mesh,{ mm: st.mm }); if (!r) return; download(new Blob(r.parts),docName+'.stl'); if (open) toast('Uwaga: siatka ma dziury. Remesh ją zamknie.',5000); }
+const idb = () => new Promise((ok,no) => { const r = indexedDB.open('glina',1); r.onupgradeneeded = () => r.result.createObjectStore('s'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+async function autosave() { if (!mesh || !unsaved) return; if (stroke || nav || busyOn) { clearTimeout(changed.t); changed.t = setTimeout(autosave,4000); return; } try { const d = await idb(), m = mesh; d.transaction('s','readwrite').objectStore('s').put({ pos: m.pos, faces: m.faces, mask: m.mask, uv: m.uv, fuv: m.fuv, grp: m.grp, grpNames: m.grpNames, ord: m.ord, clean: m.clean, xf, docName, t: Date.now() },'last'); } catch (e) { console.warn('autozapis',e); } }
+async function lastSession() { try { const d = await idb(); return await new Promise(ok => { const r = d.transaction('s').objectStore('s').get('last'); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); }); } catch (e) { return null; } }
+
+/* ---------- pióro, klawisze, nawigacja ---------- */
+const keys = new Set(); let stroke = null, nav = null, adj = null, ptr = { x: 0, y: 0, in: false, type: 'mouse', p: 0 }, warned = 0;
+const NAVK = { Digit1: 'move', Digit2: 'zoom', Digit3: 'rotate', Numpad1: 'move', Numpad2: 'zoom', Numpad3: 'rotate' };
+const heldNav = () => { let r = null; for (const k of keys) if (NAVK[k]) r = NAVK[k]; return r; };
+function startNav(mode, x, y, id) { const h = pick(x,y); let Q = h && h.p; if (!Q) { const [o,d] = ray(x,y); if (mode === 'rotate') Q = center.slice(); else { const t = dot(sub(center,o),cam.F)/dot(d,cam.F); Q = addS(o,d,t > 0 ? t : cam.dist); } }
+  nav = { mode, x, y, Q, id }; $('#pivot').hidden = mode !== 'rotate'; ui.nav(mode); movePivot(); }
+function movePivot() { if (nav) { const p = project(nav.Q); $('#pivot').style.transform = `translate(${p[0]}px,${p[1]}px)`; } }
+function doNav(x, y) { const dx = x-nav.x, dy = y-nav.y; nav.x = x; nav.y = y; if (!dx && !dy) return; const Q = nav.Q;
+  if (nav.mode === 'move') { const k = wpp(Q); cam.pos = addS(addS(cam.pos,cam.R,-dx*k),cam.U,dy*k); }
+  else if (nav.mode === 'zoom') zoom(Q,Math.exp(-(dx-dy)*.006));
+  else { const d = sub(Q,cam.pos), a = dot(d,cam.R), b = dot(d,cam.U), c = dot(d,cam.F); cam.yaw -= dx*.0055; cam.pitch = Math.max(-Math.PI/2,Math.min(Math.PI/2,cam.pitch+dy*.0055)); basis(); cam.pos = addS(addS(addS(Q,cam.R,-a),cam.U,-b),cam.F,-c); ui.view(null); }
+  movePivot(); draw(); }
+function zoom(Q, k) { const nd = cam.dist*k; if (nd < .01 || nd > 200) return; cam.pos = addS(Q,sub(cam.pos,Q),k); cam.dist = nd; draw(); }
+function endNav() { nav = null; $('#pivot').hidden = true; ui.nav(heldNav()); hover(); }
+
+const mirP = p => [2*st.symAt-p[0],p[1],p[2]], mirD = d => [-d[0],d[1],d[2]];
+function pressure(e) { return e.pointerType === 'pen' ? Math.pow(Math.max(.001,e.pressure),st.gamma) : 1; }
+function beginStroke(e) { const mod = e.ctrlKey||e.metaKey, eraser = (e.buttons & 32) !== 0; let tool = st.tool, inv = e.altKey || eraser;
+  if (mod) tool = 'mask'; else if (e.shiftKey) tool = 'smooth';
+  const def = TOOLS[tool], tid = tool; tool = def.base || tool; stroke = { tool, tid, def, sm: def.k || 1, stamp: !!def.cb && def.cb.mode === 'stempel' && tool !== 'move' && tool !== 'snake', inv, mod, q: [], last: null, sk: 1, tgt: null, hit: false, x0: e.clientX, y0: e.clientY, far: 0, id: e.pointerId, pen: e.pointerType === 'pen' }; sc.guard = st.guard; sc.begin();
+  const [x,y] = loc(e); stroke.fx = x; stroke.fy = y;
+  if (tool === 'move' || tool === 'snake') { const h = pick(x,y); if (h) { stroke.hit = true; stroke.c = h.p; stroke.r = Math.max(1,st.size)*wpp(h.p); stroke.lx = x; stroke.ly = y; if (tool === 'move') grab(h.p,stroke.r); } }
+  if (stroke.stamp) { const h = pick(x,y); if (h) { stroke.hit = true; stroke.c = h.p; stroke.dv = h.d; stroke.lv = new Uint32Array(0); } }
+  sample(e); }
+function sample(e) { const [x,y] = loc(e); stroke.far = Math.max(stroke.far,Math.hypot(e.clientX-stroke.x0,e.clientY-stroke.y0)); stroke.q.push([x,y,pressure(e)]); }
+function grab(c, r) { const L = new Map(), hard = st.hard[stroke.tid], lut = stroke.def.lut, P = mesh.pos; const g = (c,side) => { const n = mesh.sphere(...c,r); for (let i = 0; i < n; i++) { const v = mesh.q[i], q = Math.hypot(P[v*3]-c[0],P[v*3+1]-c[1],P[v*3+2]-c[2])/r, w = lut ? (q < 1 ? lut[q*63|0] : 0) : falloff(q,hard); if (w <= 0) continue; let a = L.get(v); if (!a) L.set(v,a = [0,0]); a[side] = w; } };
+  g(c,0); if (st.sym) g(mirP(c),1); const n = L.size; stroke.g = { idx: new Uint32Array(n), w: new Float32Array(n*2), o: new Float32Array(n*3), n }; let i = 0;
+  for (const [v,a] of L) { stroke.g.idx[i] = v; stroke.g.w[i*2] = a[0]; stroke.g.w[i*2+1] = a[1]; for (let k = 0; k < 3; k++) stroke.g.o[i*3+k] = P[v*3+k]; sc.keep(v); i++; } stroke.g.lv = mesh.hit.slice(0,mesh.nh); mesh.nh = 0; }
+function screenDelta(c, dx, dy) { const k = wpp(c); return addS(addS([0,0,0],cam.R,dx*k),cam.U,-dy*k); }
+function axis(S, ang) { const a = ang*Math.PI/180; return addS(addS([0,0,0],cam.R,Math.cos(a)),cam.U,Math.sin(a)); }
+function dabs(tool, c, d, r, s, inv, mv) { const S = stroke, D = S.def, hd = st.hard[S.tid]; sc.sk = S.sk*S.sm; let op = null, om = null;
+  if (D.al || D.lut) { let ta = null; if (D.al) { const b = D.cb; ta = axis(S,b.ang+(S.stamp ? S.dir : b.rot === 'losowa' ? Math.random()*360 : b.rot === 'slad' ? S.dir || 0 : 0)); } op = { al: D.al, lut: D.lut, ta }; om = { al: D.al, lut: D.lut, ta: ta && mirD(ta), mir: true }; }
+  const n = sc.dab(tool,c,d,r,s,inv,hd,mv,op); if (st.sym) sc.dab(tool,mirP(c),mirD(d),r,s,inv,hd,mv && mirD(mv),om); if (tool === 'mask') return n; sc.commit(); return n; }
+/* stempel: środek w miejscu dotknięcia, pociągnięcie ustala rozmiar i obrót; każda klatka liczy się od stanu wyjściowego */
+function stamp(x, y) { const S = stroke, dx = x-S.fx, dy = y-S.fy, px = Math.hypot(dx,dy); if (px < 4) return; const R = sc.rec, P = mesh.pos;
+  for (let i = 0; i < R.n; i++) { const v = R.idx[i]; P[v*3] = R.pos[i*3]; P[v*3+1] = R.pos[i*3+1]; P[v*3+2] = R.pos[i*3+2]; if (S.tool === 'mask') { mesh.mask[v] = R.mask[i]; mesh.chunk[v>>>12] = 1; } }
+  if (S.lv.length) { mesh.touch(S.lv,S.lv.length,0); mesh.flush(); } S.dir = Math.atan2(-dy,dx)*180/Math.PI; S.r = px*wpp(S.c); S.sm = S.tool === 'mask' ? 1.25 : 8;
+  const n = dabs(S.tool,S.c,S.dv,S.r,st.s[S.tid]*S.sm,S.inv); S.lv = mesh.pend.slice(0,mesh.np); dense(n); refresh(); }
+function dense(n) { const S = stroke; if (S.warn || warned > 5 || S.tool === 'mask' && !S.def.al) return; if (n < 12 || S.def.al && n < 2500) { S.warn = 1; warned++; toast(S.def.al ? 'Tekstura potrzebuje gęstszej siatki pod pędzlem. Divide (Ctrl+D) albo Remesh z większą liczbą oczek.' : 'Siatka jest za rzadka na ten pędzel. Divide (Ctrl+D) albo Remesh (Ctrl+R).',4500); } }
+function dabAt(x, y, p) { const S = stroke, B = S.def.cb; let js = 1, jr = 1; if (B) { if (B.jit) { const a = Math.random()*6.2832, q = Math.sqrt(Math.random())*B.jit*st.size; x += Math.cos(a)*q; y += Math.sin(a)*q; } jr = 1-Math.random()*B.jsize*.85; js = 1-Math.random()*B.jstr; } const h = pick(x,y); if (!h) return; if (!S.r) S.k = wpp(h.p); S.hit = true; const press = S.pen;
+  const r = st.size*S.k*(press && st.pSize ? .15+.85*p : 1)*jr; S.r = r; const s = st.s[S.tid]*(press && st.pStr ? p : 1)*S.sk*S.sm*js; const n = dabs(S.tool,h.p,h.d,r,s,S.inv);
+  dense(n); }
+function process(all) { const S = stroke, t0 = performance.now(); if (!S) return;
+  if (S.stamp) { const q = S.q.pop(); S.q.length = 0; if (q && S.c) { stamp(q[0],q[1]); perf.brush = performance.now()-t0; } return; }
+  if (S.tool === 'move') { const q = S.q.pop(); S.q.length = 0; if (!q || !S.g) return; const d = screenDelta(S.c,q[0]-S.fx,q[1]-S.fy), G = S.g, P = mesh.pos;
+    for (let i = 0; i < G.n; i++) { const v = G.idx[i], a = G.w[i*2], b = G.w[i*2+1], k = (1-mesh.mask[v])*st.s[S.tid]/(a+b); P[v*3] = G.o[i*3]+(a*a-b*b)*d[0]*k; P[v*3+1] = G.o[i*3+1]+(a*a+b*b)*d[1]*k; P[v*3+2] = G.o[i*3+2]+(a*a+b*b)*d[2]*k; }
+    mesh.touch(G.lv,G.lv.length,0); refresh(); return; }
+  // Budżet czasu na klatkę: gdy pędzel nie nadąża, rozrzedzamy dotknięcia i wzmacniamy każde z nich.
+  const end = all ? Infinity : t0+perf.budget; let late = false;
+  for (;;) { if (!S.tgt) { const q = S.q.shift(); if (!q) break; const f = 1-st.stab*.93; S.fx += (q[0]-S.fx)*f; S.fy += (q[1]-S.fy)*f; S.tgt = [S.fx,S.fy,q[2]]; } if (walk(...S.tgt,end)) S.tgt = null; else { late = true; break; } if (performance.now() > end) { late = S.q.length > 0; break; } }
+  S.sk = late ? Math.min(1.6,S.sk*1.1) : Math.max(1,S.sk*.97); const t1 = performance.now(); refresh(); const t2 = performance.now(); perf.brush = t2-t0; perf.budget = Math.max(11,Math.min(30,t2-t1)); }
+function refresh() { if (mesh.flush()) { needUp = true; draw(); } else if (stroke && stroke.tool === 'mask') { needUp = true; draw(); } }
+function walk(x, y, p, end) { const S = stroke;
+  if (S.tool === 'snake') { if (!S.hit) return true; const D = Math.hypot(x-S.lx,y-S.ly), step = Math.max(1.5,st.size*S.def.sp)*S.sk, n = Math.floor(D/step); if (!n) return true; const dx = (x-S.lx)/D*step, dy = (y-S.ly)/D*step;
+    for (let i = 0; i < n; i++) { const mv = screenDelta(S.c,dx,dy).map(v => v*st.s[S.tid]); dabs('snake',S.c,cam.F,S.r*(S.pen && st.pSize ? .15+.85*p : 1),1,false,mv); S.c = addS(S.c,mv,1); S.lx += dx; S.ly += dy; if (performance.now() > end) return i === n-1; } return true; }
+  if (!S.last) { S.last = [x,y,p]; if (S.def.al && S.def.cb.rot === 'slad') S.wait = true; else dabAt(x,y,p); return true; }
+  for (let guard = 0; guard < 4000; guard++) { const [lx,ly,lp] = S.last, D = Math.hypot(x-lx,y-ly), rp = st.size*(S.pen && st.pSize ? .15+.85*p : 1), step = Math.max(1.2,rp*S.def.sp)*S.sk; if (D < step) return true; const t = step/D; if (S.def.al) { const g = Math.atan2(ly-y,x-lx)*180/Math.PI; if (S.wait) { S.wait = false; S.dir = g; dabAt(lx,ly,lp); } else { let q = g-S.dir; q -= Math.round(q/360)*360; S.dir = S.dir === undefined ? g : S.dir+q*.35; } } S.last = [lx+(x-lx)*t,ly+(y-ly)*t,lp+(p-lp)*t]; dabAt(...S.last); if (performance.now() > end) return false; } return true; }
+function endStroke() { const S = stroke; if (!S) return; if (st.stab > 0 && S.q.length) { const l = S.q[S.q.length-1]; for (let i = 0; i < 12; i++) S.q.push(l); } process(true); if (S.wait) { S.wait = false; S.dir = 0; dabAt(...S.last); refresh(); } const d = sc.end(); stroke = null; if (S.tool === 'mask') { needUp = true; draw(); }
+  if (d) { push({ k: 'stroke', d }); if (S.tool !== 'mask') { mesh.fitCones(); measure(); ui.info(); } } else if (S.mod && !S.hit) maskOp(S.far > 8 ? 'clr' : 'inv'); hover(); }
+
+const loc = e => { const r = cv.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top]; };
+cv.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' || !mesh || busyOn) return; e.preventDefault(); document.activeElement && document.activeElement.blur(); ui.closePop(); if (stroke || nav) return; adj = null;
+  try { cv.setPointerCapture(e.pointerId); } catch (_) {} const [x,y] = loc(e), k = heldNav();
+  if (k) startNav(k,x,y,e.pointerId); else if (e.button === 1) startNav('move',x,y,e.pointerId); else if (e.button === 2 && !e.ctrlKey) startNav(e.altKey ? 'zoom' : 'rotate',x,y,e.pointerId); else beginStroke(e); setPtr(e); });
+cv.addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; setPtr(e);
+  if (nav) { if (e.pointerId === nav.id) doNav(ptr.x,ptr.y); return; }
+  if (stroke) { if (e.pointerId !== stroke.id) return; const c = e.getCoalescedEvents ? e.getCoalescedEvents() : []; (c.length ? c : [e]).forEach(sample); needHover = true; return; }
+  if (adj) { const d = ptr.x-adj.x; if (adj.k === 'KeyS') setSize(adj.v*Math.exp(d*.006)); else if (adj.k === 'KeyU') setS(adj.v+d*.003); else setHard(adj.v+d*.003); }
+  needHover = true; });
+const up = e => { if (nav && e.pointerId === nav.id) endNav(); else if (stroke && e.pointerId === stroke.id) endStroke(); setPtr(e); };
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('lostpointercapture', up);
+cv.addEventListener('pointerleave', () => { if (!stroke && !nav) { ptr.in = false; hover(); } });
+cv.addEventListener('contextmenu', e => e.preventDefault()); cv.addEventListener('auxclick', e => e.preventDefault());
+cv.addEventListener('wheel', e => { e.preventDefault(); if (!mesh || stroke) return; const [x,y] = loc(e), h = pick(x,y), [o,d] = ray(x,y); perf.moved = performance.now(); zoom(h ? h.p : addS(o,d,dot(sub(center,o),cam.F)/dot(d,cam.F)),Math.exp(Math.max(-120,Math.min(120,e.deltaY*(e.deltaMode ? 30 : 1)))*.0016)); needHover = true; }, { passive: false });
+function setPtr(e) { const [x,y] = loc(e); ptr = { x, y, in: true, type: e.pointerType, p: e.pressure }; ui.pen(e); }
+let needHover = false;
+function hover() { needHover = false; const A = $('#ring'), B = $('#ring2'), C = $('#ring3'), D = $('#dot'); const x = adj ? adj.x0 : ptr.x, y = adj ? adj.y0 : ptr.y; const hide = () => { for (const q of [A,B,C,D]) q.setAttribute('visibility','hidden'); };
+  if (!ptr.in || nav || heldNav() || !mesh) { hide(); cv.style.cursor = nav || heldNav() ? 'grab' : 'default'; return; }
+  const h = stroke && stroke.c ? { p: stroke.stamp ? stroke.c : stroke.tool === 'move' ? addS(stroke.c,screenDelta(stroke.c,ptr.x-stroke.fx,ptr.y-stroke.fy),1) : stroke.c, n: cam.F.map(v => -v) } : pick(x,y); if (!h) { hide(); cv.style.cursor = 'crosshair'; return; } cv.style.cursor = 'none';
+  let n = h.n; if (!n) { n = [0,0,0]; for (let k = 0; k < 3; k++) { const v = mesh.tris[h.tri*3+k]*3; n = [n[0]+mesh.nrm[v],n[1]+mesh.nrm[v+1],n[2]+mesh.nrm[v+2]]; } }
+  const l = Math.hypot(...n)||1; n = n.map(v => v/l); let a = Math.abs(n[1]) < .9 ? [n[2],0,-n[0]] : [0,-n[2],n[1]]; const al = Math.hypot(...a); a = a.map(v => v/al); const b = [n[1]*a[2]-n[2]*a[1],n[2]*a[0]-n[0]*a[2],n[0]*a[1]-n[1]*a[0]];
+  const tool = cur(), r = stroke && stroke.stamp && stroke.r ? stroke.r : st.size*wpp(h.p), poly = (c,r,f) => { let s = ''; for (let i = 0; i < 48; i++) { const t = i*Math.PI/24, q = project(f(addS(addS(c,a,Math.cos(t)*r),b,Math.sin(t)*r))); s += q[0].toFixed(1)+','+q[1].toFixed(1)+' '; } return s; };
+  A.setAttribute('points',poly(h.p,r,p => p)); B.setAttribute('points',poly(h.p,r*Math.max(.12,st.hard[tool]*.8+.1),p => p)); if (st.sym) C.setAttribute('points',poly(h.p,r,mirP)); const q = project(h.p); D.setAttribute('cx',q[0]); D.setAttribute('cy',q[1]);
+  for (const q of [A,B,D]) q.setAttribute('visibility','visible'); C.setAttribute('visibility',st.sym ? 'visible' : 'hidden'); $('#cur').setAttribute('class',(TOOLS[tool].base || tool) === 'mask' ? 'mask' : tool === 'smooth' ? 'smooth' : keys.has('Alt') ? 'inv' : ''); }
+const cur = () => stroke ? stroke.tid : keys.has('Ctrl') ? 'mask' : keys.has('Shift') ? 'smooth' : st.tool;
+
+window.addEventListener('keydown', e => { if (e.target.matches && e.target.matches('input,select')) { if (e.key === 'Enter' || e.key === 'Escape') e.target.blur(); return; }
+  const mod = e.ctrlKey||e.metaKey, c = e.code; keys[e.altKey ? 'add' : 'delete']('Alt'); keys[mod ? 'add' : 'delete']('Ctrl'); keys[e.shiftKey ? 'add' : 'delete']('Shift'); needHover = true; ui.active();
+  if (mod) { const f = { KeyZ: () => e.shiftKey ? redo() : undo(), KeyY: redo, KeyS: () => saveOBJ(e.shiftKey), KeyO: () => $('#file').click(), KeyD: doDivide, KeyR: doRemesh, KeyI: () => maskOp('inv') }[c === 'KeyZ' || c === 'KeyY' ? (e.key.toLowerCase() === 'y' ? 'KeyY' : e.key.toLowerCase() === 'z' ? 'KeyZ' : c) : c]; if (f) { e.preventDefault(); if (!busyOn && (!e.repeat || c === 'KeyZ')) f(); } return; }
+  if (c === 'AltLeft' || c === 'AltRight' || c === 'F1' || c === 'F2' || c === 'F3' || c === 'F4' || c === 'Tab' || c === 'Space') { if (c !== 'Tab' || !document.activeElement || document.activeElement === document.body) e.preventDefault(); }
+  if (e.repeat) return;
+  if (ui.popOpen()) { if (c === 'Escape') return ui.closePop(); const b = BR.find(b => 'Key'+b[2] === c), o = b ? null : [...CB.values()].find(b => 'Key'+b.key === c); if (b || o) { setTool(b ? b[0] : o.id); ui.closePop(); return; } }
+  if (NAVK[c]) { keys.add(c); if (nav) startNav(NAVK[c],ptr.x,ptr.y,nav.id); else ui.nav(NAVK[c]); return; }
+  if (stroke || nav) return;
+  if ((c === 'KeyS' || c === 'KeyU' || c === 'KeyO') && !adj) { adj = { k: c, x: ptr.x, x0: ptr.x, y0: ptr.y, v: c === 'KeyS' ? st.size : c === 'KeyU' ? st.s[st.tool] : st.hard[st.tool] }; return; }
+  const f = { KeyB: ui.openPop, KeyX: () => { st.sym = !st.sym; ui.sync(); toast('Symetria X '+(st.sym ? 'włączona' : 'wyłączona')); }, KeyH: frameAll, KeyW: () => { st.wire = !st.wire; ui.sync(); draw(); }, KeyG: () => { st.grid = !st.grid; ui.sync(); draw(); },
+    BracketLeft: () => setSize(st.size/1.15), BracketRight: () => setSize(st.size*1.15), F1: () => setView('persp'), F2: () => setView('top'), F3: () => setView('right'), F4: () => setView('front'), Tab: () => { if (document.activeElement === document.body) { document.body.classList.toggle('clean'); resize(); } }, Slash: () => ui.help(), Escape: () => $('#help').close() }[c]; if (f) f(); });
+window.addEventListener('keyup', e => { keys.delete(e.code); if (e.key === 'Meta') for (const k in NAVK) keys.delete(k); // macOS gubi keyup przy Cmd
+  keys[e.altKey ? 'add' : 'delete']('Alt'); keys[e.ctrlKey||e.metaKey ? 'add' : 'delete']('Ctrl'); keys[e.shiftKey ? 'add' : 'delete']('Shift'); if (adj && e.code === adj.k) adj = null; if (!nav) ui.nav(heldNav()); needHover = true; ui.active(); });
+window.addEventListener('blur', () => { keys.clear(); adj = null; ui.nav(null); ui.active(); needHover = true; });
+document.addEventListener('visibilitychange', () => { if (document.hidden) autosave(); });
+window.addEventListener('beforeunload', e => { if (unsaved) { autosave(); e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('dragover', e => e.preventDefault()); window.addEventListener('drop', e => { e.preventDefault(); const F = [...e.dataTransfer.files], o = F.find(f => /\.obj$/i.test(f.name)); if (o) readFile(o); else if (F.length) brushFiles(F); });
+$('#file').onchange = e => { readFile(e.target.files[0]); e.target.value = ''; };
+
+/* ---------- interfejs ---------- */
+const big = n => n < 1e6 ? fmt(Math.round(n/1e3))+' tys.' : (n/1e6).toFixed(1).replace('.',',')+' mln';
+const fmt = n => Math.round(n).toLocaleString('pl-PL');
+function toast(t, ms = 3200) { const b = $('#toast'); b.textContent = t; b.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => b.classList.remove('on'),ms); }
+const syncs = [];
+function slider(par, label, o) { const e = el('div','sl',`<i></i><span>${label}</span><b></b>`); e.tabIndex = 0; e.setAttribute('role','slider'); e.setAttribute('aria-label',label); if (o.tip) e.title = o.tip; const pw = o.pow || 1, to = v => Math.pow((v-o.min)/(o.max-o.min),1/pw), from = t => o.min+(o.max-o.min)*Math.pow(t,pw);
+  const s = () => { const v = o.get(); e.firstChild.style.transform = `scaleX(${Math.max(0,Math.min(1,to(v)))})`; const t = o.fmt ? o.fmt(v) : fmt(v); e.lastChild.textContent = t; e.setAttribute('aria-valuenow',v); e.setAttribute('aria-valuetext',t); }; syncs.push(s);
+  const at = x => { const r = e.getBoundingClientRect(); let v = from(Math.max(0,Math.min(1,(x-r.left)/r.width))); if (o.step) v = Math.round(v/o.step)*o.step; o.set(v); s(); };
+  e.onpointerdown = ev => { e.setPointerCapture(ev.pointerId); at(ev.clientX); e.onpointermove = m => at(m.clientX); }; e.onpointerup = e.onpointercancel = () => { e.onpointermove = null; e.blur(); };
+  e.onkeydown = k => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[k.key]; if (d) { k.preventDefault(); k.stopPropagation(); let v = from(Math.max(0,Math.min(1,to(o.get())+d*.02))); if (o.step) v = Math.max(o.min,Math.min(o.max,o.get()+d*o.step)); o.set(v); s(); } }; par.append(e); s(); }
+function toggle(par, label, get, set, tip) { const e = el('button','tg',`<i></i>${label}`); if (tip) e.title = tip; const s = () => { e.setAttribute('aria-pressed',get()); }; syncs.push(s); e.onclick = () => { set(!get()); s(); draw(); e.blur(); }; par.append(e); s(); }
+function button(par, label, fn, tip, cls) { const e = el('button','bt '+(cls||''),label); if (tip) e.title = tip; e.onclick = () => { fn(); e.blur(); }; par.append(e); return e; }
+const pct = v => Math.round(v*100)+' %';
+const keepOwn = () => { if (CB.has(st.tool)) saveBrushes(); };
+function setTool(t) { st.tool = t; if (CB.has(t)) { if (!$('#ed').hidden) syncEd(); } else closeEd(); ui.sync(); ui.active(); needHover = true; }
+function setSize(v) { st.size = Math.max(2,Math.min(500,v)); ui.sync(); needHover = true; } function setS(v) { st.s[st.tool] = Math.max(0,Math.min(1,v)); ui.sync(); keepOwn(); } function setHard(v) { st.hard[st.tool] = Math.max(0,Math.min(.95,v)); ui.sync(); keepOwn(); needHover = true; }
+const ui = {
+  sync() { syncs.forEach(f => f()); }, active() { const t = cur(); document.querySelectorAll('[data-b]').forEach(b => b.classList.toggle('on',b.dataset.b === t)); },
+  title() { $('#name').textContent = docName+(unsaved ? ' *' : ''); document.title = docName+(unsaved ? ' *' : '')+' · Glina'; }, undo() { $('#undo').disabled = !undoS.length; $('#redo').disabled = !redoS.length; },
+  info() { syncs.forEach(f => f()); const b = mesh.bb, d = k => { const v = (b[k+3]-b[k])/xf.s; return v >= 100 ? v.toFixed(0) : v.toFixed(2).replace('.',','); }; $('#info').innerHTML = `<dt>Punkty</dt><dd>${fmt(mesh.nv)}</dd><dt>Ściany</dt><dd>${fmt(mesh.nf)}</dd><dt>Wymiary</dt><dd>${d(0)} × ${d(1)} × ${d(2)}</dd><dt>Siatka</dt><dd class="${mesh.boundaryEdges ? 'warn' : ''}">${mesh.boundaryEdges ? 'otwarta' : 'szczelna'}</dd><dt>UV</dt><dd>${mesh.uv ? 'zachowane' : 'brak'}</dd>`; },
+  view(v) { document.querySelectorAll('[data-v]').forEach(b => b.classList.toggle('on',b.dataset.v === v)); }, nav(m) { document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('on',b.dataset.nav === m)); needHover = true; },
+  pen(e) { const pen = e.pointerType === 'pen', p = pen ? Math.pow(e.pressure,st.gamma) : e.buttons ? 1 : 0; $('#pen').textContent = pen ? 'Pióro '+Math.round(p*100)+' %' : 'Mysz'; $('#penbar').style.transform = `scaleX(${pen ? p : 0})`; },
+  popOpen: () => !$('#pop').hidden, closePop() { $('#pop').hidden = true; }, openPop() { const p = $('#pop'), r = $('#view').getBoundingClientRect(); p.hidden = false; p.style.left = Math.max(8,Math.min(r.width-p.offsetWidth-8,ptr.x-p.offsetWidth/2))+'px'; p.style.top = Math.max(8,Math.min(r.height-p.offsetHeight-8,ptr.y-p.offsetHeight/2))+'px'; },
+  help() { $('#help').showModal(); }, closeStart() {}
+};
+{ const icon = d => `<svg viewBox="0 0 40 28" aria-hidden="true"><path d="${d} V28 H2Z" class="f"/><path d="${d}"/></svg>`;
+  for (const [id,n,k,t,d] of BR) for (const host of ['#blist','#pop']) { const b = el('button','br',icon(d)+`<span>${n}</span>`+(host === '#pop' ? `<kbd>${k}</kbd>` : '')); b.dataset.b = id; b.title = `${n}: ${t} (B, potem ${k})`; b.onclick = () => { setTool(id); ui.closePop(); b.blur(); }; $(host).append(b); }
+  const top = $('#shelf'); slider(top,'Rozmiar',{ min: 2, max: 500, pow: 2, get: () => st.size, set: setSize, fmt: v => Math.round(v)+' px', tip: 'Przytrzymaj S i przesuń pióro' }); slider(top,'Siła',{ min: 0, max: 1, get: () => st.s[st.tool], set: setS, fmt: pct, tip: 'Przytrzymaj U i przesuń pióro' }); slider(top,'Twardość',{ min: 0, max: .95, get: () => st.hard[st.tool], set: setHard, fmt: pct, tip: 'Przytrzymaj O i przesuń pióro' }); toggle(top,'Symetria X',() => st.sym,v => st.sym = v,'X');
+  const sec = t => { const s = el('section','',`<h2>${t}</h2>`); $('#side').append(s); return s; }, row = p => { const r = el('div','row'); p.append(r); return r; };
+  let s = sec('Siatka'); s.append(Object.assign(el('dl'),{ id: 'info' })); button(s,'Divide <kbd>Ctrl D</kbd>',doDivide,'Dzieli każdą ścianę na cztery. Zachowuje UV i obiekty.','w'); toggle(s,'Wygładzaj przy podziale',() => st.smt,v => st.smt = v,'Wyłącz, żeby zachować ostre krawędzie');
+  slider(s,'Oczka',{ min: 32, max: 1000, pow: 1.6, step: 8, get: () => st.res, set: v => st.res = v, fmt: v => v+' · '+(mesh && mesh.areaV ? '~'+big(estimate(v)) : ''), tip: 'Oczka wzdłuż najdłuższego boku i szacowana liczba ścian po przebudowie' }); button(s,'Remesh <kbd>Ctrl R</kbd>',doRemesh,'Buduje równą siatkę, zlewa nakładające się bryły i zamyka dziury. Usuwa UV.','w'); button(s,'Sklej punkty',doWeld,'Dla plików OBJ, które pękają przy rzeźbieniu','w');
+  s = sec('Maska'); let r = row(s); button(r,'Odwróć',() => maskOp('inv'),'Ctrl+I albo Ctrl i dotknięcie tła'); button(r,'Wyczyść',() => maskOp('clr'),'Ctrl i pociągnięcie po tle'); r = row(s); button(r,'Rozmyj',() => maskOp('blur')); button(r,'Wyostrz',() => maskOp('sharp'));
+  s = sec('Pióro'); s.append(el('div','pen','<i id="penbar"></i><span id="pen">Mysz</span>')); toggle(s,'Nacisk steruje siłą',() => st.pStr,v => st.pStr = v); toggle(s,'Nacisk steruje rozmiarem',() => st.pSize,v => st.pSize = v); slider(s,'Krzywa nacisku',{ min: .4, max: 2.5, get: () => st.gamma, set: v => st.gamma = v, fmt: v => v < .85 ? 'miękka' : v > 1.2 ? 'twarda' : 'liniowa' }); slider(s,'Stabilizacja',{ min: 0, max: 1, get: () => st.stab, set: v => st.stab = v, fmt: pct }); toggle(s,'Chroń tył cienkich form',() => st.guard,v => st.guard = v,'Pędzel nie dotyka powierzchni odwróconej od kamery');
+  s = sec('Widok'); r = el('div','mats'); s.append(r); ['Glina','Wosk','Szary','Grafit','Zebra'].forEach((n,i) => { const b = el('button','mt m'+i); b.title = b.ariaLabel = n; syncs.push(() => b.classList.toggle('on',st.mat === i)); b.onclick = () => { st.mat = i; ui.sync(); draw(); b.blur(); }; r.append(b); });
+  toggle(s,'Krawędzie siatki',() => st.wire,v => st.wire = v,'W'); toggle(s,'Płaskie cieniowanie',() => st.flat,v => st.flat = v); toggle(s,'Podkreślaj detal',() => st.cav,v => st.cav = v); toggle(s,'Podłoga',() => st.grid,v => st.grid = v,'G');
+  s = sec('Druk 3D'); const lab = el('label','num','Wysokość <input type="number" min="1" max="2000" value="100"> mm'); lab.querySelector('input').onchange = e => { st.mm = Math.max(1,+e.target.value||100); e.target.value = st.mm; }; s.append(lab); button(s,'Eksportuj STL',saveSTL,'Oś Z w górę, model stoi na zerze','w');
+  $('#undo').onclick = e => { undo(); e.currentTarget.blur(); }; $('#redo').onclick = e => { redo(); e.currentTarget.blur(); }; $('#open').onclick = () => $('#file').click(); $('#save').onclick = () => saveOBJ(false); $('#saveas').onclick = () => saveOBJ(true); $('#hlp').onclick = ui.help; $('#help button').onclick = () => $('#help').close();
+  document.querySelectorAll('[data-new]').forEach(b => b.onclick = () => { b.blur(); if (busyOn || unsaved && !confirm('Masz niezapisane zmiany. Zacząć od nowej bryły?')) return; prim(b.dataset.new); });
+  document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { setView(b.dataset.v); b.blur(); }); $('#fit').onclick = () => { frameAll(); $('#fit').blur(); };
+  document.querySelectorAll('[data-nav]').forEach(b => { b.onpointerdown = e => { e.preventDefault(); b.setPointerCapture(e.pointerId); startNav(b.dataset.nav,W/2,H/2,e.pointerId); nav.x = e.clientX; nav.y = e.clientY; }; b.onpointermove = e => { if (nav && nav.id === e.pointerId) doNav(e.clientX,e.clientY); }; b.onpointerup = b.onpointercancel = endNav; });
+}
+function prim(k) { newDoc(makePrimitive(k,{ sphere: 112, cube: 96, cylinder: 96 }[k]),{ c: [0,0,0], s: .01, lib: '' },{ sphere: 'Kula', cube: 'Sześcian', cylinder: 'Walec' }[k]); }
+function resize() { const r = $('#view').getBoundingClientRect(); W = Math.max(1,r.width); H = Math.max(1,r.height); draw(); needHover = true; }
+new ResizeObserver(resize).observe($('#view'));
+/* Pomiar płynności: jeśli pełna siatka nie nadąża przy obracaniu, na czas ruchu rysujemy uproszczoną. */
+const perf = { lod: false, slow: 0, fps: 0, brush: 0, budget: 11, last: 0, moved: 0, t: 0 };
+function loop(now) { const dt = now-perf.last; perf.last = now; const drew = dirty;
+  if (stroke) process(false);
+  if (nav || now-perf.moved < 140) { if (nav) perf.moved = now; if (mesh && mesh.nt > 1.5e6 && !perf.lod && perf.was && dt > 30) { if (++perf.slow > 3) { perf.lod = true; draw(); } } }
+  else if (perf.lod) { perf.lod = false; draw(); } if (perf.was && drew) perf.fps += (1000/Math.max(dt,1)-perf.fps)*.12; perf.was = drew;
+  if (dirty) { dirty = false; render(); needHover = needHover || !!stroke; } if (needHover) hover();
+  if (now-perf.t > 400 && mesh) { perf.t = now; $('#perf').textContent = `${big(mesh.nf)} ścian`+(perf.fps ? `, ${Math.min(240,Math.round(perf.fps))} kl./s` : '')+(perf.brush ? `, pędzel ${perf.brush.toFixed(0)} ms` : '')+(perf.lod ? ', podgląd uproszczony' : ''); }
+  requestAnimationFrame(loop); }
+/* ============================================================
+   Pędzle własne: baza + alfa + profil + zachowanie śladu
+   ============================================================ */
+const CB = new Map(); // id -> pędzel
+const AN = 256; // rozdzielczość alf wbudowanych
+const dummy = { name: '', base: 'standard', sp: .12, mode: 'slad', alpha: null, mid: false, neg: false, rot: 'stala', ang: 0, jit: 0, jsize: 0, jstr: 0, curve: null };
+const ed = () => CB.get(st.tool) || dummy, usesAlpha = b => b.base !== 'move' && b.base !== 'snake';
+function procAlpha(kind) { let seed = 7; const rnd = () => (seed = seed*16807%2147483647)/2147483647, d = new Float32Array(AN*AN), px = (f) => { for (let y = 0; y < AN; y++) for (let x = 0; x < AN; x++) d[y*AN+x] = f(x/AN*2-1+1/AN,y/AN*2-1+1/AN); };
+  const G = Array.from({ length: 1024 },rnd), nz = (x,y) => { const i = Math.floor(x), j = Math.floor(y), s = t => t*t*(3-2*t), u = s(x-i), v = s(y-j), g = (a,b) => G[(a&31)*32+(b&31)]; return (g(i,j)*(1-u)+g(i+1,j)*u)*(1-v)+(g(i,j+1)*(1-u)+g(i+1,j+1)*u)*v; };
+  const pts = Array.from({ length: 90 },() => [rnd()*2-1,rnd()*2-1,.5+rnd()*.5]);
+  if (kind === 'pory') px((x,y) => { let m = 9, k = 1; for (const p of pts) { const q = Math.hypot(x-p[0],y-p[1])/p[2]; if (q < m) { m = q; k = p[2]; } } return Math.max(0,1-m*13)**.7*k; });
+  else if (kind === 'luska') px((x,y) => { let a = 9, b = 9; for (const p of pts) { const q = Math.hypot(x-p[0],y-p[1]); if (q < a) { b = a; a = q; } else if (q < b) b = q; } return Math.min(1,(b-a)*9); });
+  else if (kind === 'skala') px((x,y) => { let v = 0, a = .5, f = 3; for (let i = 0; i < 5; i++) { v += a*Math.abs(nz(x*f+9,y*f+9)*2-1); f *= 2.1; a *= .5; } return Math.max(0,1-v*1.9); });
+  else if (kind === 'rysy') px((x,y) => Math.max(0,nz(x*13+40,y*1.3+40)*.7+nz(x*29+5,y*1.9+5)*.5-.55)*2.2);
+  else if (kind === 'tkanina') px((x,y) => { const a = Math.sin(x*28), b = Math.sin(y*28), c = Math.floor((x+2)*28/Math.PI)+Math.floor((y+2)*28/Math.PI) & 1; return c ? Math.abs(a)**.6 : Math.abs(b)**.6*.75; });
+  else px((x,y) => { const t = Math.max(Math.abs(x),Math.abs(y)); return t < .7 ? 1 : t < .8 ? (.8-t)*10 : 0; });
+  return { w: AN, h: AN, d: Uint8Array.from(d,v => Math.max(0,Math.min(1,v))*255) }; }
+const STOCK = [['pory','Pory'],['luska','Łuska'],['skala','Skała'],['rysy','Rysy'],['tkanina','Tkanina'],['kwadrat','Kwadrat']].map(([k,n]) => ({ k, n, get a() { return this._ || (this._ = procAlpha(k)); } }));
+const thumbs = new WeakMap();
+function thumb(a) { let u = thumbs.get(a); if (u) return u; const c = document.createElement('canvas'), S = 56; c.width = c.height = S; const g = c.getContext('2d'), im = g.createImageData(S,S); for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const v = a.d[(y*a.h/S|0)*a.w+(x*a.w/S|0)], i = (y*S+x)*4; im.data[i] = im.data[i+1] = im.data[i+2] = v; im.data[i+3] = 255; } g.putImageData(im,0,0); thumbs.set(a,u = c.toDataURL()); return u; }
+/* obraz -> alfa: jasne = wypukłe; tło i przezroczystość rozpoznajemy same */
+async function imageAlpha(file) { const bm = await createImageBitmap(file), S = 512, k = Math.min(1,S/Math.max(bm.width,bm.height)), n = Math.max(8,Math.round(Math.max(bm.width,bm.height)*k)), c = document.createElement('canvas'); c.width = c.height = n;
+  const g = c.getContext('2d',{ willReadFrequently: true }), w = Math.max(1,Math.round(bm.width*k)), h = Math.max(1,Math.round(bm.height*k)), x0 = (n-w)>>1, y0 = (n-h)>>1; g.imageSmoothingQuality = 'high'; g.drawImage(bm,x0,y0,w,h); const p = g.getImageData(0,0,n,n).data;
+  let clear = 0, lum = 0, sa = 0; const L = i => (p[i]*.299+p[i+1]*.587+p[i+2]*.114); for (let y = y0; y < y0+h; y++) for (let x = x0; x < x0+w; x++) { const i = (y*n+x)*4; if (p[i+3] < 250) clear++; lum += L(i)*p[i+3]/255; sa += p[i+3]/255; }
+  const cut = clear > w*h*.02, sil = cut && lum/Math.max(1,sa) < 26, e = []; for (let i = 0; i < 32; i++) { const t = i/31; for (const [x,y] of [[t,0],[t,1],[0,t],[1,t]]) { const q = ((y0+Math.round(y*(h-1)))*n+x0+Math.round(x*(w-1)))*4; e.push(L(q)); } } e.sort((a,b) => a-b);
+  const med = e[e.length>>1], flat = e[e.length*.85|0]-e[e.length*.15|0] < 24, neg = !cut && flat && med > 215, mid = !cut && flat && med > 112 && med < 143, bg = mid ? 128 : neg ? 255 : 0;
+  const d = new Uint8Array(n*n).fill(bg); for (let y = y0; y < y0+h; y++) for (let x = x0; x < x0+w; x++) { const i = (y*n+x)*4, a = p[i+3]/255; d[y*n+x] = sil ? p[i+3] : L(i)*a+bg*(1-a); }
+  return { a: { w: n, h: n, d }, neg, mid }; }
+/* wersja robocza alfy: liczby zmiennoprzecinkowe, lekko wygładzone, żeby 256 poziomów szarości nie robiło tarasów */
+function runtime(b) { const T = TOOLS[b.id] = { sp: b.sp, hard: st.hard[b.id], s: st.s[b.id], base: b.base, cb: b, k: b.sp/(TOOLS[b.base].sp||b.sp) }; if (b.alpha && usesAlpha(b)) { const { w, h, d } = b.alpha, f = new Float32Array(w*h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let s = 0, q = 0; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const X = x+i, Y = y+j; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const k = (2-Math.abs(i))*(2-Math.abs(j)); s += k*d[Y*w+X]; q += k; } let v = s/q/255; if (b.neg) v = 1-v; f[y*w+x] = b.mid ? v*2-1 : v; } T.al = { w, h, d: f }; }
+  T.lut = b.curve ? Float32Array.from(b.curve) : null; return T; }
+function brushIcon(b) { if (b.alpha && usesAlpha(b)) return `<img alt="" src="${thumb(b.alpha)}"${b.neg ? ' style="filter:invert(1)"' : ''}>`; let p = ''; for (let i = 0; i <= 24; i++) { const t = Math.abs(i/12-1); p += (i ? 'L' : 'M')+(4+i*32/24).toFixed(1)+' '+(21-16*(b.curve ? b.curve[Math.min(63,t*63|0)] : falloff(t,st.hard[b.id]))).toFixed(1); } return `<svg viewBox="0 0 40 28" aria-hidden="true"><path d="${p}V28H4Z" class="f"/><path d="${p}"/></svg>`; }
+const esc = s => s.replace(/[&<>"]/g,c => '&#'+c.charCodeAt(0)+';');
+function drawBrushes() { document.querySelectorAll('.br.own').forEach(e => e.remove()); for (const b of CB.values()) for (const host of ['#blist','#pop']) { const e = el('button','br own',brushIcon(b)+`<span>${esc(b.name)}</span>`+(host === '#pop' && b.key ? `<kbd>${b.key}</kbd>` : '')); e.dataset.b = b.id; e.title = b.name+(b.key ? ` (B, potem ${b.key})` : '')+'. Kliknij ponownie, żeby edytować.'; e.onclick = () => { if (st.tool === b.id && host === '#blist') openEd(); else setTool(b.id); ui.closePop(); e.blur(); }; $(host).append(e); } ui.active(); }
+function addBrush(o, at) { const id = 'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), used = new Set([...BR.map(b => b[2]),...[...CB.values()].map(b => b.key)]), key = o.key && !used.has(o.key) ? o.key : [...'QGJLNRVYZOUX'].find(k => !used.has(k)) || '';
+  const b = { ...dummy, ...o, id, key }; CB.set(id,b); st.s[id] = o.s ?? .3; st.hard[id] = o.hard ?? 0; runtime(b); return b; }
+function newBrush(o = {}) { const src = CB.get(st.tool), base = src ? src.base : ['smooth','mask'].includes(st.tool) && o.alpha ? 'standard' : st.tool; let n = CB.size+1; while ([...CB.values()].some(b => b.name === 'Pędzel '+n)) n++;
+  const b = addBrush({ ...(src || {}), base, sp: src ? src.sp : TOOLS[base].sp || .1, s: st.s[st.tool], hard: st.hard[st.tool], ...o, name: o.name || 'Pędzel '+n }); drawBrushes(); setTool(b.id); openEd(); saveBrushes(); return b; }
+function edited(icon = true) { const b = CB.get(st.tool); if (!b) return; runtime(b); if (icon) drawBrushes(); ui.sync(); needHover = true; saveBrushes(); }
+/* ---------- zapis biblioteki ---------- */
+const plain = b => ({ ...b, s: st.s[b.id], hard: st.hard[b.id] });
+function saveBrushes() { clearTimeout(saveBrushes.t); saveBrushes.t = setTimeout(writeBrushes,400); }
+async function writeBrushes() { clearTimeout(saveBrushes.t); try { const d = await idb(); d.transaction('s','readwrite').objectStore('s').put([...CB.values()].map(plain),'brushes'); } catch (e) { toast('Nie udało się zapamiętać pędzli w przeglądarce. Wyeksportuj je do pliku.',6000); } }
+const loaded = (async () => { try { const d = await idb(), L = await new Promise(ok => { const r = d.transaction('s').objectStore('s').get('brushes'); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); }); for (const b of L || []) { CB.set(b.id,b); st.s[b.id] = b.s; st.hard[b.id] = b.hard; runtime(b); } drawBrushes(); } catch (e) { console.warn('pędzle',e); } })();
+const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i,i+32768)); return btoa(s); };
+function exportBrushes(list) { const o = { glina: 'pedzle', wersja: 1, pedzle: list.map(b => { const p = plain(b); delete p.id; if (p.alpha) p.alpha = { w: p.alpha.w, h: p.alpha.h, d: b64(p.alpha.d) }; p.curve = p.curve && Array.from(p.curve,v => +v.toFixed(3)); return p; }) };
+  const n = list.length === 1 ? list[0].name.replace(/[^\p{L}\d ._-]/gu,'').trim() || 'pedzel' : 'Moje pedzle'; download(new Blob([JSON.stringify(o)],{ type: 'application/json' }),n+'.glina'); }
+const lim = (v, a, b, d) => Number.isFinite(v) ? Math.max(a,Math.min(b,v)) : d;
+function importBrushes(txt) { const o = JSON.parse(txt); if (o.glina !== 'pedzle' || !Array.isArray(o.pedzle)) throw new Error('To nie jest plik pędzli Gliny.'); let last = null, n = 0;
+  for (const p of o.pedzle) { let alpha = null; if (p.alpha) { const { w, h } = p.alpha, d = Uint8Array.from(atob(p.alpha.d),c => c.charCodeAt(0)); if (!(w > 0 && h > 0 && w <= 2048 && h <= 2048 && d.length === w*h)) continue; alpha = { w, h, d }; }
+    const curve = Array.isArray(p.curve) && p.curve.length === 64 ? p.curve.map(v => lim(v,0,1,0)) : null;
+    last = addBrush({ name: String(p.name || 'Pędzel').slice(0,24), key: /^[A-Z]$/.test(p.key) ? p.key : '', base: BR.some(b => b[0] === p.base) ? p.base : 'standard', sp: lim(p.sp,.03,2,.12), mode: p.mode === 'stempel' ? 'stempel' : 'slad', alpha, mid: !!p.mid, neg: !!p.neg, rot: ['stala','slad','losowa'].includes(p.rot) ? p.rot : 'stala', ang: lim(p.ang,-180,180,0), jit: lim(p.jit,0,2,0), jsize: lim(p.jsize,0,1,0), jstr: lim(p.jstr,0,1,0), curve, s: lim(p.s,0,1,.3), hard: lim(p.hard,0,.95,0) }); n++; }
+  if (!n) throw new Error('W pliku nie ma poprawnych pędzli.'); drawBrushes(); setTool(last.id); saveBrushes(); toast(n === 1 ? `Dodano pędzel „${last.name}”.` : `Dodano pędzle: ${n}.`); }
+const isImg = f => /^image\/(png|jpeg|webp|bmp|gif|avif|svg)/.test(f.type);
+async function brushFiles(files) { for (const f of files) try { if (isImg(f)) { const r = await imageAlpha(f); newBrush({ name: f.name.replace(/\.[^.]+$/,'').slice(0,24), alpha: r.a, neg: r.neg, mid: r.mid, curve: null, hard: .6 }); }
+    else if (/\.(glina|json)$/i.test(f.name)) importBrushes(await f.text()); else toast('Ten format nie jest obsługiwany. Użyj PNG, JPG, WebP albo pliku .glina.',5000); } catch (e) { console.warn(e); toast(e instanceof SyntaxError || /decode|source image/i.test(e.message) ? `Nie udało się odczytać pliku ${f.name}.` : e.message,5000); } }
+async function setAlphaFrom(f) { try { const r = await imageAlpha(f), b = CB.get(st.tool); if (!b) return; b.alpha = r.a; b.neg = r.neg; b.mid = r.mid; edited(); } catch (e) { toast('Nie udało się odczytać obrazu. Użyj PNG, JPG albo WebP.'); } }
+/* ---------- edytor ---------- */
+function openEd() { $('#ed').hidden = false; syncEd(); } function closeEd() { $('#ed').hidden = true; }
+function select(par, label, opts, get, set) { const l = el('label','sel',`${label}<select>${opts.map(([v,n]) => `<option value="${v}">${n}</option>`).join('')}</select>`), s = l.querySelector('select'); s.onchange = () => { set(s.value); s.blur(); }; syncs.push(() => { s.value = get(); }); par.append(l); return l; }
+{ const E = $('#edb'), sec = t => { const s = el('section','',t ? `<h2>${t}</h2>` : ''); E.append(s); return s; }, set = (k, icon) => v => { ed()[k] = v; edited(icon); };
+  let s = sec(''); const nm = el('label','sel','Nazwa<input type="text" maxlength="24" spellcheck="false">'), inp = nm.querySelector('input'); inp.oninput = () => { const b = CB.get(st.tool); if (b) { b.name = inp.value.trim() || 'Pędzel'; drawBrushes(); saveBrushes(); } }; syncs.push(() => { if (document.activeElement !== inp) inp.value = ed().name; }); s.append(nm);
+  select(s,'Działa jak',BR.map(b => [b[0],b[1]]),() => ed().base,v => { const b = ed(); b.base = v; edited(); syncEd(); });
+  select(s,'Rysowanie',[['slad','Ciągły ślad'],['stempel','Stempel: pociągnij']],() => ed().mode,v => { ed().mode = v; edited(); syncEd(); }).id = 'edmode';
+  s = sec('Tekstura'); s.id = 'edalpha'; const g = el('div','alph'); s.append(g); const none = el('button','an','Brak'); none.onclick = () => { ed().alpha = null; edited(); none.blur(); }; g.append(none);
+  for (const q of STOCK) { const b = el('button','',`<img alt="${q.n}" src="${thumb(q.a)}">`); b.title = q.n; b.onclick = () => { const t = ed(); t.alpha = q.a; t.neg = t.mid = false; edited(); b.blur(); }; g.append(b); syncs.push(() => b.classList.toggle('on',ed().alpha === q.a)); }
+  const mine = el('button','','<img alt="Własny obraz">'); mine.title = 'Własny obraz'; g.append(mine); syncs.push(() => { const a = ed().alpha, own = a && !STOCK.some(q => q.a === a); mine.hidden = !own; none.classList.toggle('on',!a); if (own) { mine.firstChild.src = thumb(a); mine.classList.add('on'); } });
+  button(s,'Wczytaj obraz',() => $('#afile').click(),'PNG, JPG albo WebP. Jasne miejsca wypychają, ciemne zostają.','w'); toggle(s,'Odwróć jasność',() => ed().neg,set('neg'),'Dla czarnego rysunku na białym tle'); toggle(s,'Szary jako zero',() => ed().mid,set('mid'),'Jaśniejsze od szarości wypycha, ciemniejsze wgniata');
+  select(s,'Obrót',[['stala','Stały'],['slad','Za ruchem'],['losowa','Losowy']],() => ed().rot,set('rot',false)).id = 'edrot'; slider(s,'Kąt',{ min: -180, max: 180, step: 5, get: () => ed().ang, set: set('ang',false), fmt: v => v+'°' });
+  s = sec('Profil'); const cvp = el('canvas','prof'); cvp.width = 512; cvp.height = 176; cvp.title = 'Narysuj przekrój śladu'; s.append(cvp); const pr = button(s,'Przywróć profil z twardości',() => { ed().curve = null; edited(); },'','w'); const g2 = cvp.getContext('2d');
+  const paint = () => { const b = ed(), hd = st.hard[st.tool] || 0; g2.clearRect(0,0,512,176); g2.beginPath(); for (let x = 0; x <= 512; x += 4) { const t = Math.abs(x/256-1), y = 160-140*(b.curve ? b.curve[Math.min(63,Math.round(t*63))] : falloff(t,hd)); x ? g2.lineTo(x,y) : g2.moveTo(x,y); } g2.strokeStyle = '#e07a45'; g2.lineWidth = 4; g2.stroke(); g2.lineTo(512,176); g2.lineTo(0,176); g2.fillStyle = '#e07a4533'; g2.fill(); pr.hidden = !b.curve; }; syncs.push(paint);
+  let lp = null; const at = e => { const b = CB.get(st.tool); if (!b) return; const r = cvp.getBoundingClientRect(), i = Math.max(0,Math.min(63,Math.round(Math.abs((e.clientX-r.left)/r.width*2-1)*63))), v = Math.max(0,Math.min(1,(160-(e.clientY-r.top)/r.height*176)/140)); if (!b.curve) b.curve = Array.from({ length: 64 },(_,k) => falloff(k/63,st.hard[b.id])); const [a,w] = lp || [i,v]; for (let k = Math.min(a,i); k <= Math.max(a,i); k++) b.curve[k] = a === i ? v : w+(v-w)*(k-a)/(i-a); lp = [i,v]; paint(); };
+  cvp.onpointerdown = e => { cvp.setPointerCapture(e.pointerId); lp = null; at(e); cvp.onpointermove = at; }; cvp.onpointerup = cvp.onpointercancel = () => { if (!cvp.onpointermove) return; cvp.onpointermove = null; const b = CB.get(st.tool); if (!b || !b.curve) return; const c = b.curve; for (let r = 0; r < 2; r++) b.curve = b.curve.map((v,i,q) => (q[Math.max(0,i-1)]+2*v+q[Math.min(63,i+1)])/4); for (let i = 60; i < 64; i++) b.curve[i] *= (63-i)/4; edited(); };
+  s = sec('Ślad'); s.id = 'edtrail'; slider(s,'Odstęp',{ min: .03, max: 2, pow: 2, get: () => ed().sp, set: set('sp',false), fmt: pct, tip: 'Odległość kolejnych dotknięć względem promienia' }); slider(s,'Rozrzut',{ min: 0, max: 2, pow: 1.5, get: () => ed().jit, set: set('jit',false), fmt: pct }); slider(s,'Losowy rozmiar',{ min: 0, max: 1, get: () => ed().jsize, set: set('jsize',false), fmt: pct }); slider(s,'Losowa siła',{ min: 0, max: 1, get: () => ed().jstr, set: set('jstr',false), fmt: pct });
+  s = sec(''); let r = el('div','row'); s.append(r); button(r,'Duplikuj',() => newBrush({ name: (ed().name+' kopia').slice(0,24), key: '' })); button(r,'Usuń',() => { const b = CB.get(st.tool); if (!b || !confirm(`Usunąć pędzel „${b.name}”? Tego nie da się cofnąć.`)) return; CB.delete(b.id); setTool(b.base); delete TOOLS[b.id]; closeEd(); drawBrushes(); saveBrushes(); });
+  button(s,'Eksportuj ten pędzel',() => exportBrushes([CB.get(st.tool)]),'','w'); button(s,'Eksportuj wszystkie własne',() => exportBrushes([...CB.values()]),'Plik wczytasz na drugim komputerze','w');
+  $('#edx').onclick = closeEd; $('#badd').onclick = () => { newBrush(); $('#badd').blur(); }; $('#bload').onclick = () => { $('#bfile').click(); $('#bload').blur(); }; $('#bfile').onchange = e => { brushFiles([...e.target.files]); e.target.value = ''; }; $('#afile').onchange = e => { if (e.target.files[0]) setAlphaFrom(e.target.files[0]); e.target.value = ''; }; }
+function syncEd() { const b = ed(); $('#edalpha').hidden = !usesAlpha(b); $('#edmode').hidden = !usesAlpha(b); $('#edrot').hidden = b.mode === 'stempel'; $('#edtrail').hidden = b.mode === 'stempel' || b.base === 'move'; ui.sync(); }
+
+resize(); cam.yaw = .6; cam.pitch = .35; basis(); prim('sphere'); ui.view('persp'); ui.sync(); ui.active(); requestAnimationFrame(loop);
+lastSession().then(d => { if (!d) return; const b = $('#restore'); b.querySelector('span').textContent = `${d.docName}, ${new Date(d.t).toLocaleString('pl-PL',{ day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}`; b.hidden = false; const [y,n] = b.querySelectorAll('button'); y.onclick = async () => { b.hidden = true; if (unsaved && !confirm('Zastąpić bieżący model?')) return; const r = await heavy('Przywracam…','build',new Mesh(d.pos,d.faces,d),{}); if (!r) return; newDoc(r.mesh,d.xf,d.docName); unsaved = true; ui.title(); }; n.onclick = () => { b.hidden = true; }; });
+if (/Mac/.test(navigator.platform)) { const w = document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT); while (w.nextNode()) if (!w.currentNode.parentElement.closest('script,p')) w.currentNode.data = w.currentNode.data.replace(/Ctrl/g,'Cmd'); document.querySelectorAll('[title*=Ctrl]').forEach(e => e.title = e.title.replace(/Ctrl/g,'Cmd')); }
+
+</script></body></html>
