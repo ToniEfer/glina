@@ -1,7 +1,7 @@
 /* ============================================================
    GLINA / aplikacja: WebGL2, nawigacja C4D, pióro, interfejs
    ============================================================ */
-const VERSION = '0.4.0';
+const VERSION = '0.5.0';
 const $ = s => document.querySelector(s), el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; };
 const cv = $('#cv'), gl = cv.getContext('webgl2', { antialias: true, powerPreference: 'high-performance' });
 if (!gl) { $('#fatal').hidden = false; throw new Error('Brak WebGL2'); }
@@ -290,7 +290,9 @@ function hover() { needHover = false; const A = $('#ring'), B = $('#ring2'), C =
   const l = Math.hypot(...n)||1; n = n.map(v => v/l); let a = Math.abs(n[1]) < .9 ? [n[2],0,-n[0]] : [0,-n[2],n[1]]; const al = Math.hypot(...a); a = a.map(v => v/al); const b = [n[1]*a[2]-n[2]*a[1],n[2]*a[0]-n[0]*a[2],n[0]*a[1]-n[1]*a[0]];
   const tool = cur(), r = stroke && stroke.stamp && stroke.r ? stroke.r : st.size*wpp(h.p), poly = (c,r,f) => { let s = ''; for (let i = 0; i < 48; i++) { const t = i*Math.PI/24, q = project(f(addS(addS(c,a,Math.cos(t)*r),b,Math.sin(t)*r))); s += q[0].toFixed(1)+','+q[1].toFixed(1)+' '; } return s; };
   A.setAttribute('points',poly(h.p,r,p => p)); B.setAttribute('points',poly(h.p,r*Math.max(.12,st.hard[tool]*.8+.1),p => p)); if (st.sym) C.setAttribute('points',poly(h.p,r,mirP)); const q = project(h.p); D.setAttribute('cx',q[0]); D.setAttribute('cy',q[1]);
-  for (const q of [A,B,D]) q.setAttribute('visibility','visible'); C.setAttribute('visibility',st.sym ? 'visible' : 'hidden'); $('#cur').setAttribute('class',(TOOLS[tool].base || tool) === 'mask' ? 'mask' : tool === 'smooth' ? 'smooth' : st.inv !== keys.has('Alt') ? 'inv' : ''); }
+  for (const q of [A,B,D]) q.setAttribute('visibility','visible'); C.setAttribute('visibility',st.sym ? 'visible' : 'hidden'); $('#cur').setAttribute('class',invNow() ? 'inv' : (TOOLS[tool].base || tool) === 'mask' ? 'mask' : tool === 'smooth' ? 'smooth' : ''); }
+/* czy pędzel działa teraz odwrotnie; Smooth nie ma odwrotności */
+const invNow = () => (TOOLS[cur()].base || cur()) !== 'smooth' && (stroke ? stroke.inv : keys.has('Ctrl') ? keys.has('Alt') : st.inv !== keys.has('Alt'));
 const cur = () => stroke ? stroke.tid : keys.has('Ctrl') ? 'mask' : keys.has('Shift') ? 'smooth' : st.tool;
 
 window.addEventListener('keydown', e => { if (e.target.matches && e.target.matches('input:not([type=color]),select')) { if (e.key === 'Enter' || e.key === 'Escape') e.target.blur(); return; }
@@ -302,7 +304,7 @@ window.addEventListener('keydown', e => { if (e.target.matches && e.target.match
   if (ui.popOpen()) { if (c === 'Escape') return ui.closePop(); const b = BR.find(b => 'Key'+b[2] === c), o = b ? null : [...CB.values()].find(b => 'Key'+b.key === c); if (b || o) { setTool(b ? b[0] : o.id); ui.closePop(); return; } }
   if (stroke || nav) return;
   if ((c === 'KeyS' || c === 'KeyU' || c === 'KeyO') && !adj) { adj = { k: c, x: ptr.x, x0: ptr.x, y0: ptr.y, v: c === 'KeyS' ? st.size : c === 'KeyU' ? st.s[st.tool] : st.hard[st.tool] }; return; }
-  const f = { KeyB: ui.openPop, KeyX: () => { st.sym = !st.sym; ui.sync(); toast('Symetria X '+(st.sym ? 'włączona' : 'wyłączona')); }, KeyI: () => { st.inv = !st.inv; ui.sync(); showPeek(); }, KeyH: frameAll, KeyW: () => { st.wire = !st.wire; ui.sync(); draw(); }, KeyG: () => { st.grid = !st.grid; ui.sync(); draw(); },
+  const f = { KeyB: ui.openPop, KeyX: () => { st.sym = !st.sym; ui.sync(); toast('Symetria X '+(st.sym ? 'włączona' : 'wyłączona')); }, KeyI: () => { st.inv = !st.inv; ui.sync(); showPeek(); }, KeyF: fullscreen, KeyH: frameAll, KeyW: () => { st.wire = !st.wire; ui.sync(); draw(); }, KeyG: () => { st.grid = !st.grid; ui.sync(); draw(); },
     BracketLeft: () => setSize(st.size/1.15), BracketRight: () => setSize(st.size*1.15), F1: () => setView('persp'), F2: () => setView('top'), F3: () => setView('right'), F4: () => setView('front'), Tab: () => { if (document.activeElement === document.body) { document.body.classList.toggle('clean'); resize(); } }, Slash: () => ui.help(), Escape: () => { $('#help').close(); ui.closeStart(); } }[c]; if (f) f(); });
 window.addEventListener('keyup', e => { keys.delete(codeOf(e)); if (e.key === 'Meta') for (const k in NAVK) keys.delete(k); // macOS gubi keyup przy Cmd
   keys[e.altKey ? 'add' : 'delete']('Alt'); keys[e.ctrlKey||e.metaKey ? 'add' : 'delete']('Ctrl'); keys[e.shiftKey ? 'add' : 'delete']('Shift'); if (adj && e.code === adj.k) adj = null; if (!nav) ui.nav(heldNav()); needHover = true; ui.active(); });
@@ -313,6 +315,8 @@ window.addEventListener('dragover', e => e.preventDefault()); window.addEventLis
 $('#file').onchange = e => { readFile(e.target.files[0]); e.target.value = ''; };
 
 /* ---------- interfejs ---------- */
+async function fullscreen() { try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); } catch (e) { toast('Przeglądarka nie pozwoliła na pełny ekran.'); } }
+document.addEventListener('fullscreenchange', () => { const on = !!document.fullscreenElement, b = $('#full'); b.setAttribute('aria-pressed',on); b.title = b.ariaLabel = on ? 'Zamknij pełny ekran (F)' : 'Pełny ekran (F)'; resize(); });
 const big = n => n < 1000 ? fmt(n) : n < 1e6 ? fmt(Math.round(n/1e3))+' tys.' : (n/1e6).toFixed(1).replace('.',',')+' mln';
 const fmt = n => Math.round(n).toLocaleString('pl-PL');
 function toast(t, ms = 3200) { const b = $('#toast'); b.textContent = t; b.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => b.classList.remove('on'),ms); }
@@ -329,7 +333,7 @@ const keepOwn = () => { if (CB.has(st.tool)) saveBrushes(); };
 function setTool(t) { st.tool = t; if (CB.has(t)) { if (!$('#ed').hidden) syncEd(); } else closeEd(); ui.sync(); ui.active(); needHover = true; }
 function setSize(v) { st.size = Math.max(2,Math.min(500,v)); ui.sync(); showPeek(); needHover = true; } function setS(v) { st.s[st.tool] = Math.max(0,Math.min(1,v)); ui.sync(); keepOwn(); showPeek(); } function setHard(v) { st.hard[st.tool] = Math.max(0,Math.min(.95,v)); ui.sync(); keepOwn(); showPeek(); needHover = true; }
 const ui = {
-  sync() { syncs.forEach(f => f()); ui.active(); }, active() { const t = cur(); document.querySelectorAll('[data-b]').forEach(b => b.classList.toggle('on',b.dataset.b === t)); const i = $('#inv'); if (i) i.setAttribute('aria-pressed',st.inv !== keys.has('Alt')); },
+  sync() { syncs.forEach(f => f()); ui.active(); }, active() { const t = cur(); document.querySelectorAll('[data-b]').forEach(b => b.classList.toggle('on',b.dataset.b === t)); document.body.classList.toggle('inv',invNow()); const i = $('#inv'); if (i) i.setAttribute('aria-pressed',st.inv !== keys.has('Alt')); },
   title() { $('#name').textContent = docName+(unsaved ? ' *' : ''); document.title = docName+(unsaved ? ' *' : '')+' · Glina'; }, undo() { $('#undo').disabled = !undoS.length; $('#redo').disabled = !redoS.length; },
   info() { syncs.forEach(f => f()); const b = mesh.bb, d = k => { const v = (b[k+3]-b[k])/xf.s; return v >= 100 ? v.toFixed(0) : v.toFixed(2).replace('.',','); }; $('#info').innerHTML = `<dt>Punkty</dt><dd>${fmt(mesh.nv)}</dd><dt>Ściany</dt><dd>${fmt(mesh.nf)}</dd><dt>Wymiary</dt><dd>${d(0)} × ${d(1)} × ${d(2)}</dd><dt>Siatka</dt><dd class="${mesh.boundaryEdges ? 'warn' : ''}">${mesh.boundaryEdges ? 'otwarta' : 'szczelna'}</dd><dt>UV</dt><dd>${mesh.uv ? 'zachowane' : 'brak'}</dd>`; },
   view(v) { document.querySelectorAll('[data-v]').forEach(b => b.classList.toggle('on',b.dataset.v === v)); }, nav(m) { document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('on',b.dataset.nav === m)); needHover = true; },
@@ -350,7 +354,7 @@ const ui = {
   slider(s,'Specular',{ min: 0, max: 1, get: () => matNow().sp, set: v => editMat('sp',v), fmt: pct, tip: 'Siła odblasku' }); slider(s,'Ostrość odblasku',{ min: 4, max: 200, pow: 2, get: () => matNow().gl, set: v => editMat('gl',v), fmt: v => Math.round(v)+'', tip: 'Mało: szeroki, miękki odblask. Dużo: mały i ostry.' });
   toggle(s,'Krawędzie siatki',() => st.wire,v => st.wire = v,'W'); toggle(s,'Płaskie cieniowanie',() => st.flat,v => st.flat = v); toggle(s,'Podkreślaj detal',() => st.cav,v => st.cav = v); toggle(s,'Podłoga',() => st.grid,v => st.grid = v,'G');
   s = sec('Druk 3D'); const lab = el('label','num','Wysokość <input type="number" min="1" max="2000" value="100"> mm'); lab.querySelector('input').onchange = e => { st.mm = Math.max(1,+e.target.value||100); e.target.value = st.mm; }; s.append(lab); button(s,'Eksportuj STL',saveSTL,'Oś Z w górę, model stoi na zerze','w');
-  $('#undo').onclick = e => { undo(); e.currentTarget.blur(); }; $('#redo').onclick = e => { redo(); e.currentTarget.blur(); }; $('#save').onclick = () => saveOBJ(false); $('#saveas').onclick = () => saveOBJ(true); $('#hlp').onclick = ui.help; $('#help button').onclick = () => $('#help').close();
+  $('#undo').onclick = e => { undo(); e.currentTarget.blur(); }; $('#redo').onclick = e => { redo(); e.currentTarget.blur(); }; $('#save').onclick = () => saveOBJ(false); $('#saveas').onclick = () => saveOBJ(true); $('#hlp').onclick = ui.help; $('#full').onclick = () => { fullscreen(); $('#full').blur(); }; $('#help button').onclick = () => $('#help').close();
   document.querySelectorAll('[data-new]').forEach(b => b.onclick = () => { b.blur(); if (busyOn || unsaved && !confirm('Masz niezapisane zmiany. Zacząć od nowej bryły?')) return; prim(b.dataset.new); });
   document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { setView(b.dataset.v); b.blur(); }); $('#fit').onclick = () => { frameAll(); $('#fit').blur(); };
   document.querySelectorAll('[data-nav]').forEach(b => { b.onpointerdown = e => { e.preventDefault(); b.setPointerCapture(e.pointerId); startNav(b.dataset.nav,W/2,H/2,e.pointerId); nav.x = e.clientX; nav.y = e.clientY; }; b.onpointermove = e => { if (nav && nav.id === e.pointerId) doNav(e.clientX,e.clientY); }; b.onpointerup = b.onpointercancel = endNav; });

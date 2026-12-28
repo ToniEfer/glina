@@ -19,6 +19,7 @@ To prototyp. Modele pozostają na Twoim komputerze i nie są nigdzie wysyłane.
 | Boczny przycisk pióra | przesuwanie widoku |
 | Ctrl+D / Ctrl+R | Divide / Remesh |
 | Ctrl+Z / Shift+Ctrl+Z | cofnij / ponów |
+| F | pełny ekran |
 | Ctrl+S | zapisz OBJ |
 
 Na Macu działa też Cmd.

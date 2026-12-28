@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Glina</title>
 <style>
-:root{--bg:#27292b;--pan:#2f3234;--in:#1f2122;--ln:#3c4043;--tx:#dcdedf;--mu:#a0a6aa;--ac:#e07a45;--acd:#5b3a2a;color-scheme:dark}
+:root{--bg:#27292b;--pan:#2f3234;--in:#1f2122;--ln:#3c4043;--tx:#dcdedf;--mu:#a0a6aa;--ac:#e07a45;--iv:#ff4fe6;--acd:#5b3a2a;color-scheme:dark}
 *{box-sizing:border-box;margin:0}[hidden]{display:none!important}
 body{height:100vh;overflow:hidden;background:var(--bg);color:var(--tx);font:13px/1.35 "Segoe UI",-apple-system,"Helvetica Neue",sans-serif;display:grid;grid-template:44px minmax(0,1fr)/92px minmax(0,1fr) 232px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}button:disabled{opacity:.35;cursor:default}
@@ -22,7 +22,9 @@ header .h{height:30px;padding:0 9px;border-radius:4px}header .h:hover:enabled{ba
 .br svg{width:42px;height:24px}.br path{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}.br .f{stroke:none;fill:currentColor;opacity:.13}
 .br span{font-size:11px;line-height:1.1}.br:hover{color:var(--tx);background:#383c3f}.br.on{color:#fff;background:var(--acd)}.br.on path{stroke:var(--ac)}.br.on .f{fill:var(--ac);opacity:.3}
 #view{position:relative;overflow:hidden;background:#555}#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-#cur{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;color:#fff}#cur.mask{color:#1b1d1f}#cur.smooth{color:#8fd0ff}#cur.inv{color:var(--ac)}
+#cur{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;color:#fff}#cur.mask{color:#1b1d1f}#cur.smooth{color:#8fd0ff}#cur.inv{color:var(--iv)}#cur.inv polygon{stroke-width:2.2}
+body.inv .br.on{background:#5a2352}body.inv .br.on path{stroke:var(--iv)}body.inv .br.on .f{fill:var(--iv)}body.inv .br.on img{outline-color:var(--iv)}body.inv #inv{background:var(--iv);color:#2a0826}body.inv #pk2 path{stroke:var(--iv)}body.inv #pk2 .f{fill:#ff4fe633;stroke:none}
+#full{padding:0 7px;display:grid;place-items:center}#full svg{width:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#full[aria-pressed=true]{color:var(--ac)}
 #cur polygon{fill:none;stroke:currentColor;stroke-width:1.5}#ring2{opacity:.45}#ring3{opacity:.35;stroke-dasharray:4 4}#dot{fill:currentColor}
 #pivot{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border:1.5px solid #fff;border-radius:50%;pointer-events:none;box-shadow:0 0 0 1px #0006}
 #navs{position:absolute;right:10px;top:10px;display:flex;gap:4px}#navs button{width:38px;height:38px;border-radius:5px;background:#27292bd9;display:grid;place-items:center;touch-action:none;position:relative}#navs svg{width:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}#navs button.on{background:var(--ac);color:#1c1411}#navs [data-nav]{cursor:grab}#navs small{position:absolute;right:3px;bottom:1px;font-size:10px;opacity:.75}
@@ -50,11 +52,11 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px}dt{color:var(--mu)}d
 dialog{margin:auto;background:var(--pan);color:inherit;border:1px solid var(--ln);border-radius:8px;padding:20px 24px;width:min(760px,92vw)}dialog::backdrop{background:#0008}dialog h2{font-size:16px;margin-bottom:12px}dialog h3{font-size:13px;font-weight:650;margin:0 0 6px}dialog .c{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px 28px}dialog dl{gap:4px 14px}dialog dt{color:var(--tx);white-space:nowrap}dialog dd{text-align:left;color:var(--mu)}dialog p{margin:16px 0;color:var(--mu)}
 body.clean{grid-template:0 minmax(0,1fr)/0 minmax(0,1fr) 0}body.clean>header,body.clean #brushes,body.clean #side{visibility:hidden;overflow:hidden;padding:0;border:0}
 #fatal{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:20}
-@media(max-width:1180px){#hint{display:none}#name,#saveas{display:none}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:1340px){#name,#saveas{display:none}}@media(max-width:1180px){#hint{display:none}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <header><button id="logo" title="Panel startowy">Glina</button><div class="menu"><button class="h">Nowy</button><div><button data-new="sphere">Kula</button><button data-new="cube">Sześcian</button><button data-new="cylinder">Walec</button></div></div>
 <button class="h" id="open" title="Ctrl+O albo przeciągnij plik na okno">Otwórz OBJ</button><button class="h" id="save" title="Ctrl+S">Zapisz</button><button class="h" id="saveas" title="Ctrl+Shift+S">Zapisz jako</button>
-<button class="h" id="undo" title="Ctrl+Z" disabled>Cofnij</button><button class="h" id="redo" title="Ctrl+Shift+Z" disabled>Ponów</button><span id="name"></span><div id="shelf"></div><button class="h" id="hlp" title="?">Skróty</button></header>
+<button class="h" id="undo" title="Ctrl+Z" disabled>Cofnij</button><button class="h" id="redo" title="Ctrl+Shift+Z" disabled>Ponów</button><span id="name"></span><div id="shelf"></div><button class="h" id="hlp" title="?">Skróty</button><button class="h" id="full" title="Pełny ekran (F)" aria-label="Pełny ekran"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button></header>
 <nav id="brushes" aria-label="Pędzle"><div id="blist"></div><div id="bnew"><button id="badd" title="Tworzy własny pędzel na bazie aktywnego">+ Nowy</button><button id="bload" title="Obraz PNG/JPG jako tekstura albo wyeksportowane pędzle (PNG, ZIP). Możesz też przeciągnąć je na okno.">Wczytaj</button></div></nav>
 <main id="view"><canvas id="cv"></canvas>
 <svg id="cur" aria-hidden="true"><polygon id="ring" visibility="hidden"/><polygon id="ring2" visibility="hidden"/><polygon id="ring3" visibility="hidden"/><circle id="dot" r="2" visibility="hidden"/></svg><div id="pivot" hidden></div>
@@ -67,7 +69,7 @@ body.clean{grid-template:0 minmax(0,1fr)/0 minmax(0,1fr) 0}body.clean>header,bod
 <div><h3>Nawigacja jak w C4D</h3><dl><dt>1 + pociągnięcie</dt><dd>przesuń widok</dd><dt>2 + pociągnięcie</dt><dd>zoom do punktu pod kursorem</dd><dt>3 + pociągnięcie</dt><dd>obrót wokół punktu pod kursorem</dd><dt>F1, F2, F3, F4</dt><dd>perspektywa, góra, prawo, przód</dd><dt>H</dt><dd>pokaż cały model</dd><dt>Boczny przycisk pióra</dt><dd>przesuń</dd><dt>Prawy przycisk myszy</dt><dd>obrót</dd><dt>Środkowy, kółko</dt><dd>przesuń, zoom</dd></dl></div>
 <div><h3>Rzeźbienie</h3><dl><dt>B, potem litera</dt><dd>wybór pędzla</dd><dt>Shift</dt><dd>wygładzanie</dd><dt>Alt, gumka pióra</dt><dd>odwrócenie pędzla</dd><dt>S, U, O + ruch</dt><dd>rozmiar, siła, twardość</dd><dt>[ i ]</dt><dd>rozmiar skokowo</dd><dt>X, I</dt><dd>symetria, odwrotność</dd><dt>Własny pędzel</dt><dd>kliknij aktywny, żeby edytować</dd></dl></div>
 <div><h3>Maska</h3><dl><dt>Ctrl + malowanie</dt><dd>maskuj</dd><dt>Ctrl Alt + malowanie</dt><dd>odmaskuj</dd><dt>Ctrl + dotknięcie tła</dt><dd>odwróć maskę</dd><dt>Ctrl + ruch po tle</dt><dd>wyczyść maskę</dd></dl></div>
-<div><h3>Plik i siatka</h3><dl><dt>Ctrl Z, Ctrl Shift Z</dt><dd>cofnij, ponów</dd><dt>Ctrl S, Ctrl O</dt><dd>zapisz, otwórz</dd><dt>Ctrl D</dt><dd>Divide</dd><dt>Ctrl R</dt><dd>Remesh</dd><dt>W, G</dt><dd>krawędzie, podłoga</dd><dt>Tab</dt><dd>ukryj panele</dd></dl></div></div>
+<div><h3>Plik i siatka</h3><dl><dt>Ctrl Z, Ctrl Shift Z</dt><dd>cofnij, ponów</dd><dt>Ctrl S, Ctrl O</dt><dd>zapisz, otwórz</dd><dt>Ctrl D</dt><dd>Divide</dd><dt>Ctrl R</dt><dd>Remesh</dd><dt>W, G</dt><dd>krawędzie, podłoga</dd><dt>F</dt><dd>pełny ekran</dd><dt>Tab</dt><dd>ukryj panele</dd></dl></div></div>
 <p>Na Macu działa Cmd i Ctrl, a F1–F4 mogą wymagać klawisza fn. Jeśli na Windows pióro jest widoczne jako „Mysz”, włącz „Użyj Windows Ink” w ustawieniach tabletu Wacom i odśwież stronę.</p><button class="bt" autofocus>Zamknij</button></dialog>
 <div id="fatal" hidden>Ta przeglądarka nie obsługuje WebGL2. Otwórz plik w Chrome.</div>
 <script>const ASSETS = /*ASSETS*/;</script>
