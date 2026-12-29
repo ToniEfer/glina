@@ -28,6 +28,7 @@ Na Macu działa też Cmd.
 
 - OBJ: wczytywanie i zapis w oryginalnej skali; STL do druku 3D
 - 13 pędzli, maska i własne pędzle (tekstura z obrazu, rysowany profil, stempel), eksport do PNG
+- własna tekstura na modelu (offset, length, obrót, 5 projekcji) i na podłodze, cień z ustawieniami
 - modele do 5 mln ścian
 
 ## Wacom na Windows
