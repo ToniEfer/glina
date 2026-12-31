@@ -1,7 +1,7 @@
 /* ============================================================
    GLINA / aplikacja: WebGL2, nawigacja C4D, pióro, interfejs
    ============================================================ */
-const VERSION = '0.7.0';
+const VERSION = '0.7.1';
 const $ = s => document.querySelector(s), el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; };
 const cv = $('#cv'), gl = cv.getContext('webgl2', { antialias: true, powerPreference: 'high-performance' });
 if (!gl) { $('#fatal').hidden = false; throw new Error('Brak WebGL2'); }
@@ -209,12 +209,12 @@ const codeOf = e => NAVK[e.code] ? e.code : { 1: 'Digit1', 2: 'Digit2', 3: 'Digi
 let lastPen = -1e9; const isPen = e => e.pointerType === 'pen' || performance.now()-lastPen < 1200; // boczny przycisk pióra czasem przychodzi jako mysz
 const heldNav = () => { let r = null; for (const k of keys) if (NAVK[k]) r = NAVK[k]; return r; };
 function startNav(mode, x, y, id) { const h = pick(x,y); let Q = h && h.p; if (!Q) { const [o,d] = ray(x,y); if (mode === 'rotate') Q = center.slice(); else { const t = dot(sub(center,o),cam.F)/dot(d,cam.F); Q = addS(o,d,t > 0 ? t : cam.dist); } }
-  nav = { mode, x, y, Q, id }; $('#pivot').hidden = mode !== 'rotate'; ui.nav(mode); movePivot(); }
+  nav = { mode, x, y, Q, id, flip: Math.cos(cam.pitch) < -1e-6 ? -1 : 1 }; /* do góry nogami lewo i prawo zamieniają się; ustalamy to raz na pociągnięcie */ $('#pivot').hidden = mode !== 'rotate'; ui.nav(mode); movePivot(); }
 function movePivot() { if (nav) { const p = project(nav.Q); $('#pivot').style.transform = `translate(${p[0]}px,${p[1]}px)`; } }
 function doNav(x, y) { const dx = x-nav.x, dy = y-nav.y; nav.x = x; nav.y = y; if (!dx && !dy) return; const Q = nav.Q;
   if (nav.mode === 'move') { const k = wpp(Q); cam.pos = addS(addS(cam.pos,cam.R,-dx*k),cam.U,dy*k); }
   else if (nav.mode === 'zoom') zoom(Q,Math.exp(-(dx-dy)*.006));
-  else { const d = sub(Q,cam.pos), a = dot(d,cam.R), b = dot(d,cam.U), c = dot(d,cam.F); cam.yaw -= dx*.0055; cam.pitch = Math.max(-Math.PI/2,Math.min(Math.PI/2,cam.pitch+dy*.0055)); basis(); cam.pos = addS(addS(addS(Q,cam.R,-a),cam.U,-b),cam.F,-c); ui.view(null); }
+  else { const d = sub(Q,cam.pos), a = dot(d,cam.R), b = dot(d,cam.U), c = dot(d,cam.F); cam.yaw -= dx*.0055*nav.flip; cam.pitch += dy*.0055; if (Math.abs(cam.pitch) > Math.PI) cam.pitch -= Math.sign(cam.pitch)*2*Math.PI; /* bez blokady: kamera przechodzi nad biegunem */ basis(); cam.pos = addS(addS(addS(Q,cam.R,-a),cam.U,-b),cam.F,-c); ui.view(null); }
   movePivot(); draw(); }
 function zoom(Q, k) { const nd = cam.dist*k; if (nd < .01 || nd > 200) return; cam.pos = addS(Q,sub(cam.pos,Q),k); cam.dist = nd; draw(); }
 function endNav() { nav = null; $('#pivot').hidden = true; ui.nav(heldNav()); hover(); }
@@ -281,11 +281,12 @@ cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); 
 cv.addEventListener('pointerleave', () => { if (!stroke && !nav) { ptr.in = false; hover(); } });
 cv.addEventListener('contextmenu', e => e.preventDefault()); cv.addEventListener('auxclick', e => e.preventDefault());
 cv.addEventListener('wheel', e => { e.preventDefault(); if (!mesh || stroke) return; const [x,y] = loc(e), h = pick(x,y), [o,d] = ray(x,y); perf.moved = performance.now(); zoom(h ? h.p : addS(o,d,dot(sub(center,o),cam.F)/dot(d,cam.F)),Math.exp(Math.max(-120,Math.min(120,e.deltaY*(e.deltaMode ? 30 : 1)))*.0016)); needHover = true; }, { passive: false });
-function setPtr(e) { if (e.pointerType === 'pen') lastPen = performance.now(); const [x,y] = loc(e); ptr = { x, y, in: true, type: e.pointerType, p: e.pressure }; ui.pen(e); }
+function setPtr(e) { if (e.pointerType === 'pen') lastPen = performance.now(); document.documentElement.classList.toggle('pen-on',isPen(e)); const [x,y] = loc(e); ptr = { x, y, in: true, type: e.pointerType, p: e.pressure }; ui.pen(e); }
 let needHover = false;
-function hover() { needHover = false; const A = $('#ring'), B = $('#ring2'), C = $('#ring3'), D = $('#dot'); const x = adj ? adj.x0 : ptr.x, y = adj ? adj.y0 : ptr.y; const hide = () => { for (const q of [A,B,C,D]) q.setAttribute('visibility','hidden'); };
+function hover() { needHover = false; const A = $('#ring'), B = $('#ring2'), C = $('#ring3'), D = $('#dot'); const x = adj ? adj.x0 : ptr.x, y = adj ? adj.y0 : ptr.y; const pen = document.documentElement.classList.contains('pen-on'), hide = flat => { for (const q of [A,B,C,D]) q.setAttribute('visibility','hidden'); if (!pen || !ptr.in) return; // systemowy kursor jest ukryty, więc poza modelem rysujemy własny znak
+    if (flat) { let s = ''; for (let i = 0; i < 48; i++) s += (x+Math.cos(i*Math.PI/24)*st.size).toFixed(1)+','+(y+Math.sin(i*Math.PI/24)*st.size).toFixed(1)+' '; B.setAttribute('points',s); B.setAttribute('visibility','visible'); $('#cur').setAttribute('class',invNow() ? 'inv' : ''); } if (flat || !nav) { D.setAttribute('cx',x); D.setAttribute('cy',y); D.setAttribute('visibility','visible'); } };
   if (!ptr.in || nav || heldNav() || !mesh) { hide(); cv.style.cursor = nav || heldNav() ? 'grab' : 'default'; return; }
-  const h = stroke && stroke.c ? { p: stroke.stamp ? stroke.c : stroke.tool === 'move' ? addS(stroke.c,screenDelta(stroke.c,ptr.x-stroke.fx,ptr.y-stroke.fy),1) : stroke.c, n: cam.F.map(v => -v) } : pick(x,y); if (!h) { hide(); cv.style.cursor = 'crosshair'; return; } cv.style.cursor = 'none';
+  const h = stroke && stroke.c ? { p: stroke.stamp ? stroke.c : stroke.tool === 'move' ? addS(stroke.c,screenDelta(stroke.c,ptr.x-stroke.fx,ptr.y-stroke.fy),1) : stroke.c, n: cam.F.map(v => -v) } : pick(x,y); if (!h) { hide(true); cv.style.cursor = 'crosshair'; return; } cv.style.cursor = 'none';
   let n = h.n; if (!n) { n = [0,0,0]; for (let k = 0; k < 3; k++) { const v = mesh.tris[h.tri*3+k]*3; n = [n[0]+mesh.nrm[v],n[1]+mesh.nrm[v+1],n[2]+mesh.nrm[v+2]]; } }
   const l = Math.hypot(...n)||1; n = n.map(v => v/l); let a = Math.abs(n[1]) < .9 ? [n[2],0,-n[0]] : [0,-n[2],n[1]]; const al = Math.hypot(...a); a = a.map(v => v/al); const b = [n[1]*a[2]-n[2]*a[1],n[2]*a[0]-n[0]*a[2],n[0]*a[1]-n[1]*a[0]];
   const tool = cur(), r = stroke && stroke.stamp && stroke.r ? stroke.r : st.size*wpp(h.p), poly = (c,r,f) => { let s = ''; for (let i = 0; i < 48; i++) { const t = i*Math.PI/24, q = project(f(addS(addS(c,a,Math.cos(t)*r),b,Math.sin(t)*r))); s += q[0].toFixed(1)+','+q[1].toFixed(1)+' '; } return s; };
