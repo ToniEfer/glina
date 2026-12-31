@@ -292,13 +292,13 @@ function writeOBJ(m, xf, name) { // zwraca kawałki bajtów; punkty w oryginalne
   out.push(b.subarray(0,n)); return out;
 }
 
-function writeSTL(m, height) { // oś Z w górę, skala do zadanej wysokości w mm, model stoi na zerze
-  const b = m.bbox(), k = height / ((b[4]-b[1]) || 1), cx = (b[0]+b[3])/2, cz = (b[2]+b[5])/2;
+function writeSTL(m, height, xf) { // oś Z w górę; z wysokością: skala do mm i model na zerze, bez niej: oryginalne wymiary i położenie
+  const b = m.bbox(), k = height ? height / ((b[4]-b[1]) || 1) : 1/xf.s, cx = height ? (b[0]+b[3])/2 : -xf.c[0]*xf.s, cz = height ? (b[2]+b[5])/2 : -xf.c[2]*xf.s, cy = height ? b[1] : -xf.c[1]*xf.s;
   const buf = new ArrayBuffer(84 + m.nt*50), d = new DataView(buf); d.setUint32(80, m.nt, true); let o = 84;
   for (let t = 0; t < m.nt; t++) { const x = m.triN[t*3], y = m.triN[t*3+1], z = m.triN[t*3+2], l = Math.hypot(x,y,z) || 1;
     d.setFloat32(o, x/l, true); d.setFloat32(o+4, -z/l, true); d.setFloat32(o+8, y/l, true); o += 12;
     for (let j = 0; j < 3; j++) { const v = m.tris[t*3+j]*3;
-      d.setFloat32(o, (m.pos[v]-cx)*k, true); d.setFloat32(o+4, -(m.pos[v+2]-cz)*k, true); d.setFloat32(o+8, (m.pos[v+1]-b[1])*k, true); o += 12; }
+      d.setFloat32(o, (m.pos[v]-cx)*k, true); d.setFloat32(o+4, -(m.pos[v+2]-cz)*k, true); d.setFloat32(o+8, (m.pos[v+1]-cy)*k, true); o += 12; }
     o += 2; }
   return buf;
 }
@@ -488,19 +488,18 @@ class Sculptor {
 
 /* ---------- ciężkie operacje: ten sam kod w workerze i w testach ---------- */
 const PAY = { divide: ['pos','faces','mask','uv','fuv','grp','grpNames','nv','nf','nbS','nb','nbB','bnd','clean'], remesh: ['boundaryEdges','pos','mask','tris','triN','nt','nv','nBox','nL','nS','nC'], weld: ['pos','faces','mask','uv','fuv','grp','grpNames','nv','nf'],
-  obj: ['pos','faces','uv','fuv','grp','grpNames','ord','nv','nf'], stl: ['pos','tris','triN','nt','nBox'], build: null, open: null };
+  save: ['pos','faces','uv','fuv','tuv','grp','grpNames','ord','nv','nf','nt','tris','triN','nrm','nBox'], build: null, open: null };
 const payload = (op, m) => { const o = {}; for (const k of PAY[op] || Object.keys(m)) if (m[k] !== undefined && m[k] !== null) o[k] = m[k]; return o; };
 const revive = o => { const m = Object.create(Mesh.prototype); for (const k of ['uv','fuv','grp','grpNames','ord','nBox','triN']) m[k] = null; return Object.assign(m,o); };
 const buffers = o => { const s = new Set(), g = x => { if (ArrayBuffer.isView(x)) s.add(x.buffer); else if (x instanceof ArrayBuffer) s.add(x); }; for (const k in o) { g(o[k]); if (Array.isArray(o[k])) o[k].forEach(g); } return [...s]; };
-function runOp(op, m, a, prog) { let r;
-  if (op === 'open') { const p = parseOBJ(a.buf); a.buf = null; prog(.5); r = { mesh: p.mesh.build(), xf: p.xf, skipped: p.skipped }; }
+async function runOp(op, m, a, prog) { let r;
+  if (op === 'open') { const p = await readModel(a.buf,a.ext); a.buf = null; prog(.5); r = { mesh: p.mesh.build(), xf: p.xf, skipped: p.skipped }; }
   else { m = m && revive(m);
-    if (op === 'obj') return { parts: writeOBJ(m,a.xf,a.name) }; if (op === 'stl') return { parts: [new Uint8Array(writeSTL(m,a.mm))] };
+    if (op === 'save') return { parts: saveParts(m,a) };
     if (op === 'build') r = { mesh: m.build() }; else if (op === 'remesh') r = { mesh: remesh(m,a.res,a.symX,prog) };
     else { const w = op === 'divide' ? divide(m,a.smooth) : weld(m); if (op === 'weld' && w.nv === m.nv) return { mesh: null }; m = null; prog(.3); r = { mesh: w.build() }; } }
   prog(.98); if (r.mesh.nt > 1.5e6) r.mesh.buildLOD(); return r; }
-if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope) self.onmessage = e => { const { op, m, a } = e.data;
-  try { const r = runOp(op,m,a,p => self.postMessage({ p })); const o = r.mesh ? { ...r, mesh: { ...r.mesh } } : r; self.postMessage({ r: o },[...buffers(o),...(o.mesh ? buffers(o.mesh) : [])]); }
+if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope) self.onmessage = async e => { const { op, m, a } = e.data;
+  try { const r = await runOp(op,m,a,p => self.postMessage({ p })); const o = r.mesh ? { ...r, mesh: { ...r.mesh } } : r; self.postMessage({ r: o },[...buffers(o),...(o.mesh ? buffers(o.mesh) : [])]); }
   catch (x) { self.postMessage({ err: x instanceof RangeError ? 'Zabrakło pamięci na tę operację. Zmniejsz rozdzielczość.' : x.message }); } };
-
 if (typeof module !== 'undefined') module.exports = { runOp, Buf,  Mesh, Sculptor, makePrimitive, parseOBJ, writeOBJ, writeSTL, divide, weld, remesh, NONE, falloff, TOOLS };

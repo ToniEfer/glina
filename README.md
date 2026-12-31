@@ -20,13 +20,14 @@ To prototyp. Modele pozostają na Twoim komputerze i nie są nigdzie wysyłane.
 | Ctrl+D / Ctrl+R | Divide / Remesh |
 | Ctrl+Z / Shift+Ctrl+Z | cofnij / ponów |
 | F | pełny ekran |
-| Ctrl+S | zapisz OBJ |
+| Ctrl+S / Ctrl+O | zapisz / otwórz |
 
 Na Macu działa też Cmd.
 
 ## Możliwości
 
-- OBJ: wczytywanie i zapis w oryginalnej skali; STL do druku 3D
+- wczytywanie: OBJ, FBX, STL, PLY, GLB, glTF, 3MF; zapis: OBJ, STL, PLY, GLB, w oryginalnej skali
+- interfejs po angielsku i po polsku (ustawienia w prawym górnym rogu)
 - 13 pędzli, maska i własne pędzle (tekstura z obrazu, rysowany profil, stempel), eksport do PNG
 - własna tekstura na modelu (offset, length, obrót, 5 projekcji) i na podłodze, cień z ustawieniami
 - modele do 5 mln ścian

@@ -1,13 +1,14 @@
 /* ============================================================
    GLINA / aplikacja: WebGL2, nawigacja C4D, pióro, interfejs
    ============================================================ */
-const VERSION = '0.7.1';
+const VERSION = '0.8.0';
+/*LANG*/
 const $ = s => document.querySelector(s), el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; };
 const cv = $('#cv'), gl = cv.getContext('webgl2', { antialias: true, powerPreference: 'high-performance' });
 if (!gl) { $('#fatal').hidden = false; throw new Error('Brak WebGL2'); }
 
 /* ---------- stan ---------- */
-let mesh = null, sc = null, xf = { c: [0,0,0], s: 1, lib: '' }, docName = 'Bez nazwy', fileHandle = null, unsaved = false;
+let mesh = null, sc = null, xf = { c: [0,0,0], s: 1, lib: '' }, docName = tr('Bez nazwy'), fileHandle = null, unsaved = false;
 const undoS = [], redoS = []; const UNDO_BYTES = 1500e6;
 const BR = [ // id, nazwa, litera, opis, profil przekroju (ikona)
   ['standard','Standard','S','Wypycha powierzchnię','M2 20H9C14 20 14 8 20 8S26 20 31 20H38'],
@@ -165,21 +166,21 @@ async function history(from, to) { if (stroke || nav || busyOn) return; const e 
 const undo = () => history(undoS,redoS), redo = () => history(redoS,undoS);
 /* Ciężkie operacje idą do osobnego wątku, więc okno nie zamiera. */
 let busyOn = false, wurl = null;
-async function heavy(msg, op, m, a) { if (busyOn) return null; busyOn = true; $('#busy span').textContent = msg; $('#busy i').style.transform = 'scaleX(0)'; $('#busy').hidden = false; const prog = p => { $('#busy i').style.transform = `scaleX(${p})`; };
+async function heavy(msg, op, m, a) { if (busyOn) return null; busyOn = true; $('#busy span').textContent = tr(msg); $('#busy i').style.transform = 'scaleX(0)'; $('#busy').hidden = false; const prog = p => { $('#busy i').style.transform = `scaleX(${p})`; };
   try { if (mesh && op !== 'build' && op !== 'open') { mesh.flush(); } const pl = m && payload(op,m); let r;
     if (!wurl) wurl = URL.createObjectURL(new Blob([$('#core').textContent],{ type: 'text/javascript' }));
     let w = null; try { w = new Worker(wurl); } catch (e) { console.warn('worker',e); }
     if (w) r = await new Promise((ok,no) => { w.onmessage = e => { const d = e.data; if (d.p !== undefined) prog(d.p); else if (d.err) no(new Error(d.err)); else ok(d.r); }; w.onerror = e => no(new Error(e.message || 'Zabrakło pamięci na tę operację.')); w.postMessage({ op, m: pl, a },op === 'open' ? [a.buf] : []); }).finally(() => w.terminate());
-    else { await new Promise(k => setTimeout(k,50)); r = runOp(op,pl,a,prog); }
+    else { await new Promise(k => setTimeout(k,50)); r = await runOp(op,pl,a,prog); }
     if (r.mesh) r.mesh = revive(r.mesh); return r; }
   catch (e) { console.warn(e); toast(e.name === 'DataCloneError' || e instanceof RangeError ? 'Zabrakło pamięci na tę operację.' : e.message,6000); return null; }
   finally { busyOn = false; $('#busy').hidden = true; keys.clear(); ui.nav(null); } }
 async function topo(msg, op, a, none) { if (stroke || nav || busyOn) return false; const t = performance.now(), r = await heavy(msg,op,mesh,a); if (!r) return false; if (!r.mesh) { toast(none); return false; }
-  const old = mesh; setMesh(r.mesh); old.strip(); push({ k: 'mesh', mesh: old }); hover(); toast(`${fmt(mesh.nf)} ścian w ${((performance.now()-t)/1000).toFixed(1).replace('.',',')} s`); return true; }
+  const old = mesh; setMesh(r.mesh); old.strip(); push({ k: 'mesh', mesh: old }); hover(); toast(tl`${fmt(mesh.nf)} ścian w ${((performance.now()-t)/1000).toFixed(1).replace('.',DS())} s`); return true; }
 const quads = () => { let c = 0; for (let f = 3; f < mesh.faces.length; f += 4) c += mesh.faces[f] === NONE ? 3 : 4; return c; };
 const estimate = res => { const b = mesh.bb, d = Math.max(b[3]-b[0],b[4]-b[1],b[5]-b[2]); return mesh.areaV*res*res/(d*d)*1.5; };
-function doDivide() { if (busyOn) return; const c = quads(); if (c > MAXF) return toast(`Po podziale byłoby ${big(c)} ścian. Limit to ${big(MAXF)}.`); topo('Dzielę siatkę…','divide',{ smooth: st.smt }); }
-async function doRemesh() { if (busyOn) return; const e = estimate(st.res); if (e > MAXF*1.05) return toast(`Wyszłoby ok. ${big(e)} ścian. Limit to ${big(MAXF)}, zmniejsz rozdzielczość.`); const lost = mesh.uv || (mesh.grpNames && mesh.grpNames.length > 1); if (await topo('Przebudowuję siatkę…','remesh',{ res: st.res, symX: st.symAt }) && lost) toast('Remesh usunął UV i podział na obiekty. Ctrl+Z je przywraca.',5000); }
+function doDivide() { if (busyOn) return; const c = quads(); if (c > MAXF) return toast(tl`Po podziale byłoby ${big(c)} ścian. Limit to ${big(MAXF)}.`); topo('Dzielę siatkę…','divide',{ smooth: st.smt }); }
+async function doRemesh() { if (busyOn) return; const e = estimate(st.res); if (e > MAXF*1.05) return toast(tl`Wyszłoby ok. ${big(e)} ścian. Limit to ${big(MAXF)}, zmniejsz rozdzielczość.`); const lost = mesh.uv || (mesh.grpNames && mesh.grpNames.length > 1); if (await topo('Przebudowuję siatkę…','remesh',{ res: st.res, symX: st.symAt }) && lost) toast('Remesh usunął UV i podział na obiekty. Ctrl+Z je przywraca.',5000); }
 function doWeld() { topo('Sklejam punkty…','weld',{},'Nie ma pokrywających się punktów.'); }
 function maskOp(op) { if (stroke || busyOn) return; const old = mesh.mask.slice(), M = mesh.mask, n = mesh.nv;
   if (op === 'inv') for (let i = 0; i < n; i++) M[i] = 1-M[i]; else if (op === 'clr') M.fill(0);
@@ -188,17 +189,19 @@ function maskOp(op) { if (stroke || busyOn) return; const old = mesh.mask.slice(
   push({ k: 'mask', mask: old }); mesh.chunk.fill(1); needUp = true; draw(); }
 
 /* ---------- pliki ---------- */
-async function openBuffer(buf, name, src) { const r = await heavy('Wczytuję '+name+'…','open',null,{ buf }); if (!r) return; newDoc(r.mesh,r.xf,name.replace(/\.obj$/i,'')); remember(name,src);
-  if (r.skipped) toast(`Pominięto ${fmt(r.skipped)} uszkodzonych ścian.`); else if (mesh.nv < 5000) toast(`Model ma tylko ${fmt(mesh.nv)} punktów. Zagęść go: Divide (Ctrl+D) albo Remesh.`,6000); }
-async function readFile(f, handle) { if (!f || busyOn || stroke) return; if (!/\.obj$/i.test(f.name)) return toast('Na razie otwieram tylko pliki OBJ.'); if (unsaved && !confirm('Masz niezapisane zmiany. Otworzyć nowy model?')) return; openBuffer(await f.arrayBuffer(),f.name,{ file: f, handle }); }
-async function saveOBJ(as) { if (!mesh || stroke || busyOn) return; keys.clear();
-  try { if (window.showSaveFilePicker && (as || !fileHandle)) fileHandle = await showSaveFilePicker({ suggestedName: docName+'_glina.obj', types: [{ description: 'Wavefront OBJ', accept: { 'text/plain': ['.obj'] } }] }); }
+const MODEL = /\.(obj|fbx|stl|ply|glb|gltf|3mf)$/i, extOf = n => (/\.([^.]+)$/.exec(n) || ['',''])[1].toLowerCase(), OPEN_EXT = ['.obj','.fbx','.stl','.ply','.glb','.gltf','.3mf'];
+const SAVE = [['obj','Wavefront OBJ','model/obj'],['stl','STL','model/stl'],['ply','Stanford PLY','model/ply'],['glb','glTF (GLB)','model/gltf-binary']];
+async function openBuffer(buf, name, src) { const r = await heavy(tl`Wczytuję ${name}…`,'open',null,{ buf, ext: extOf(name) }); if (!r) return; newDoc(r.mesh,r.xf,name.replace(MODEL,'')); remember(name,src);
+  if (r.skipped) toast(tl`Pominięto ${fmt(r.skipped)} uszkodzonych ścian.`); else if (mesh.nv < 5000) toast(tl`Model ma tylko ${fmt(mesh.nv)} punktów. Zagęść go: Divide (Ctrl+D) albo Remesh.`,6000); }
+async function readFile(f, handle) { if (!f || busyOn || stroke) return; if (!MODEL.test(f.name)) return toast('Ten format nie jest obsługiwany. Modele: OBJ, FBX, STL, PLY, GLB, glTF, 3MF. Pędzle: PNG, JPG, WebP, ZIP.',6000); if (unsaved && !confirm(tr('Masz niezapisane zmiany. Otworzyć nowy model?'))) return; openBuffer(await f.arrayBuffer(),f.name,{ file: f, handle }); }
+async function saveModel(as) { if (!mesh || stroke || busyOn) return; keys.clear();
+  try { if (window.showSaveFilePicker && (as || !fileHandle)) fileHandle = await showSaveFilePicker({ suggestedName: docName+'_glina.obj', types: SAVE.map(([e,n,m]) => ({ description: n, accept: { [m]: ['.'+e] } })) }); }
   catch (e) { if (e.name === 'AbortError') return; fileHandle = null; }
-  const r = await heavy('Zapisuję OBJ…','obj',mesh,{ xf, name: docName }); if (!r) return; const b = new Blob(r.parts,{ type: 'text/plain' });
-  try { if (fileHandle) { const w = await fileHandle.createWritable(); await w.write(b); await w.close(); remember(fileHandle.name,{ handle: fileHandle }); toast('Zapisano '+fileHandle.name); } else { download(b,docName+'_glina.obj'); toast('Zapisano w folderze Pobrane'); } unsaved = false; ui.title(); }
-  catch (e) { fileHandle = null; toast('Nie udało się zapisać: '+e.message); } }
+  const x = fileHandle ? extOf(fileHandle.name) : 'obj', [ext,,mime] = SAVE.find(f => f[0] === x) || SAVE[0], r = await heavy(tl`Zapisuję ${ext.toUpperCase()}…`,'save',mesh,{ xf, name: docName, ext }); if (!r) return; const b = new Blob(r.parts,{ type: mime });
+  try { if (fileHandle) { const w = await fileHandle.createWritable(); await w.write(b); await w.close(); remember(fileHandle.name,{ handle: fileHandle }); toast(tl`Zapisano ${fileHandle.name}`); } else { download(b,docName+'_glina.obj'); toast('Zapisano w folderze Pobrane'); } unsaved = false; ui.title(); }
+  catch (e) { fileHandle = null; toast(tl`Nie udało się zapisać: ${e.message}`); } }
 function download(b, n) { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = n; a.click(); setTimeout(() => URL.revokeObjectURL(a.href),60000); }
-async function saveSTL() { if (stroke || busyOn) return; const open = mesh.boundaryEdges, r = await heavy('Zapisuję STL…','stl',mesh,{ mm: st.mm }); if (!r) return; download(new Blob(r.parts),docName+'.stl'); if (open) toast('Uwaga: siatka ma dziury. Remesh ją zamknie.',5000); }
+async function saveSTL() { if (stroke || busyOn) return; const open = mesh.boundaryEdges, r = await heavy(tl`Zapisuję ${'STL'}…`,'save',mesh,{ mm: st.mm, ext: 'stl', xf }); if (!r) return; download(new Blob(r.parts),docName+'.stl'); if (open) toast('Uwaga: siatka ma dziury. Remesh ją zamknie.',5000); }
 const idb = () => new Promise((ok,no) => { const r = indexedDB.open('glina',1); r.onupgradeneeded = () => r.result.createObjectStore('s'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 async function autosave() { if (!mesh || !unsaved) return; if (stroke || nav || busyOn) { clearTimeout(changed.t); changed.t = setTimeout(autosave,4000); return; } try { const d = await idb(), m = mesh; d.transaction('s','readwrite').objectStore('s').put({ pos: m.pos, faces: m.faces, mask: m.mask, uv: m.uv, fuv: m.fuv, grp: m.grp, grpNames: m.grpNames, ord: m.ord, clean: m.clean, xf, docName, t: Date.now() },'last'); sessionMeta = { docName, t: Date.now(), thumb: shot() }; await kv.set('lastMeta',sessionMeta); } catch (e) { console.warn('autozapis',e); } }
 
@@ -219,6 +222,13 @@ function doNav(x, y) { const dx = x-nav.x, dy = y-nav.y; nav.x = x; nav.y = y; i
 function zoom(Q, k) { const nd = cam.dist*k; if (nd < .01 || nd > 200) return; cam.pos = addS(Q,sub(cam.pos,Q),k); cam.dist = nd; draw(); }
 function endNav() { nav = null; $('#pivot').hidden = true; ui.nav(heldNav()); hover(); }
 
+/* Ukrywanie strzałki. macOS przy piórze potrafi zignorować cursor:none, więc podajemy przezroczysty obrazek,
+   a w czasie dotyku co chwilę podmieniamy go na bliźniaczy, co zmusza system do ponownego ustawienia kursora. */
+const BLANK = (() => { const c = document.createElement('canvas'); c.width = c.height = 16; return c.toDataURL(); })(), NOCUR = `url(${BLANK}) 8 8, none`, root = document.documentElement; root.style.setProperty('--nc1',NOCUR); root.style.setProperty('--nc2',`url(${BLANK}) 7 7, none`);
+let penFlip = 0; function touchCursor(on) { root.classList.toggle('touching',on); if (on) root.classList.toggle('flip'); }
+window.addEventListener('pointerdown',e => { if (e.pointerType === 'pen' || e.target === cv && isPen(e)) touchCursor(true); },true);
+window.addEventListener('pointermove',e => { if (!root.classList.contains('touching')) return; if (!e.buttons) return touchCursor(false); const n = performance.now(); if (n-penFlip > 90) { penFlip = n; root.classList.toggle('flip'); } },true);
+for (const t of ['pointerup','pointercancel','blur']) window.addEventListener(t,() => touchCursor(false),true);
 const mirP = p => [2*st.symAt-p[0],p[1],p[2]], mirD = d => [-d[0],d[1],d[2]];
 function pressure(e) { return e.pointerType === 'pen' ? Math.pow(Math.max(.001,e.pressure),st.gamma) : 1; }
 function beginStroke(e) { const mod = e.ctrlKey||e.metaKey, eraser = (e.buttons & 32) !== 0; let tool = st.tool, inv = st.inv !== (e.altKey || eraser);
@@ -267,7 +277,7 @@ function endStroke(quiet) { const S = stroke; if (!S) return; if (st.stab > 0 &&
 const loc = e => { const r = cv.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top]; };
 cv.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' || !mesh || busyOn) return; e.preventDefault(); document.activeElement && document.activeElement.blur(); ui.closePop(); if (stroke || nav) return; adj = null;
   try { cv.setPointerCapture(e.pointerId); } catch (_) {} const [x,y] = loc(e), k = heldNav();
-  if (k) startNav(k,x,y,e.pointerId); else if (e.button === 1 || e.button === 2 && isPen(e)) startNav('move',x,y,e.pointerId); else if (e.button === 2 && !e.ctrlKey) startNav(e.altKey ? 'zoom' : 'rotate',x,y,e.pointerId); else beginStroke(e); setPtr(e); });
+  if (k) startNav(k,x,y,e.pointerId); else if (e.button === 1 || e.button === 2 && isPen(e)) startNav('move',x,y,e.pointerId); else if (e.button === 2 && !e.ctrlKey) startNav(e.altKey ? 'zoom' : 'rotate',x,y,e.pointerId); else { beginStroke(e); touchCursor(true); } setPtr(e); });
 /* przejście z rysowania do nawigacji bez odrywania pióra; świeżo zaczęty ślad znika */
 function toNav(mode) { const S = stroke, id = S.id, fresh = performance.now()-S.t0 < 250; if (fresh) S.q.length = 0; const n = undoS.length; endStroke(true); if (fresh && undoS.length > n) { swapEntry(undoS.pop()); ui.undo(); } startNav(mode,ptr.x,ptr.y,id); }
 cv.addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; setPtr(e);
@@ -286,7 +296,7 @@ let needHover = false;
 function hover() { needHover = false; const A = $('#ring'), B = $('#ring2'), C = $('#ring3'), D = $('#dot'); const x = adj ? adj.x0 : ptr.x, y = adj ? adj.y0 : ptr.y; const pen = document.documentElement.classList.contains('pen-on'), hide = flat => { for (const q of [A,B,C,D]) q.setAttribute('visibility','hidden'); if (!pen || !ptr.in) return; // systemowy kursor jest ukryty, więc poza modelem rysujemy własny znak
     if (flat) { let s = ''; for (let i = 0; i < 48; i++) s += (x+Math.cos(i*Math.PI/24)*st.size).toFixed(1)+','+(y+Math.sin(i*Math.PI/24)*st.size).toFixed(1)+' '; B.setAttribute('points',s); B.setAttribute('visibility','visible'); $('#cur').setAttribute('class',invNow() ? 'inv' : ''); } if (flat || !nav) { D.setAttribute('cx',x); D.setAttribute('cy',y); D.setAttribute('visibility','visible'); } };
   if (!ptr.in || nav || heldNav() || !mesh) { hide(); cv.style.cursor = nav || heldNav() ? 'grab' : 'default'; return; }
-  const h = stroke && stroke.c ? { p: stroke.stamp ? stroke.c : stroke.tool === 'move' ? addS(stroke.c,screenDelta(stroke.c,ptr.x-stroke.fx,ptr.y-stroke.fy),1) : stroke.c, n: cam.F.map(v => -v) } : pick(x,y); if (!h) { hide(true); cv.style.cursor = 'crosshair'; return; } cv.style.cursor = 'none';
+  const h = stroke && stroke.c ? { p: stroke.stamp ? stroke.c : stroke.tool === 'move' ? addS(stroke.c,screenDelta(stroke.c,ptr.x-stroke.fx,ptr.y-stroke.fy),1) : stroke.c, n: cam.F.map(v => -v) } : pick(x,y); if (!h) { hide(true); cv.style.cursor = 'crosshair'; return; } cv.style.cursor = NOCUR;
   let n = h.n; if (!n) { n = [0,0,0]; for (let k = 0; k < 3; k++) { const v = mesh.tris[h.tri*3+k]*3; n = [n[0]+mesh.nrm[v],n[1]+mesh.nrm[v+1],n[2]+mesh.nrm[v+2]]; } }
   const l = Math.hypot(...n)||1; n = n.map(v => v/l); let a = Math.abs(n[1]) < .9 ? [n[2],0,-n[0]] : [0,-n[2],n[1]]; const al = Math.hypot(...a); a = a.map(v => v/al); const b = [n[1]*a[2]-n[2]*a[1],n[2]*a[0]-n[0]*a[2],n[0]*a[1]-n[1]*a[0]];
   const tool = cur(), r = stroke && stroke.stamp && stroke.r ? stroke.r : st.size*wpp(h.p), poly = (c,r,f) => { let s = ''; for (let i = 0; i < 48; i++) { const t = i*Math.PI/24, q = project(f(addS(addS(c,a,Math.cos(t)*r),b,Math.sin(t)*r))); s += q[0].toFixed(1)+','+q[1].toFixed(1)+' '; } return s; };
@@ -298,30 +308,36 @@ const cur = () => stroke ? stroke.tid : keys.has('Ctrl') ? 'mask' : keys.has('Sh
 
 window.addEventListener('keydown', e => { if (e.target.matches && e.target.matches('input:not([type=color]),select')) { if (e.key === 'Enter' || e.key === 'Escape') e.target.blur(); return; }
   const mod = e.ctrlKey||e.metaKey, c = codeOf(e); keys[e.altKey ? 'add' : 'delete']('Alt'); keys[mod ? 'add' : 'delete']('Ctrl'); keys[e.shiftKey ? 'add' : 'delete']('Shift'); needHover = true; ui.active();
-  if (mod) { const f = { KeyZ: () => e.shiftKey ? redo() : undo(), KeyY: redo, KeyS: () => saveOBJ(e.shiftKey), KeyO: pickFile, KeyD: doDivide, KeyR: doRemesh, KeyI: () => maskOp('inv') }[c === 'KeyZ' || c === 'KeyY' ? (e.key.toLowerCase() === 'y' ? 'KeyY' : e.key.toLowerCase() === 'z' ? 'KeyZ' : c) : c]; if (f) { e.preventDefault(); if (!busyOn && (!e.repeat || c === 'KeyZ')) f(); } return; }
+  if (mod) { const f = { KeyZ: () => e.shiftKey ? redo() : undo(), KeyY: redo, KeyS: () => saveModel(e.shiftKey), KeyO: pickFile, KeyD: doDivide, KeyR: doRemesh, KeyI: () => maskOp('inv') }[c === 'KeyZ' || c === 'KeyY' ? (e.key.toLowerCase() === 'y' ? 'KeyY' : e.key.toLowerCase() === 'z' ? 'KeyZ' : c) : c]; if (f) { e.preventDefault(); if (!busyOn && (!e.repeat || c === 'KeyZ')) f(); } return; }
   if (c === 'AltLeft' || c === 'AltRight' || c === 'F1' || c === 'F2' || c === 'F3' || c === 'F4' || c === 'Tab' || c === 'Space') { if (c !== 'Tab' || !document.activeElement || document.activeElement === document.body) e.preventDefault(); }
   if (NAVK[c] && !ui.popOpen()) { if (keys.has(c)) return; keys.add(c); if (stroke) toNav(NAVK[c]); else if (nav) startNav(NAVK[c],ptr.x,ptr.y,nav.id); else ui.nav(NAVK[c]); return; } // przed testem powtórzeń: po utracie fokusu klawisz wraca sam
   if (e.repeat) return;
   if (ui.popOpen()) { if (c === 'Escape') return ui.closePop(); const b = BR.find(b => 'Key'+b[2] === c), o = b ? null : [...CB.values()].find(b => 'Key'+b.key === c); if (b || o) { setTool(b ? b[0] : o.id); ui.closePop(); return; } }
   if (stroke || nav) return;
   if ((c === 'KeyS' || c === 'KeyU' || c === 'KeyO') && !adj) { adj = { k: c, x: ptr.x, x0: ptr.x, y0: ptr.y, v: c === 'KeyS' ? st.size : c === 'KeyU' ? st.s[st.tool] : st.hard[st.tool] }; return; }
-  const f = { KeyB: ui.openPop, KeyX: () => { st.sym = !st.sym; ui.sync(); toast('Symetria X '+(st.sym ? 'włączona' : 'wyłączona')); }, KeyI: () => { st.inv = !st.inv; ui.sync(); showPeek(); }, KeyF: fullscreen, KeyH: frameAll, KeyW: () => { st.wire = !st.wire; ui.sync(); draw(); }, KeyG: () => { st.grid = !st.grid; lookChanged(); ui.sync(); },
-    BracketLeft: () => setSize(st.size/1.15), BracketRight: () => setSize(st.size*1.15), F1: () => setView('persp'), F2: () => setView('top'), F3: () => setView('right'), F4: () => setView('front'), Tab: () => { if (document.activeElement === document.body) { document.body.classList.toggle('clean'); resize(); } }, Slash: () => ui.help(), Escape: () => { $('#help').close(); ui.closeStart(); } }[c]; if (f) f(); });
+  const f = { KeyB: ui.openPop, KeyX: () => { st.sym = !st.sym; ui.sync(); toast(st.sym ? 'Symetria X włączona' : 'Symetria X wyłączona'); }, KeyI: () => { st.inv = !st.inv; ui.sync(); showPeek(); }, KeyF: fullscreen, KeyH: frameAll, KeyW: () => { st.wire = !st.wire; ui.sync(); draw(); }, KeyG: () => { st.grid = !st.grid; lookChanged(); ui.sync(); },
+    BracketLeft: () => setSize(st.size/1.15), BracketRight: () => setSize(st.size*1.15), F1: () => setView('persp'), F2: () => setView('top'), F3: () => setView('right'), F4: () => setView('front'), Tab: () => { if (document.activeElement === document.body) { document.body.classList.toggle('clean'); resize(); } }, Slash: () => ui.help(), Escape: () => { closeMenus(); $('#help').close(); ui.closeStart(); } }[c]; if (f) f(); });
 window.addEventListener('keyup', e => { keys.delete(codeOf(e)); if (e.key === 'Meta') for (const k in NAVK) keys.delete(k); // macOS gubi keyup przy Cmd
   keys[e.altKey ? 'add' : 'delete']('Alt'); keys[e.ctrlKey||e.metaKey ? 'add' : 'delete']('Ctrl'); keys[e.shiftKey ? 'add' : 'delete']('Shift'); if (adj && e.code === adj.k) adj = null; if (!nav) ui.nav(heldNav()); needHover = true; ui.active(); });
 window.addEventListener('blur', () => { keys.clear(); adj = null; ui.nav(null); ui.active(); needHover = true; });
 document.addEventListener('visibilitychange', () => { if (document.hidden) autosave(); });
 window.addEventListener('beforeunload', e => { if (unsaved) { autosave(); e.preventDefault(); e.returnValue = ''; } });
-window.addEventListener('dragover', e => e.preventDefault()); window.addEventListener('drop', e => { e.preventDefault(); const F = [...e.dataTransfer.files], o = F.find(f => /\.obj$/i.test(f.name)); const it = [...e.dataTransfer.items].find(i => i.kind === 'file' && i.getAsFileSystemHandle); if (o) { const hp = F.length === 1 && it ? it.getAsFileSystemHandle().catch(() => null) : null; (async () => readFile(o,hp && await hp))(); } else if (F.length) brushFiles(F); });
+window.addEventListener('dragover', e => e.preventDefault()); window.addEventListener('drop', e => { e.preventDefault(); const F = [...e.dataTransfer.files], o = F.find(f => MODEL.test(f.name)); const it = [...e.dataTransfer.items].find(i => i.kind === 'file' && i.getAsFileSystemHandle); if (o) { const hp = F.length === 1 && it ? it.getAsFileSystemHandle().catch(() => null) : null; (async () => readFile(o,hp && await hp))(); } else if (F.length) brushFiles(F); });
 $('#file').onchange = e => { readFile(e.target.files[0]); e.target.value = ''; };
 
 /* ---------- interfejs ---------- */
 async function fullscreen() { try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); } catch (e) { toast('Przeglądarka nie pozwoliła na pełny ekran.'); } }
-document.addEventListener('fullscreenchange', () => { const on = !!document.fullscreenElement, b = $('#full'); b.setAttribute('aria-pressed',on); b.title = b.ariaLabel = on ? 'Zamknij pełny ekran (F)' : 'Pełny ekran (F)'; resize(); });
-const big = n => n < 1000 ? fmt(n) : n < 1e6 ? fmt(Math.round(n/1e3))+' tys.' : (n/1e6).toFixed(1).replace('.',',')+' mln';
-const fmt = n => Math.round(n).toLocaleString('pl-PL');
-function toast(t, ms = 3200) { const b = $('#toast'); b.textContent = t; b.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => b.classList.remove('on'),ms); }
+document.addEventListener('fullscreenchange', () => { const on = !!document.fullscreenElement, b = $('#full'); b.setAttribute('aria-pressed',on); fullTitle(); resize(); });
+function fullTitle() { const b = $('#full'); b.title = b.ariaLabel = tr(document.fullscreenElement ? 'Zamknij pełny ekran (F)' : 'Pełny ekran (F)'); }
+const big = n => n < 1000 ? fmt(n) : n < 1e6 ? fmt(Math.round(n/1e3))+(LANG === 'pl' ? ' tys.' : 'K') : (n/1e6).toFixed(1).replace('.',DS())+(LANG === 'pl' ? ' mln' : 'M');
+const fmt = n => Math.round(n).toLocaleString(LOC());
+function toast(t, ms = 3200) { const b = $('#toast'); b.textContent = tr(t); b.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => b.classList.remove('on'),ms); }
 const syncs = [];
+function brushTitles() { document.querySelectorAll('[data-t]').forEach(b => { b.title = tl`${tr(BR.find(q => q[0] === b.dataset.b)[1])}: ${tr(b.dataset.t)} (B, potem ${b.dataset.k})`+(b.parentElement.id === 'blist' ? '.'+tr(' Podwójne kliknięcie otwiera edycję.') : ''); }); }
+/* menu w pasku: otwiera i zamyka je kliknięcie, więc działa też z piórem */
+function closeMenus(but) { document.querySelectorAll('.menu>button[aria-expanded=true]').forEach(b => { if (b !== but) b.setAttribute('aria-expanded',false); }); }
+document.querySelectorAll('.menu').forEach(m => { const b = m.firstElementChild; b.onclick = () => { const v = b.getAttribute('aria-expanded') !== 'true'; closeMenus(); b.setAttribute('aria-expanded',v); b.blur(); }; m.lastElementChild.addEventListener('click',e => { if (e.target.closest('button')) closeMenus(); }); });
+window.addEventListener('pointerdown',e => { if (!e.target.closest || !e.target.closest('.menu')) closeMenus(); },true);
 /* suwak jak w C4D: nazwa, pole z wartością do wpisania, prowadnica z uchwytem */
 function slider(par, label, o) { const e = el('div','sl','<span></span><input type="text" inputmode="decimal" autocomplete="off" spellcheck="false"><div class="tr" tabindex="0" role="slider"><u><i></i></u></div>'), [nm,inp,tr] = e.children; nm.textContent = label; inp.setAttribute('aria-label',label); tr.setAttribute('aria-label',label); e.title = o.tip || label;
   const pw = o.pow || 1, lim01 = t => Math.max(0,Math.min(1,t)), clampV = v => Math.max(o.min,Math.min(o.max,v)), to = v => Math.pow(lim01((v-o.min)/(o.max-o.min)),1/pw), from = t => o.min+(o.max-o.min)*Math.pow(lim01(t),pw), kk = () => typeof o.k === 'function' ? o.k() : o.k || (o.fmt === pct ? 100 : 1), show = () => o.fmt ? o.fmt(o.get()) : fmt(o.get());
@@ -330,43 +346,43 @@ function slider(par, label, o) { const e = el('div','sl','<span></span><input ty
   tr.onpointerdown = ev => { ev.preventDefault(); if (document.activeElement) document.activeElement.blur(); tr.setPointerCapture(ev.pointerId); at(ev.clientX); tr.onpointermove = m => at(m.clientX); }; tr.onpointerup = tr.onpointercancel = () => { tr.onpointermove = null; };
   const nudge = d => { if (o.step) put(o.get()+d*o.step); else put(from(to(o.get())+d*.01)); };
   tr.onkeydown = k => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[k.key]; if (d) { k.preventDefault(); k.stopPropagation(); nudge(d); } };
-  const raw = () => String(+(o.get()*kk()).toFixed(3)).replace('.',','); let typed = false;
+  const raw = () => String(+(o.get()*kk()).toFixed(3)).replace('.',DS()); let typed = false;
   const commit = () => { if (!typed) return; typed = false; const v = parseFloat(inp.value.replace(/[\s\u00a0]/g,'').replace(',','.')); if (Number.isFinite(v)) put(o.step >= 1 ? Math.round(v/kk()) : v/kk()); };
   inp.onfocus = () => { editing = true; typed = false; inp.value = raw(); inp.select(); }; inp.onpointerup = ev => { if (inp.selectionStart === inp.selectionEnd && !typed) { ev.preventDefault(); inp.select(); } }; inp.oninput = () => { typed = true; }; inp.onblur = () => { commit(); editing = false; s(); };
   inp.onkeydown = k => { k.stopPropagation(); if (k.key === 'Enter') { k.preventDefault(); inp.blur(); } else if (k.key === 'Escape') { typed = false; inp.blur(); } else if (k.key === 'ArrowUp' || k.key === 'ArrowDown') { k.preventDefault(); commit(); nudge(k.key === 'ArrowUp' ? 1 : -1); inp.value = raw(); inp.select(); } };
   par.append(e); s(); }
 function toggle(par, label, get, set, tip) { const e = el('button','tg',`<i></i>${label}`); if (tip) e.title = tip; const s = () => { e.setAttribute('aria-pressed',get()); }; syncs.push(s); e.onclick = () => { set(!get()); s(); draw(); e.blur(); }; par.append(e); s(); }
 function button(par, label, fn, tip, cls) { const e = el('button','bt '+(cls||''),label); if (tip) e.title = tip; e.onclick = () => { fn(); e.blur(); }; par.append(e); return e; }
-const pct = v => Math.round(v*100)+' %';
+const pct = v => Math.round(v*100)+PC();
 const keepOwn = () => { const b = CB.get(st.tool); if (b && !b.draft) saveBrushes(); };
 function setTool(t) { if (edS && edS.id !== t) leaveEd(); st.tool = t; ui.sync(); ui.active(); needHover = true; }
 function setSize(v) { st.size = Math.max(2,Math.min(500,v)); ui.sync(); showPeek(); needHover = true; } function setS(v) { st.s[st.tool] = Math.max(0,Math.min(1,v)); ui.sync(); keepOwn(); showPeek(); } function setHard(v) { st.hard[st.tool] = Math.max(0,Math.min(.95,v)); ui.sync(); keepOwn(); showPeek(); needHover = true; }
 const ui = {
   sync() { syncs.forEach(f => f()); ui.active(); }, active() { const c = cur(), t = CB.has(c) && CB.get(c).draft ? CB.get(c).from : c; document.querySelectorAll('[data-b]').forEach(b => b.classList.toggle('on',b.dataset.b === t)); document.body.classList.toggle('inv',invNow()); const i = $('#inv'); if (i) i.setAttribute('aria-pressed',st.inv !== keys.has('Alt')); },
   title() { $('#name').textContent = docName+(unsaved ? ' *' : ''); document.title = docName+(unsaved ? ' *' : '')+' · Glina'; }, undo() { $('#undo').disabled = !undoS.length; $('#redo').disabled = !redoS.length; },
-  info() { syncs.forEach(f => f()); const b = mesh.bb, d = k => { const v = (b[k+3]-b[k])/xf.s; return v >= 100 ? v.toFixed(0) : v.toFixed(2).replace('.',','); }; $('#info').innerHTML = `<dt>Punkty</dt><dd>${fmt(mesh.nv)}</dd><dt>Ściany</dt><dd>${fmt(mesh.nf)}</dd><dt>Wymiary</dt><dd>${d(0)} × ${d(1)} × ${d(2)}</dd><dt>Siatka</dt><dd class="${mesh.boundaryEdges ? 'warn' : ''}">${mesh.boundaryEdges ? 'otwarta' : 'szczelna'}</dd><dt>UV</dt><dd>${mesh.uv ? 'zachowane' : 'brak'}</dd>`; },
+  info() { syncs.forEach(f => f()); const b = mesh.bb, d = k => { const v = (b[k+3]-b[k])/xf.s; return v >= 100 ? v.toFixed(0) : v.toFixed(2).replace('.',DS()); }; $('#info').innerHTML = `<dt>${tr('Punkty')}</dt><dd>${fmt(mesh.nv)}</dd><dt>${tr('Ściany')}</dt><dd>${fmt(mesh.nf)}</dd><dt>${tr('Wymiary')}</dt><dd>${d(0)} × ${d(1)} × ${d(2)}</dd><dt>${tr('Siatka')}</dt><dd class="${mesh.boundaryEdges ? 'warn' : ''}">${mesh.boundaryEdges ? tr('otwarta') : tr('szczelna')}</dd><dt>UV</dt><dd>${mesh.uv ? tr('zachowane') : tr('brak')}</dd>`; },
   view(v) { document.querySelectorAll('[data-v]').forEach(b => b.classList.toggle('on',b.dataset.v === v)); }, nav(m) { document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('on',b.dataset.nav === m)); needHover = true; },
-  pen(e) { const pen = e.pointerType === 'pen', p = pen ? Math.pow(e.pressure,st.gamma) : e.buttons ? 1 : 0; $('#pen').textContent = pen ? 'Pióro '+Math.round(p*100)+' %' : 'Mysz'; $('#penbar').style.transform = `scaleX(${pen ? p : 0})`; },
+  pen(e) { const pen = e.pointerType === 'pen', p = pen ? Math.pow(e.pressure,st.gamma) : e.buttons ? 1 : 0; $('#pen').textContent = pen ? tl`Pióro ${Math.round(p*100)+PC()}` : tr('Mysz'); $('#penbar').style.transform = `scaleX(${pen ? p : 0})`; },
   popOpen: () => !$('#pop').hidden, closePop() { $('#pop').hidden = true; }, openPop() { const p = $('#pop'), r = $('#view').getBoundingClientRect(); p.hidden = false; p.style.left = Math.max(8,Math.min(r.width-p.offsetWidth-8,ptr.x-p.offsetWidth/2))+'px'; p.style.top = Math.max(8,Math.min(r.height-p.offsetHeight-8,ptr.y-p.offsetHeight/2))+'px'; },
   help() { $('#help').showModal(); }, closeStart() {}
 };
 { const icon = d => `<svg viewBox="0 0 40 28" aria-hidden="true"><path d="${d} V28 H2Z" class="f"/><path d="${d}"/></svg>`;
-  for (const [id,n,k,t,d] of BR) for (const host of ['#blist','#pop']) { const b = el('button','br',icon(d)+`<span>${n}</span>`+(host === '#pop' ? `<kbd>${k}</kbd>` : '')); b.dataset.b = id; b.title = `${n}: ${t} (B, potem ${k})`+(host === '#blist' ? '. Podwójne kliknięcie otwiera edycję.' : ''); b.onclick = () => brushClick(id,host,b); $(host).append(b); }
+  for (const [id,n,k,t,d] of BR) for (const host of ['#blist','#pop']) { const b = el('button','br',icon(d)+`<span>${n}</span>`+(host === '#pop' ? `<kbd>${k}</kbd>` : '')); b.dataset.b = id; b.dataset.t = t; b.dataset.k = k; b.onclick = () => brushClick(id,host,b); $(host).append(b); }
   const top = $('#shelf'); slider(top,'Rozmiar',{ min: 2, max: 500, pow: 2, get: () => st.size, set: setSize, fmt: v => Math.round(v)+' px', tip: 'Przytrzymaj S i przesuń pióro' }); slider(top,'Siła',{ min: 0, max: 1, get: () => st.s[st.tool], set: setS, k: 100, fmt: pct, tip: 'Przytrzymaj U i przesuń pióro' }); slider(top,'Twardość',{ min: 0, max: .95, get: () => st.hard[st.tool], set: setHard, k: 100, fmt: pct, tip: 'Przytrzymaj O i przesuń pióro' }); const pill = (label, id, fn, tip) => { const b = el('button','pl',label); b.id = id; b.title = tip; b.onclick = () => { fn(); ui.sync(); needHover = true; b.blur(); }; top.append(b); return b; }; pill('Odwrotność','inv',() => { st.inv = !st.inv; showPeek(); },'Zamienia wypukłe na wklęsłe. Klawisz I, a chwilowo Alt.'); const sy = pill('Symetria X','sym',() => { st.sym = !st.sym; },'Klawisz X'); syncs.push(() => sy.setAttribute('aria-pressed',st.sym));
   let folded = {}; try { folded = JSON.parse(localStorage.getItem('glina-panele') || '{}') || {}; } catch (e) {}
   const sec = (t, open) => { const s = el('section','fold'), h = el('button','sh',`<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.500l3 3 3-3"/></svg>${t}`), b = el('div','sb'), set = v => { h.setAttribute('aria-expanded',v); b.hidden = !v; }; set(folded[t] === undefined ? open : !!folded[t]); h.onclick = () => { const v = b.hidden; set(v); folded[t] = v; try { localStorage.setItem('glina-panele',JSON.stringify(folded)); } catch (e) {} h.blur(); }; s.append(h,b); $('#side').append(s); return b; }, box = (p, on) => { const g = el('div','sb'); p.append(g); syncs.push(() => { g.hidden = !on(); }); return g; }, row = p => { const r = el('div','row'); p.append(r); return r; };
   let s = sec('Siatka',true); s.append(Object.assign(el('dl'),{ id: 'info' })); button(s,'Divide <kbd>Ctrl D</kbd>',doDivide,'Dzieli każdą ścianę na cztery. Zachowuje UV i obiekty.','w'); toggle(s,'Wygładzaj przy podziale',() => st.smt,v => st.smt = v,'Wyłącz, żeby zachować ostre krawędzie');
-  slider(s,'Oczka',{ min: 32, max: 1000, pow: 1.6, step: 8, get: () => st.res, set: v => { st.res = v; ui.sync(); }, tip: 'Oczka wzdłuż najdłuższego boku' }); { const n = el('p','note'); s.append(n); syncs.push(() => { n.textContent = mesh && mesh.areaV ? `Po Remeshu ok. ${big(estimate(st.res))} ścian` : ''; }); } button(s,'Remesh <kbd>Ctrl R</kbd>',doRemesh,'Buduje równą siatkę, zlewa nakładające się bryły i zamyka dziury. Usuwa UV.','w'); button(s,'Sklej punkty',doWeld,'Dla plików OBJ, które pękają przy rzeźbieniu','w');
+  slider(s,'Oczka',{ min: 32, max: 1000, pow: 1.6, step: 8, get: () => st.res, set: v => { st.res = v; ui.sync(); }, tip: 'Oczka wzdłuż najdłuższego boku' }); { const n = el('p','note'); s.append(n); syncs.push(() => { n.textContent = mesh && mesh.areaV ? tl`Po Remeshu ok. ${big(estimate(st.res))} ścian` : ''; }); } button(s,'Remesh <kbd>Ctrl R</kbd>',doRemesh,'Buduje równą siatkę, zlewa nakładające się bryły i zamyka dziury. Usuwa UV.','w'); button(s,'Sklej punkty',doWeld,'Dla plików, które pękają przy rzeźbieniu','w');
   s = sec('Maska',true); let r = row(s); button(r,'Odwróć',() => maskOp('inv'),'Ctrl+I albo Ctrl i dotknięcie tła'); button(r,'Wyczyść',() => maskOp('clr'),'Ctrl i pociągnięcie po tle'); r = row(s); button(r,'Rozmyj',() => maskOp('blur')); button(r,'Wyostrz',() => maskOp('sharp'));
-  s = sec('Pióro',true); s.append(el('div','pen','<i id="penbar"></i><span id="pen">Mysz</span>')); toggle(s,'Nacisk steruje siłą',() => st.pStr,v => st.pStr = v); toggle(s,'Nacisk steruje rozmiarem',() => st.pSize,v => st.pSize = v); slider(s,'Krzywa nacisku',{ min: .4, max: 2.5, get: () => st.gamma, set: v => st.gamma = v, fmt: v => v.toFixed(2).replace('.',','), tip: 'Poniżej 1 miękka, powyżej 1 twarda' }); slider(s,'Stabilizacja',{ min: 0, max: 1, get: () => st.stab, set: v => st.stab = v, fmt: pct }); toggle(s,'Chroń tył cienkich form',() => st.guard,v => st.guard = v,'Pędzel nie dotyka powierzchni odwróconej od kamery');
+  s = sec('Pióro',true); s.append(el('div','pen','<i id="penbar"></i><span id="pen">Mysz</span>')); toggle(s,'Nacisk steruje siłą',() => st.pStr,v => st.pStr = v); toggle(s,'Nacisk steruje rozmiarem',() => st.pSize,v => st.pSize = v); slider(s,'Krzywa nacisku',{ min: .4, max: 2.5, get: () => st.gamma, set: v => st.gamma = v, fmt: v => v.toFixed(2).replace('.',DS()), tip: 'Poniżej 1 miękka, powyżej 1 twarda' }); slider(s,'Stabilizacja',{ min: 0, max: 1, get: () => st.stab, set: v => st.stab = v, fmt: pct }); toggle(s,'Chroń tył cienkich form',() => st.guard,v => st.guard = v,'Pędzel nie dotyka powierzchni odwróconej od kamery');
   lookUI(sec,box);
   s = sec('Druk 3D',false); const lab = el('label','num','Wysokość <input type="number" min="1" max="2000" value="100"> mm'); lab.querySelector('input').onchange = e => { st.mm = Math.max(1,+e.target.value||100); e.target.value = st.mm; }; s.append(lab); button(s,'Eksportuj STL',saveSTL,'Oś Z w górę, model stoi na zerze','w');
-  $('#undo').onclick = e => { undo(); e.currentTarget.blur(); }; $('#redo').onclick = e => { redo(); e.currentTarget.blur(); }; $('#save').onclick = () => saveOBJ(false); $('#saveas').onclick = () => saveOBJ(true); $('#hlp').onclick = ui.help; $('#full').onclick = () => { fullscreen(); $('#full').blur(); }; $('#help button').onclick = () => $('#help').close();
-  document.querySelectorAll('[data-new]').forEach(b => b.onclick = () => { b.blur(); if (busyOn || unsaved && !confirm('Masz niezapisane zmiany. Zacząć od nowej bryły?')) return; prim(b.dataset.new); });
+  $('#undo').onclick = e => { undo(); e.currentTarget.blur(); }; $('#redo').onclick = e => { redo(); e.currentTarget.blur(); }; $('#save').onclick = () => saveModel(false); $('#saveas').onclick = () => saveModel(true); $('#lang').onchange = e => { setLang(e.target.value); }; $('#hlp').onclick = ui.help; $('#full').onclick = () => { fullscreen(); $('#full').blur(); }; $('#help button').onclick = () => $('#help').close();
+  document.querySelectorAll('[data-new]').forEach(b => b.onclick = () => { b.blur(); if (busyOn || unsaved && !confirm(tr('Masz niezapisane zmiany. Zacząć od nowej bryły?'))) return; prim(b.dataset.new); });
   document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { setView(b.dataset.v); b.blur(); }); $('#fit').onclick = () => { frameAll(); $('#fit').blur(); };
   document.querySelectorAll('[data-nav]').forEach(b => { b.onpointerdown = e => { e.preventDefault(); b.setPointerCapture(e.pointerId); startNav(b.dataset.nav,W/2,H/2,e.pointerId); nav.x = e.clientX; nav.y = e.clientY; }; b.onpointermove = e => { if (nav && nav.id === e.pointerId) doNav(e.clientX,e.clientY); }; b.onpointerup = b.onpointercancel = endNav; });
 }
-function prim(k) { newDoc(makePrimitive(k,{ sphere: 112, cube: 96, cylinder: 96 }[k]),{ c: [0,0,0], s: .01, lib: '' },{ sphere: 'Kula', cube: 'Sześcian', cylinder: 'Walec' }[k]); }
+function prim(k) { newDoc(makePrimitive(k,{ sphere: 112, cube: 96, cylinder: 96 }[k]),{ c: [0,0,0], s: .01, lib: '' },tr({ sphere: 'Kula', cube: 'Sześcian', cylinder: 'Walec' }[k])); }
 function resize() { const r = $('#view').getBoundingClientRect(); W = Math.max(1,r.width); H = Math.max(1,r.height); draw(); needHover = true; }
 new ResizeObserver(resize).observe($('#view'));
 /* Pomiar płynności: jeśli pełna siatka nie nadąża przy obracaniu, na czas ruchu rysujemy uproszczoną. */
@@ -376,7 +392,7 @@ function loop(now) { const dt = now-perf.last; perf.last = now; const drew = dir
   if (nav || now-perf.moved < 140) { if (nav) perf.moved = now; if (mesh && mesh.nt > 1.5e6 && !perf.lod && perf.was && dt > 30) { if (++perf.slow > 3) { perf.lod = true; draw(); } } }
   else if (perf.lod) { perf.lod = false; draw(); } if (perf.was && drew) perf.fps += (1000/Math.max(dt,1)-perf.fps)*.12; perf.was = drew;
   if (dirty) { dirty = false; render(); needHover = needHover || !!stroke; } if (needHover) hover();
-  if (now-perf.t > 400 && mesh) { perf.t = now; $('#perf').textContent = `${big(mesh.nf)} ścian`+(perf.fps ? `, ${Math.min(240,Math.round(perf.fps))} kl./s` : '')+(perf.brush ? `, pędzel ${perf.brush.toFixed(0)} ms` : '')+(perf.lod ? ', podgląd uproszczony' : ''); }
+  if (now-perf.t > 400 && mesh) { perf.t = now; $('#perf').textContent = tl`${big(mesh.nf)} ścian`+(perf.fps ? tl`, ${Math.min(240,Math.round(perf.fps))} kl./s` : '')+(perf.brush ? tl`, pędzel ${perf.brush.toFixed(0)} ms` : '')+(perf.lod ? tr(', podgląd uproszczony') : ''); }
   requestAnimationFrame(loop); }
 /*BRUSHES*/
 /*PNG*/
@@ -384,4 +400,4 @@ function loop(now) { const dt = now-perf.last; perf.last = now; const drew = dir
 $('#ver').textContent = 'v'+VERSION;
 resize(); cam.yaw = .6; cam.pitch = .35; basis(); prim('sphere'); ui.view('persp'); ui.sync(); ui.active(); requestAnimationFrame(loop); peek.on = true;
 openStart(); restoreTex();
-if (/Mac/.test(navigator.platform)) { const w = document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT); while (w.nextNode()) if (!w.currentNode.parentElement.closest('script,p')) w.currentNode.data = w.currentNode.data.replace(/Ctrl/g,'Cmd'); document.querySelectorAll('[title*=Ctrl]').forEach(e => e.title = e.title.replace(/Ctrl/g,'Cmd')); }
+capture(); $('#lang').value = LANG; applyLang();
