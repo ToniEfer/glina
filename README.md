@@ -2,7 +2,7 @@
 
 Rzeźbienie 3D w przeglądarce: pędzle w stylu ZBrusha, nawigacja jak w Cinema 4D, obsługa nacisku pióra.
 
-**Uruchom:** https://toniefer.github.io/glina/ (Chrome, Mac lub PC). Możesz też pobrać `index.html` i otworzyć go bez internetu.
+**Uruchom:** https://toniefer.github.io/glina/ (Chrome, Mac, PC lub telefon). Możesz też pobrać `index.html` i otworzyć go bez internetu.
 
 To prototyp. Modele pozostają na Twoim komputerze i nie są nigdzie wysyłane.
 
@@ -23,6 +23,19 @@ To prototyp. Modele pozostają na Twoim komputerze i nie są nigdzie wysyłane.
 | Ctrl+S / Ctrl+O | zapisz / otwórz |
 
 Na Macu działa też Cmd.
+
+## Telefon
+
+Na telefonie układ upraszcza się sam: pędzle i panel wysuwają się z dołu, a rozmiar i siła to dwa pionowe suwaki. Układ można też wybrać ręcznie w ustawieniach (Layout).
+
+| Gest | Działanie |
+|---|---|
+| Palec na modelu | rzeźbi |
+| Palec obok modelu | obraca widok |
+| Dwa palce | przesuwają i powiększają |
+| Stuknięcie dwoma / trzema palcami | cofnij / ponów |
+| Ikona obrotu | palec obraca także na modelu |
+| Rysik | rzeźbi, a palce tylko obracają |
 
 ## Możliwości
 

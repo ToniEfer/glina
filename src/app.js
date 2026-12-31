@@ -1,15 +1,16 @@
 /* ============================================================
    GLINA / aplikacja: WebGL2, nawigacja C4D, pióro, interfejs
    ============================================================ */
-const VERSION = '0.8.0';
+const VERSION = '0.9.0';
 /*LANG*/
+const root = document.documentElement;
 const $ = s => document.querySelector(s), el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; };
 const cv = $('#cv'), gl = cv.getContext('webgl2', { antialias: true, powerPreference: 'high-performance' });
 if (!gl) { $('#fatal').hidden = false; throw new Error('Brak WebGL2'); }
 
 /* ---------- stan ---------- */
 let mesh = null, sc = null, xf = { c: [0,0,0], s: 1, lib: '' }, docName = tr('Bez nazwy'), fileHandle = null, unsaved = false;
-const undoS = [], redoS = []; const UNDO_BYTES = 1500e6;
+const undoS = [], redoS = []; const small = () => root.classList.contains('phone'), undoBytes = () => small() ? 250e6 : 1500e6, maxF = () => small() ? 1500000 : MAXF; // telefon ma mniej pamięci
 const BR = [ // id, nazwa, litera, opis, profil przekroju (ikona)
   ['standard','Standard','S','Wypycha powierzchnię','M2 20H9C14 20 14 8 20 8S26 20 31 20H38'],
   ['clay','Clay','C','Dokłada płaskie warstwy','M2 20H8L12 13H28L32 20H38'],
@@ -58,7 +59,7 @@ function mvp() { // projekcja * widok, kolumnami
   const tr = [-dot(R,pos),-dot(U,pos),dot(F,pos)], m = new Float32Array(16);
   for (let i = 0; i < 3; i++) { m[i*4] = P[0]*R[i]; m[i*4+1] = P[1]*U[i]; m[i*4+2] = P[2]*-F[i]; m[i*4+3] = P[4]*-F[i]; }
   m[12] = P[0]*tr[0]; m[13] = P[1]*tr[1]; m[14] = P[2]*tr[2]+P[3]; m[15] = cam.ortho ? 1 : -tr[2]; return m; }
-function frameAll() { cam.dist = radius/Math.sin(FOV/2)*1.08*Math.max(1,H/W); cam.pos = addS(center,cam.F,-cam.dist); draw(); }
+function frameAll() { cam.dist = radius/Math.sin(FOV/2)*1.08*(small() ? .8 : 1)*Math.max(1,H/W); cam.pos = addS(center,cam.F,-cam.dist); draw(); }
 function setView(v) { const V = { persp: [.6,.35], top: [0,Math.PI/2], right: [Math.PI/2,0], front: [0,0] }[v]; cam.ortho = v !== 'persp'; [cam.yaw,cam.pitch] = V; basis(); frameAll(); ui.view(v); }
 function measure() { const b = mesh.bbox(); center = [(b[0]+b[3])/2,(b[1]+b[4])/2,(b[2]+b[5])/2]; radius = Math.hypot(b[3]-b[0],b[4]-b[1],b[5]-b[2])/2 || 1; mesh.bb = b; }
 
@@ -153,7 +154,7 @@ function newDoc(m, x, name) { if (!m.ready) m.build();  undoS.length = redoS.len
   const cx = -x.c[0]*x.s, b = m.bbox(), off = Math.abs(cx-(b[0]+b[3])/2) > .03; st.symAt = off ? (b[0]+b[3])/2 : cx; 
   ui.closeStart(); basis(); setMesh(m,{ frame: true }); st.res = Math.max(128,Math.min(1000,Math.round(Math.sqrt(m.nf/estimate(1))/8)*8)); ui.sync(); unsaved = false; ui.title(); ui.undo(); }
 const size = e => e.k === 'stroke' ? e.d.idx.length*20 : e.k === 'mask' ? e.mask.byteLength : ['pos','faces','mask','tris','uv','fuv','tuv'].reduce((s,k) => s+(e.mesh[k] ? e.mesh[k].byteLength : 0),0);
-function push(e) { undoS.push(e); redoS.length = 0; let b = 0; for (let i = undoS.length-1; i >= 0; i--) { b += size(undoS[i]); if (b > UNDO_BYTES || undoS.length-i > 300) { undoS.splice(0,i+1); break; } } changed(); }
+function push(e) { undoS.push(e); redoS.length = 0; let b = 0; for (let i = undoS.length-1; i >= 0; i--) { b += size(undoS[i]); if (b > undoBytes() || undoS.length-i > 300) { undoS.splice(0,i+1); break; } } changed(); }
 function changed() { unsaved = true; ui.title(); ui.undo(); clearTimeout(changed.t); changed.t = setTimeout(autosave,12000); }
 function swapEntry(e) { // zamienia stan bieżący z zapisanym, działa w obie strony
   if (e.k === 'stroke') { const { idx, pos, mask } = e.d; for (let i = 0; i < idx.length; i++) { const v = idx[i]; for (let k = 0; k < 3; k++) { const t = mesh.pos[v*3+k]; mesh.pos[v*3+k] = pos[i*3+k]; pos[i*3+k] = t; } const t = mesh.mask[v]; mesh.mask[v] = mask[i]; mask[i] = t; }
@@ -174,13 +175,13 @@ async function heavy(msg, op, m, a) { if (busyOn) return null; busyOn = true; $(
     else { await new Promise(k => setTimeout(k,50)); r = await runOp(op,pl,a,prog); }
     if (r.mesh) r.mesh = revive(r.mesh); return r; }
   catch (e) { console.warn(e); toast(e.name === 'DataCloneError' || e instanceof RangeError ? 'Zabrakło pamięci na tę operację.' : e.message,6000); return null; }
-  finally { busyOn = false; $('#busy').hidden = true; keys.clear(); ui.nav(null); } }
+  finally { busyOn = false; $('#busy').hidden = true; keys.clear(); ui.nav(heldNav()); } }
 async function topo(msg, op, a, none) { if (stroke || nav || busyOn) return false; const t = performance.now(), r = await heavy(msg,op,mesh,a); if (!r) return false; if (!r.mesh) { toast(none); return false; }
   const old = mesh; setMesh(r.mesh); old.strip(); push({ k: 'mesh', mesh: old }); hover(); toast(tl`${fmt(mesh.nf)} ścian w ${((performance.now()-t)/1000).toFixed(1).replace('.',DS())} s`); return true; }
 const quads = () => { let c = 0; for (let f = 3; f < mesh.faces.length; f += 4) c += mesh.faces[f] === NONE ? 3 : 4; return c; };
 const estimate = res => { const b = mesh.bb, d = Math.max(b[3]-b[0],b[4]-b[1],b[5]-b[2]); return mesh.areaV*res*res/(d*d)*1.5; };
-function doDivide() { if (busyOn) return; const c = quads(); if (c > MAXF) return toast(tl`Po podziale byłoby ${big(c)} ścian. Limit to ${big(MAXF)}.`); topo('Dzielę siatkę…','divide',{ smooth: st.smt }); }
-async function doRemesh() { if (busyOn) return; const e = estimate(st.res); if (e > MAXF*1.05) return toast(tl`Wyszłoby ok. ${big(e)} ścian. Limit to ${big(MAXF)}, zmniejsz rozdzielczość.`); const lost = mesh.uv || (mesh.grpNames && mesh.grpNames.length > 1); if (await topo('Przebudowuję siatkę…','remesh',{ res: st.res, symX: st.symAt }) && lost) toast('Remesh usunął UV i podział na obiekty. Ctrl+Z je przywraca.',5000); }
+function doDivide() { if (busyOn) return; const c = quads(); if (c > maxF()) return toast(tl`Po podziale byłoby ${big(c)} ścian. Limit to ${big(maxF())}.`); topo('Dzielę siatkę…','divide',{ smooth: st.smt }); }
+async function doRemesh() { if (busyOn) return; const e = estimate(st.res); if (e > maxF()*1.05) return toast(tl`Wyszłoby ok. ${big(e)} ścian. Limit to ${big(maxF())}, zmniejsz rozdzielczość.`); const lost = mesh.uv || (mesh.grpNames && mesh.grpNames.length > 1); if (await topo('Przebudowuję siatkę…','remesh',{ res: st.res, symX: st.symAt }) && lost) toast('Remesh usunął UV i podział na obiekty. Ctrl+Z je przywraca.',5000); }
 function doWeld() { topo('Sklejam punkty…','weld',{},'Nie ma pokrywających się punktów.'); }
 function maskOp(op) { if (stroke || busyOn) return; const old = mesh.mask.slice(), M = mesh.mask, n = mesh.nv;
   if (op === 'inv') for (let i = 0; i < n; i++) M[i] = 1-M[i]; else if (op === 'clr') M.fill(0);
@@ -210,7 +211,8 @@ const keys = new Set(); let stroke = null, nav = null, adj = null, ptr = { x: 0,
 const NAVK = { Digit1: 'move', Digit2: 'zoom', Digit3: 'rotate', Numpad1: 'move', Numpad2: 'zoom', Numpad3: 'rotate' };
 const codeOf = e => NAVK[e.code] ? e.code : { 1: 'Digit1', 2: 'Digit2', 3: 'Digit3' }[e.key] || e.code; // sterownik tabletu bywa bez e.code
 let lastPen = -1e9; const isPen = e => e.pointerType === 'pen' || performance.now()-lastPen < 1200; // boczny przycisk pióra czasem przychodzi jako mysz
-const heldNav = () => { let r = null; for (const k of keys) if (NAVK[k]) r = NAVK[k]; return r; };
+let navLock = null, stick = null, fingerNav = false, fingerAsked = false; try { const v = localStorage.getItem('glina-palce'); fingerNav = v === '1'; fingerAsked = v !== null; } catch (e) {} // stałe odpowiedniki klawiszy na ekranie dotykowym
+const heldNav = () => { let r = navLock; for (const k of keys) if (NAVK[k]) r = NAVK[k]; return r; };
 function startNav(mode, x, y, id) { const h = pick(x,y); let Q = h && h.p; if (!Q) { const [o,d] = ray(x,y); if (mode === 'rotate') Q = center.slice(); else { const t = dot(sub(center,o),cam.F)/dot(d,cam.F); Q = addS(o,d,t > 0 ? t : cam.dist); } }
   nav = { mode, x, y, Q, id, flip: Math.cos(cam.pitch) < -1e-6 ? -1 : 1 }; /* do góry nogami lewo i prawo zamieniają się; ustalamy to raz na pociągnięcie */ $('#pivot').hidden = mode !== 'rotate'; ui.nav(mode); movePivot(); }
 function movePivot() { if (nav) { const p = project(nav.Q); $('#pivot').style.transform = `translate(${p[0]}px,${p[1]}px)`; } }
@@ -224,15 +226,15 @@ function endNav() { nav = null; $('#pivot').hidden = true; ui.nav(heldNav()); ho
 
 /* Ukrywanie strzałki. macOS przy piórze potrafi zignorować cursor:none, więc podajemy przezroczysty obrazek,
    a w czasie dotyku co chwilę podmieniamy go na bliźniaczy, co zmusza system do ponownego ustawienia kursora. */
-const BLANK = (() => { const c = document.createElement('canvas'); c.width = c.height = 16; return c.toDataURL(); })(), NOCUR = `url(${BLANK}) 8 8, none`, root = document.documentElement; root.style.setProperty('--nc1',NOCUR); root.style.setProperty('--nc2',`url(${BLANK}) 7 7, none`);
+const BLANK = (() => { const c = document.createElement('canvas'); c.width = c.height = 16; return c.toDataURL(); })(), NOCUR = `url(${BLANK}) 8 8, none`; root.style.setProperty('--nc1',NOCUR); root.style.setProperty('--nc2',`url(${BLANK}) 7 7, none`);
 let penFlip = 0; function touchCursor(on) { root.classList.toggle('touching',on); if (on) root.classList.toggle('flip'); }
 window.addEventListener('pointerdown',e => { if (e.pointerType === 'pen' || e.target === cv && isPen(e)) touchCursor(true); },true);
 window.addEventListener('pointermove',e => { if (!root.classList.contains('touching')) return; if (!e.buttons) return touchCursor(false); const n = performance.now(); if (n-penFlip > 90) { penFlip = n; root.classList.toggle('flip'); } },true);
 for (const t of ['pointerup','pointercancel','blur']) window.addEventListener(t,() => touchCursor(false),true);
 const mirP = p => [2*st.symAt-p[0],p[1],p[2]], mirD = d => [-d[0],d[1],d[2]];
 function pressure(e) { return e.pointerType === 'pen' ? Math.pow(Math.max(.001,e.pressure),st.gamma) : 1; }
-function beginStroke(e) { const mod = e.ctrlKey||e.metaKey, eraser = (e.buttons & 32) !== 0; let tool = st.tool, inv = st.inv !== (e.altKey || eraser);
-  if (mod) { tool = 'mask'; inv = e.altKey || eraser; } else if (e.shiftKey) tool = 'smooth';
+function beginStroke(e) { const key = e.ctrlKey||e.metaKey, mod = key || stick === 'mask', eraser = (e.buttons & 32) !== 0; let tool = st.tool, inv = st.inv !== (e.altKey || eraser);
+  if (mod) { tool = 'mask'; if (key) inv = e.altKey || eraser; } else if (e.shiftKey || stick === 'smooth') tool = 'smooth';
   const def = TOOLS[tool], tid = tool; tool = def.base || tool; stroke = { tool, tid, def, sm: def.k || 1, stamp: !!def.cb && def.cb.mode === 'stempel' && tool !== 'move' && tool !== 'snake', inv, mod, q: [], last: null, sk: 1, tgt: null, hit: false, x0: e.clientX, y0: e.clientY, far: 0, id: e.pointerId, pen: e.pointerType === 'pen', t0: performance.now() }; sc.guard = st.guard; sc.begin();
   const [x,y] = loc(e); stroke.fx = x; stroke.fy = y;
   if (tool === 'move' || tool === 'snake') { const h = pick(x,y); if (h) { stroke.hit = true; stroke.c = h.p; stroke.r = Math.max(1,st.size)*wpp(h.p); stroke.lx = x; stroke.ly = y; if (tool === 'move') grab(h.p,stroke.r); } }
@@ -256,7 +258,7 @@ function dense(n) { const S = stroke; if (S.warn || warned > 5 || S.tool === 'ma
 function dabAt(x, y, p) { const S = stroke, B = S.def.cb; let js = 1, jr = 1; if (B) { if (B.jit) { const a = Math.random()*6.2832, q = Math.sqrt(Math.random())*B.jit*st.size; x += Math.cos(a)*q; y += Math.sin(a)*q; } jr = 1-Math.random()*B.jsize*.85; js = 1-Math.random()*B.jstr; } const h = pick(x,y); if (!h) return; if (!S.r) S.k = wpp(h.p); S.hit = true; const press = S.pen;
   const r = st.size*S.k*(press && st.pSize ? .15+.85*p : 1)*jr; S.r = r; const s = st.s[S.tid]*(press && st.pStr ? p : 1)*S.sk*S.sm*js; const n = dabs(S.tool,h.p,h.d,r,s,S.inv);
   dense(n); }
-function process(all) { const S = stroke, t0 = performance.now(); if (!S) return;
+function process(all) { const S = stroke, t0 = performance.now(); if (!S) return; if (S.touch && !all && t0-S.t0 < 70 && S.far < 8) return; // chwila na drugi palec
   if (S.stamp) { const q = S.q.pop(); S.q.length = 0; if (q && S.c) { stamp(q[0],q[1]); perf.brush = performance.now()-t0; } return; }
   if (S.tool === 'move') { const q = S.q.pop(); S.q.length = 0; if (!q || !S.g) return; const d = screenDelta(S.c,q[0]-S.fx,q[1]-S.fy), G = S.g, P = mesh.pos;
     for (let i = 0; i < G.n; i++) { const v = G.idx[i], a = G.w[i*2], b = G.w[i*2+1], k = (1-mesh.mask[v])*st.s[S.tid]/(a+b); P[v*3] = G.o[i*3]+(a*a-b*b)*d[0]*k; P[v*3+1] = G.o[i*3+1]+(a*a+b*b)*d[1]*k; P[v*3+2] = G.o[i*3+2]+(a*a+b*b)*d[2]*k; }
@@ -279,14 +281,15 @@ cv.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' || !mesh
   try { cv.setPointerCapture(e.pointerId); } catch (_) {} const [x,y] = loc(e), k = heldNav();
   if (k) startNav(k,x,y,e.pointerId); else if (e.button === 1 || e.button === 2 && isPen(e)) startNav('move',x,y,e.pointerId); else if (e.button === 2 && !e.ctrlKey) startNav(e.altKey ? 'zoom' : 'rotate',x,y,e.pointerId); else { beginStroke(e); touchCursor(true); } setPtr(e); });
 /* przejście z rysowania do nawigacji bez odrywania pióra; świeżo zaczęty ślad znika */
-function toNav(mode) { const S = stroke, id = S.id, fresh = performance.now()-S.t0 < 250; if (fresh) S.q.length = 0; const n = undoS.length; endStroke(true); if (fresh && undoS.length > n) { swapEntry(undoS.pop()); ui.undo(); } startNav(mode,ptr.x,ptr.y,id); }
+function toNav(mode) { const S = stroke, id = S.id; if (performance.now()-S.t0 < 250) cancelStroke(); else endStroke(true); startNav(mode,ptr.x,ptr.y,id); }
+function cancelStroke() { mesh.flush(); const d = sc.end(); stroke = null; if (d) swapEntry({ k: 'stroke', d }); touchCursor(false); }
 cv.addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; setPtr(e);
   if (nav) { if (e.buttons === 0 && e.pointerId === nav.id) endNav(); else doNav(ptr.x,ptr.y); return; }
   if (stroke && e.pointerId === stroke.id && stroke.pen && (e.buttons & 6)) { toNav('move'); return; }
   if (stroke) { if (e.pointerId !== stroke.id) return; const c = e.getCoalescedEvents ? e.getCoalescedEvents() : []; (c.length ? c : [e]).forEach(sample); needHover = true; return; }
   if (adj) { const d = ptr.x-adj.x; if (adj.k === 'KeyS') setSize(adj.v*Math.exp(d*.006)); else if (adj.k === 'KeyU') setS(adj.v+d*.003); else setHard(adj.v+d*.003); }
   needHover = true; });
-const up = e => { if (nav && (e.pointerId === nav.id || e.type === 'pointerup' && e.buttons === 0)) endNav(); else if (stroke && e.pointerId === stroke.id) endStroke(); setPtr(e); };
+const up = e => { if (e.pointerType === 'touch') return; if (nav && (e.pointerId === nav.id || e.type === 'pointerup' && e.buttons === 0)) endNav(); else if (stroke && e.pointerId === stroke.id) endStroke(); setPtr(e); };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('lostpointercapture', up);
 cv.addEventListener('pointerleave', () => { if (!stroke && !nav) { ptr.in = false; hover(); } });
 cv.addEventListener('contextmenu', e => e.preventDefault()); cv.addEventListener('auxclick', e => e.preventDefault());
@@ -303,8 +306,8 @@ function hover() { needHover = false; const A = $('#ring'), B = $('#ring2'), C =
   A.setAttribute('points',poly(h.p,r,p => p)); B.setAttribute('points',poly(h.p,r*Math.max(.12,st.hard[tool]*.8+.1),p => p)); if (st.sym) C.setAttribute('points',poly(h.p,r,mirP)); const q = project(h.p); D.setAttribute('cx',q[0]); D.setAttribute('cy',q[1]);
   for (const q of [A,B,D]) q.setAttribute('visibility','visible'); C.setAttribute('visibility',st.sym ? 'visible' : 'hidden'); $('#cur').setAttribute('class',invNow() ? 'inv' : (TOOLS[tool].base || tool) === 'mask' ? 'mask' : tool === 'smooth' ? 'smooth' : ''); }
 /* czy pędzel działa teraz odwrotnie; Smooth nie ma odwrotności */
-const invNow = () => (TOOLS[cur()].base || cur()) !== 'smooth' && (stroke ? stroke.inv : keys.has('Ctrl') ? keys.has('Alt') : st.inv !== keys.has('Alt'));
-const cur = () => stroke ? stroke.tid : keys.has('Ctrl') ? 'mask' : keys.has('Shift') ? 'smooth' : st.tool;
+const invNow = () => (TOOLS[cur()].base || cur()) !== 'smooth' && (stroke ? stroke.inv : keys.has('Ctrl') && stick !== 'mask' ? keys.has('Alt') : st.inv !== keys.has('Alt'));
+const cur = () => stroke ? stroke.tid : keys.has('Ctrl') || stick === 'mask' ? 'mask' : keys.has('Shift') || stick === 'smooth' ? 'smooth' : st.tool;
 
 window.addEventListener('keydown', e => { if (e.target.matches && e.target.matches('input:not([type=color]),select')) { if (e.key === 'Enter' || e.key === 'Escape') e.target.blur(); return; }
   const mod = e.ctrlKey||e.metaKey, c = codeOf(e); keys[e.altKey ? 'add' : 'delete']('Alt'); keys[mod ? 'add' : 'delete']('Ctrl'); keys[e.shiftKey ? 'add' : 'delete']('Shift'); needHover = true; ui.active();
@@ -319,7 +322,7 @@ window.addEventListener('keydown', e => { if (e.target.matches && e.target.match
     BracketLeft: () => setSize(st.size/1.15), BracketRight: () => setSize(st.size*1.15), F1: () => setView('persp'), F2: () => setView('top'), F3: () => setView('right'), F4: () => setView('front'), Tab: () => { if (document.activeElement === document.body) { document.body.classList.toggle('clean'); resize(); } }, Slash: () => ui.help(), Escape: () => { closeMenus(); $('#help').close(); ui.closeStart(); } }[c]; if (f) f(); });
 window.addEventListener('keyup', e => { keys.delete(codeOf(e)); if (e.key === 'Meta') for (const k in NAVK) keys.delete(k); // macOS gubi keyup przy Cmd
   keys[e.altKey ? 'add' : 'delete']('Alt'); keys[e.ctrlKey||e.metaKey ? 'add' : 'delete']('Ctrl'); keys[e.shiftKey ? 'add' : 'delete']('Shift'); if (adj && e.code === adj.k) adj = null; if (!nav) ui.nav(heldNav()); needHover = true; ui.active(); });
-window.addEventListener('blur', () => { keys.clear(); adj = null; ui.nav(null); ui.active(); needHover = true; });
+window.addEventListener('blur', () => { keys.clear(); adj = null; ui.nav(heldNav()); ui.active(); needHover = true; });
 document.addEventListener('visibilitychange', () => { if (document.hidden) autosave(); });
 window.addEventListener('beforeunload', e => { if (unsaved) { autosave(); e.preventDefault(); e.returnValue = ''; } });
 window.addEventListener('dragover', e => e.preventDefault()); window.addEventListener('drop', e => { e.preventDefault(); const F = [...e.dataTransfer.files], o = F.find(f => MODEL.test(f.name)); const it = [...e.dataTransfer.items].find(i => i.kind === 'file' && i.getAsFileSystemHandle); if (o) { const hp = F.length === 1 && it ? it.getAsFileSystemHandle().catch(() => null) : null; (async () => readFile(o,hp && await hp))(); } else if (F.length) brushFiles(F); });
@@ -350,7 +353,7 @@ function slider(par, label, o) { const e = el('div','sl','<span></span><input ty
   const commit = () => { if (!typed) return; typed = false; const v = parseFloat(inp.value.replace(/[\s\u00a0]/g,'').replace(',','.')); if (Number.isFinite(v)) put(o.step >= 1 ? Math.round(v/kk()) : v/kk()); };
   inp.onfocus = () => { editing = true; typed = false; inp.value = raw(); inp.select(); }; inp.onpointerup = ev => { if (inp.selectionStart === inp.selectionEnd && !typed) { ev.preventDefault(); inp.select(); } }; inp.oninput = () => { typed = true; }; inp.onblur = () => { commit(); editing = false; s(); };
   inp.onkeydown = k => { k.stopPropagation(); if (k.key === 'Enter') { k.preventDefault(); inp.blur(); } else if (k.key === 'Escape') { typed = false; inp.blur(); } else if (k.key === 'ArrowUp' || k.key === 'ArrowDown') { k.preventDefault(); commit(); nudge(k.key === 'ArrowUp' ? 1 : -1); inp.value = raw(); inp.select(); } };
-  par.append(e); s(); }
+  if (o.min < 0) inp.inputMode = 'text'; /* klawiatura liczbowa w telefonie nie ma minusa */ par.append(e); s(); }
 function toggle(par, label, get, set, tip) { const e = el('button','tg',`<i></i>${label}`); if (tip) e.title = tip; const s = () => { e.setAttribute('aria-pressed',get()); }; syncs.push(s); e.onclick = () => { set(!get()); s(); draw(); e.blur(); }; par.append(e); s(); }
 function button(par, label, fn, tip, cls) { const e = el('button','bt '+(cls||''),label); if (tip) e.title = tip; e.onclick = () => { fn(); e.blur(); }; par.append(e); return e; }
 const pct = v => Math.round(v*100)+PC();
@@ -369,18 +372,18 @@ const ui = {
 { const icon = d => `<svg viewBox="0 0 40 28" aria-hidden="true"><path d="${d} V28 H2Z" class="f"/><path d="${d}"/></svg>`;
   for (const [id,n,k,t,d] of BR) for (const host of ['#blist','#pop']) { const b = el('button','br',icon(d)+`<span>${n}</span>`+(host === '#pop' ? `<kbd>${k}</kbd>` : '')); b.dataset.b = id; b.dataset.t = t; b.dataset.k = k; b.onclick = () => brushClick(id,host,b); $(host).append(b); }
   const top = $('#shelf'); slider(top,'Rozmiar',{ min: 2, max: 500, pow: 2, get: () => st.size, set: setSize, fmt: v => Math.round(v)+' px', tip: 'Przytrzymaj S i przesuń pióro' }); slider(top,'Siła',{ min: 0, max: 1, get: () => st.s[st.tool], set: setS, k: 100, fmt: pct, tip: 'Przytrzymaj U i przesuń pióro' }); slider(top,'Twardość',{ min: 0, max: .95, get: () => st.hard[st.tool], set: setHard, k: 100, fmt: pct, tip: 'Przytrzymaj O i przesuń pióro' }); const pill = (label, id, fn, tip) => { const b = el('button','pl',label); b.id = id; b.title = tip; b.onclick = () => { fn(); ui.sync(); needHover = true; b.blur(); }; top.append(b); return b; }; pill('Odwrotność','inv',() => { st.inv = !st.inv; showPeek(); },'Zamienia wypukłe na wklęsłe. Klawisz I, a chwilowo Alt.'); const sy = pill('Symetria X','sym',() => { st.sym = !st.sym; },'Klawisz X'); syncs.push(() => sy.setAttribute('aria-pressed',st.sym));
-  let folded = {}; try { folded = JSON.parse(localStorage.getItem('glina-panele') || '{}') || {}; } catch (e) {}
-  const sec = (t, open) => { const s = el('section','fold'), h = el('button','sh',`<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.500l3 3 3-3"/></svg>${t}`), b = el('div','sb'), set = v => { h.setAttribute('aria-expanded',v); b.hidden = !v; }; set(folded[t] === undefined ? open : !!folded[t]); h.onclick = () => { const v = b.hidden; set(v); folded[t] = v; try { localStorage.setItem('glina-panele',JSON.stringify(folded)); } catch (e) {} h.blur(); }; s.append(h,b); $('#side').append(s); return b; }, box = (p, on) => { const g = el('div','sb'); p.append(g); syncs.push(() => { g.hidden = !on(); }); return g; }, row = p => { const r = el('div','row'); p.append(r); return r; };
+  const tel = isPhone(), PK = tel ? 'glina-panele-tel' : 'glina-panele', all = []; let folded = {}; try { folded = JSON.parse(localStorage.getItem(PK) || '{}') || {}; } catch (e) {}
+  const sec = (t, open) => { const s = el('section','fold'), h = el('button','sh',`<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.500l3 3 3-3"/></svg>${t}`), b = el('div','sb'), set = v => { h.setAttribute('aria-expanded',v); b.hidden = !v; }; set(folded[t] === undefined ? open && !tel : !!folded[t]); all.push({ b, h, set, t }); h.onclick = () => { const v = b.hidden; if (v && root.classList.contains('phone')) for (const q of all) { q.set(false); folded[q.t] = false; } set(v); folded[t] = v; try { localStorage.setItem(PK,JSON.stringify(folded)); } catch (e) {} h.blur(); }; s.append(h,b); $('#side').append(s); return b; }, box = (p, on) => { const g = el('div','sb'); p.append(g); syncs.push(() => { g.hidden = !on(); }); return g; }, row = p => { const r = el('div','row'); p.append(r); return r; };
   let s = sec('Siatka',true); s.append(Object.assign(el('dl'),{ id: 'info' })); button(s,'Divide <kbd>Ctrl D</kbd>',doDivide,'Dzieli każdą ścianę na cztery. Zachowuje UV i obiekty.','w'); toggle(s,'Wygładzaj przy podziale',() => st.smt,v => st.smt = v,'Wyłącz, żeby zachować ostre krawędzie');
   slider(s,'Oczka',{ min: 32, max: 1000, pow: 1.6, step: 8, get: () => st.res, set: v => { st.res = v; ui.sync(); }, tip: 'Oczka wzdłuż najdłuższego boku' }); { const n = el('p','note'); s.append(n); syncs.push(() => { n.textContent = mesh && mesh.areaV ? tl`Po Remeshu ok. ${big(estimate(st.res))} ścian` : ''; }); } button(s,'Remesh <kbd>Ctrl R</kbd>',doRemesh,'Buduje równą siatkę, zlewa nakładające się bryły i zamyka dziury. Usuwa UV.','w'); button(s,'Sklej punkty',doWeld,'Dla plików, które pękają przy rzeźbieniu','w');
   s = sec('Maska',true); let r = row(s); button(r,'Odwróć',() => maskOp('inv'),'Ctrl+I albo Ctrl i dotknięcie tła'); button(r,'Wyczyść',() => maskOp('clr'),'Ctrl i pociągnięcie po tle'); r = row(s); button(r,'Rozmyj',() => maskOp('blur')); button(r,'Wyostrz',() => maskOp('sharp'));
-  s = sec('Pióro',true); s.append(el('div','pen','<i id="penbar"></i><span id="pen">Mysz</span>')); toggle(s,'Nacisk steruje siłą',() => st.pStr,v => st.pStr = v); toggle(s,'Nacisk steruje rozmiarem',() => st.pSize,v => st.pSize = v); slider(s,'Krzywa nacisku',{ min: .4, max: 2.5, get: () => st.gamma, set: v => st.gamma = v, fmt: v => v.toFixed(2).replace('.',DS()), tip: 'Poniżej 1 miękka, powyżej 1 twarda' }); slider(s,'Stabilizacja',{ min: 0, max: 1, get: () => st.stab, set: v => st.stab = v, fmt: pct }); toggle(s,'Chroń tył cienkich form',() => st.guard,v => st.guard = v,'Pędzel nie dotyka powierzchni odwróconej od kamery');
+  s = sec('Pióro',true); s.append(el('div','pen','<i id="penbar"></i><span id="pen">Mysz</span>')); toggle(s,'Palce tylko obracają widok',() => fingerNav,v => setFinger(v),'Dla pracy rysikiem na ekranie dotykowym'); s.lastChild.classList.add('only-touch'); toggle(s,'Nacisk steruje siłą',() => st.pStr,v => st.pStr = v); toggle(s,'Nacisk steruje rozmiarem',() => st.pSize,v => st.pSize = v); slider(s,'Krzywa nacisku',{ min: .4, max: 2.5, get: () => st.gamma, set: v => st.gamma = v, fmt: v => v.toFixed(2).replace('.',DS()), tip: 'Poniżej 1 miękka, powyżej 1 twarda' }); slider(s,'Stabilizacja',{ min: 0, max: 1, get: () => st.stab, set: v => st.stab = v, fmt: pct }); toggle(s,'Chroń tył cienkich form',() => st.guard,v => st.guard = v,'Pędzel nie dotyka powierzchni odwróconej od kamery');
   lookUI(sec,box);
   s = sec('Druk 3D',false); const lab = el('label','num','Wysokość <input type="number" min="1" max="2000" value="100"> mm'); lab.querySelector('input').onchange = e => { st.mm = Math.max(1,+e.target.value||100); e.target.value = st.mm; }; s.append(lab); button(s,'Eksportuj STL',saveSTL,'Oś Z w górę, model stoi na zerze','w');
   $('#undo').onclick = e => { undo(); e.currentTarget.blur(); }; $('#redo').onclick = e => { redo(); e.currentTarget.blur(); }; $('#save').onclick = () => saveModel(false); $('#saveas').onclick = () => saveModel(true); $('#lang').onchange = e => { setLang(e.target.value); }; $('#hlp').onclick = ui.help; $('#full').onclick = () => { fullscreen(); $('#full').blur(); }; $('#help button').onclick = () => $('#help').close();
   document.querySelectorAll('[data-new]').forEach(b => b.onclick = () => { b.blur(); if (busyOn || unsaved && !confirm(tr('Masz niezapisane zmiany. Zacząć od nowej bryły?'))) return; prim(b.dataset.new); });
   document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { setView(b.dataset.v); b.blur(); }); $('#fit').onclick = () => { frameAll(); $('#fit').blur(); };
-  document.querySelectorAll('[data-nav]').forEach(b => { b.onpointerdown = e => { e.preventDefault(); b.setPointerCapture(e.pointerId); startNav(b.dataset.nav,W/2,H/2,e.pointerId); nav.x = e.clientX; nav.y = e.clientY; }; b.onpointermove = e => { if (nav && nav.id === e.pointerId) doNav(e.clientX,e.clientY); }; b.onpointerup = b.onpointercancel = endNav; });
+  document.querySelectorAll('[data-nav]').forEach(b => { let far = 0, x0 = 0, y0 = 0; b.onpointerdown = e => { e.preventDefault(); b.setPointerCapture(e.pointerId); far = 0; x0 = e.clientX; y0 = e.clientY; startNav(b.dataset.nav,W/2,H/2,e.pointerId); nav.x = e.clientX; nav.y = e.clientY; }; b.onpointermove = e => { far = Math.max(far,Math.hypot(e.clientX-x0,e.clientY-y0)); if (nav && nav.id === e.pointerId) doNav(e.clientX,e.clientY); }; b.onpointercancel = endNav; b.onpointerup = e => { if (far < 6 && (e.pointerType === 'touch' || root.classList.contains('phone'))) navLock = navLock === b.dataset.nav ? null : b.dataset.nav; endNav(); }; /* stuknięcie blokuje tryb */ });
 }
 function prim(k) { newDoc(makePrimitive(k,{ sphere: 112, cube: 96, cylinder: 96 }[k]),{ c: [0,0,0], s: .01, lib: '' },tr({ sphere: 'Kula', cube: 'Sześcian', cylinder: 'Walec' }[k])); }
 function resize() { const r = $('#view').getBoundingClientRect(); W = Math.max(1,r.width); H = Math.max(1,r.height); draw(); needHover = true; }
@@ -397,6 +400,7 @@ function loop(now) { const dt = now-perf.last; perf.last = now; const drew = dir
 /*BRUSHES*/
 /*PNG*/
 /*START*/
+/*TOUCH*/
 $('#ver').textContent = 'v'+VERSION;
 resize(); cam.yaw = .6; cam.pitch = .35; basis(); prim('sphere'); ui.view('persp'); ui.sync(); ui.active(); requestAnimationFrame(loop); peek.on = true;
 openStart(); restoreTex();
