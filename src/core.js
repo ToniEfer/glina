@@ -24,6 +24,7 @@ class Mesh {
     this.mask = o.mask || new Float32Array(this.nv);
     this.uv = o.uv || null; this.fuv = o.fuv || null;
     this.grp = o.grp || null; this.grpNames = o.grpNames || null;
+    this.sm = o.sm || null; this.smn = o.smn || null; // zapisane maski (0..255 na punkt) i ich nazwy
     this.ord = o.ord || null; this.tuv = null; this.clean = !!o.clean; this.ready = false;
   }
   build() { if (!this.nL) this.initOrder(); this.buildTopo(); this.buildGeom(); this.ready = true; return this; }
@@ -62,6 +63,7 @@ class Mesh {
     for (let v = 0; v < nv; v++) { const r = re[v]; Q[r*3] = P[v*3]; Q[r*3+1] = P[v*3+1]; Q[r*3+2] = P[v*3+2]; M[r] = this.mask[v]; ord[r] = this.ord ? this.ord[v] : v; }
     const G = new Uint32Array(nf*4); for (let i = 0; i < nf*4; i++) G[i] = F[i] === NONE ? NONE : re[F[i]];
     this.pos = Q; this.mask = M; this.ord = ord; this.faces = G;
+    if (this.sm) this.sm = this.sm.map(s => { const r = new Uint8Array(nv); for (let v = 0; v < nv; v++) r[re[v]] = s[v]; return r; });
   }
   /* UV na punkt; na szwach dokładamy kopie punktów (src mówi, czyje to kopie). Porównujemy wartości, nie indeksy. */
   splitUV() { const { nv, tris: T, tuv: U, uv } = this, A = new Buf(Float32Array,nv*2+1024), src = new Buf(Uint32Array,1024), nxt = new Buf(Int32Array,1024), has = new Uint8Array(nv), head = new Int32Array(nv).fill(-1), I = new Uint32Array(T.length); A.n = nv*2; const E = 2e-6;
@@ -172,7 +174,7 @@ class Mesh {
         q = P[a+1]; w0 = P[b+1]; w1 = P[c+1]; g = py-(q > w0 ? (q > w1 ? q : w1) : (w0 > w1 ? w0 : w1)); if (g < 0) { g = (q < w0 ? (q < w1 ? q : w1) : (w0 < w1 ? w0 : w1))-py; if (g < 0) g = 0; } e2 += g*g; if (e2 >= best) continue;
         q = P[a+2]; w0 = P[b+2]; w1 = P[c+2]; g = pz-(q > w0 ? (q > w1 ? q : w1) : (w0 > w1 ? w0 : w1)); if (g < 0) { g = (q < w0 ? (q < w1 ? q : w1) : (w0 < w1 ? w0 : w1))-pz; if (g < 0) g = 0; } e2 += g*g; if (e2 >= best) continue;
         const d = ptTri(px,py,pz,P[a],P[a+1],P[a+2],P[b],P[b+1],P[b+2],P[c],P[c+1],P[c+2]);
-        if (d < best) { best = d; ok = true; const u=PT[0], v=PT[1], w=1-u-v; for (let k=0;k<3;k++) out[k] = P[a+k]*w+P[b+k]*u+P[c+k]*v; out[3] = M[A]*w+M[Bv]*u+M[C]*v; } }
+        if (d < best) { best = d; ok = true; const u=PT[0], v=PT[1], w=1-u-v; for (let k=0;k<3;k++) out[k] = P[a+k]*w+P[b+k]*u+P[c+k]*v; out[3] = M[A]*w+M[Bv]*u+M[C]*v; if (out.length > 4) { out[4] = A; out[5] = Bv; out[6] = C; out[7] = u; out[8] = v; } } }
     }
     return ok;
   }
@@ -341,19 +343,21 @@ function divide(m, smooth) {
     else if (smooth && bn === 2 && fc[v] > 1) { x = x*.75+bx/8; y = y*.75+by/8; z = z*.75+bz/8; }
     Q[o] = x; Q[o+1] = y; Q[o+2] = z;
   }
-  return new Mesh(Q, G, { mask: K, uv: uv && uv.done(), fuv, grp, grpNames: m.grpNames, clean: m.clean });
+  const sm = m.sm && m.sm.map(S => { const r = new Uint8Array(NV); r.set(S); for (let v = 0; v < nv; v++) for (let j = nbS[v]; j < nbS[v+1]; j++) if (nb[j] > v) r[nv+eid[j]] = (S[v]+S[nb[j]])/2;
+    for (let f = 0; f < nf; f++) { const n = F[f*4+3] === NONE ? 3 : 4; let k = 0; for (let i = 0; i < n; i++) k += S[F[f*4+i]]; r[nv+ne+f] = k/n; } return r; });
+  return new Mesh(Q, G, { mask: K, uv: uv && uv.done(), fuv, grp, grpNames: m.grpNames, clean: m.clean, sm, smn: m.smn });
 }
 
 /* ---------- sklejanie pokrywających się punktów ---------- */
 function weld(m, eps = 1e-5) {
-  let cap = 1024; while (cap < m.nv*2) cap *= 2; const H = new Uint32Array(cap).fill(NONE), re = new Uint32Array(m.nv), P = new Buf(Float32Array), K = new Buf(Float32Array), O = new Buf(Uint32Array), q = x => Math.round(x/eps), A = m.pos; let n = 0;
+  let cap = 1024; while (cap < m.nv*2) cap *= 2; const H = new Uint32Array(cap).fill(NONE), re = new Uint32Array(m.nv), P = new Buf(Float32Array), K = new Buf(Float32Array), src = new Buf(Uint32Array), q = x => Math.round(x/eps), A = m.pos; let n = 0;
   for (let v = 0; v < m.nv; v++) { const x = A[v*3], y = A[v*3+1], z = A[v*3+2], a = q(x), b = q(y), c = q(z); let h = (Math.imul(a,73856093)^Math.imul(b,19349663)^Math.imul(c,83492791))>>>0 & cap-1;
-    for (;;) { const e = H[h]; if (e === NONE) { H[h] = re[v] = n++; P.p3(x,y,z); K.p1(m.mask[v]); break; } if (q(P.a[e*3]) === a && q(P.a[e*3+1]) === b && q(P.a[e*3+2]) === c) { re[v] = e; break; } h = h+1 & cap-1; } }
+    for (;;) { const e = H[h]; if (e === NONE) { H[h] = re[v] = n++; P.p3(x,y,z); K.p1(m.mask[v]); src.p1(v); break; } if (q(P.a[e*3]) === a && q(P.a[e*3+1]) === b && q(P.a[e*3+2]) === c) { re[v] = e; break; } h = h+1 & cap-1; } }
   const F = new Buf(Uint32Array), FT = new Buf(Uint32Array), G = new Buf(Uint16Array);
   for (let f = 0; f < m.nf; f++) { const c = [], t = [];
     for (let k = 0; k < 4; k++) { const v = m.faces[f*4+k]; if (v === NONE) break; const w = re[v]; if (!c.includes(w)) { c.push(w); t.push(m.fuv ? m.fuv[f*4+k] : 0); } }
     if (c.length < 3) continue; if (c.length === 3) { c.push(NONE); t.push(NONE); } F.p4(...c); if (m.fuv) FT.p4(...t); if (m.grp) G.p1(m.grp[f]); }
-  return new Mesh(P.done(), F.done(), { mask: K.done(), uv: m.uv, fuv: m.fuv && FT.done(), grp: m.grp && G.done(), grpNames: m.grpNames });
+  return new Mesh(P.done(), F.done(), { mask: K.done(), uv: m.uv, fuv: m.fuv && FT.done(), grp: m.grp && G.done(), grpNames: m.grpNames, sm: m.sm && m.sm.map(S => Uint8Array.from(src.done(),v => S[v])), smn: m.smn });
 }
 
 /* ---------- Remesh: woksele + surface nets + rzut na oryginał ----------
@@ -408,10 +412,10 @@ function remesh(m, res, symX = 0, prog = () => {}) {
   for (let f = 0; f < G.length; f += 4) for (let k = 1; k < 3; k++) { const a=G[f]*3,b=G[f+k]*3,c=G[f+k+1]*3; vol += R[a]*(R[b+1]*R[c+2]-R[b+2]*R[c+1])+R[a+1]*(R[b+2]*R[c]-R[b]*R[c+2])+R[a+2]*(R[b]*R[c+1]-R[b+1]*R[c]); }
   if (vol < 0) for (let f = 0; f < G.length; f += 4) { const x = G[f+1]; G[f+1] = G[f+3]; G[f+3] = x; }
   const r = new Mesh(R,G,{ clean: true }); r.initOrder(); r.ord = null; prog(.65); r.buildTopo(); prog(.72);
-  const free = new Uint8Array(r.nv), out = [0,0,0,0], X = r.pos; let nfr = 0;
+  const free = new Uint8Array(r.nv), S0m = m.sm || [], out = S0m.length ? [0,0,0,0,0,0,0,0,0] : [0,0,0,0], X = r.pos; let nfr = 0; if (S0m.length) { r.sm = S0m.map(() => new Uint8Array(r.nv)); r.smn = m.smn; }
   const relax = only => { const c = X.slice(), S = r.nbS, N = r.nb; for (let v = 0; v < r.nv; v++) { if (only && !free[v]) continue; let x=0,y=0,z=0; const s=S[v],e=S[v+1],n=(e-s)*2; for (let j=s;j<e;j++) { const w=N[j]*3; x+=c[w];y+=c[w+1];z+=c[w+2]; } X[v*3]=c[v*3]/2+x/n; X[v*3+1]=c[v*3+1]/2+y/n; X[v*3+2]=c[v*3+2]/2+z/n; } };
   for (let i = 0; i < 4; i++) relax(false); // równe oczka, potem rzut na oryginał
-  for (let v = 0; v < r.nv; v++) { if (m.closest(X[v*3],X[v*3+1],X[v*3+2],1.2*h,out)) { X[v*3]=out[0]; X[v*3+1]=out[1]; X[v*3+2]=out[2]; r.mask[v]=out[3]; } else { free[v]=1; nfr++; } if (!(v & 262143)) prog(.75+.22*v/r.nv); }
+  for (let v = 0; v < r.nv; v++) { if (m.closest(X[v*3],X[v*3+1],X[v*3+2],1.2*h,out)) { X[v*3]=out[0]; X[v*3+1]=out[1]; X[v*3+2]=out[2]; r.mask[v]=out[3]; for (let i = 0; i < S0m.length; i++) { const S = S0m[i]; r.sm[i][v] = S[out[4]]*(1-out[7]-out[8])+S[out[5]]*out[7]+S[out[6]]*out[8]+.5; } } else { free[v]=1; nfr++; } if (!(v & 262143)) prog(.75+.22*v/r.nv); }
   if (nfr) for (let i = 0; i < 20; i++) relax(true); // zaklejone dziury wygładzamy
   r.buildGeom(); r.ready = true; return r;
 }
@@ -457,6 +461,8 @@ class Sculptor {
     const shape = (x,y,z) => { let t; if (al) { const u = (x*e0+y*e1+z*e2)*ir, v = (x*f0+y*f1+z*f2)*ir; if (u <= -1 || u >= 1 || v <= -1 || v >= 1) return 0; t = Math.sqrt(Math.sqrt(u*u*u*u+v*v*v*v));
         const px = (u+1)*.5*(AW-1), py = (1-v)*.5*(AH-1), i = px|0, j = py|0, fx = px-i, fy = py-j, o = j*AW+i; av = (AD[o]*(1-fx)+AD[o+1]*fx)*(1-fy)+(AD[o+AW]*(1-fx)+AD[o+AW+1]*fx)*fy; } else t = Math.sqrt(x*x+y*y+z*z)*ir;
       if (t >= 1) return 0; if (lut) { const p = t*63, i = p|0; return lut[i]*(1-p+i)+lut[i+1 > 63 ? 63 : i+1]*(p-i); } return falloff(t,hk); };
+    if (tool === 'mask' && op && op.blur) { m.nh = 0; const M = m.mask, C = m.chunk; for (let r = 0; r < 2; r++) for (let i = 0; i < n; i++) { const v = Q[i], j = v*3; if (G && N[j]*d0+N[j+1]*d1+N[j+2]*d2 > .2) continue;
+        const w = shape(P[j]-cx,P[j+1]-cy,P[j+2]-cz)*(s > 1 ? 1 : s); if (!w) continue; let a = M[v], k = 1; for (let q = m.nbS[v], e = m.nbS[v+1]; q < e; q++) { a += M[m.nb[q]]; k++; } const t = inv ? M[v]+(M[v]-.5)*w*.4 : M[v]+(a/k-M[v])*w; if (t === M[v]) continue; this.keep(v); M[v] = t > 1 ? 1 : t < 0 ? 0 : t; C[v>>>12] = 1; } return n; }
     if (tool === 'mask') { m.nh = 0; if (al) frame(-d0,-d1,-d2); const M = m.mask, C = m.chunk; for (let i = 0; i < n; i++) { const v = Q[i], j = v*3; if (G && N[j]*d0+N[j+1]*d1+N[j+2]*d2 > .2) continue;
         const x = P[j]-cx, y = P[j+1]-cy, z = P[j+2]-cz, w = shape(x,y,z)*av*s; if (!w) continue; this.keep(v); const k = M[v]+sg*w; M[v] = k > 1 ? 1 : k < 0 ? 0 : k; C[v>>>12] = 1; } return n; }
     if (tool === 'snake') { for (let i = 0; i < n; i++) { const v = Q[i], j = v*3, x = P[j]-cx, y = P[j+1]-cy, z = P[j+2]-cz, w = shape(x,y,z); if (w > 0) this.add(v,w,mv[0]*w,mv[1]*w,mv[2]*w); } return n; }
@@ -487,10 +493,10 @@ class Sculptor {
 }
 
 /* ---------- ciężkie operacje: ten sam kod w workerze i w testach ---------- */
-const PAY = { divide: ['pos','faces','mask','uv','fuv','grp','grpNames','nv','nf','nbS','nb','nbB','bnd','clean'], remesh: ['boundaryEdges','pos','mask','tris','triN','nt','nv','nBox','nL','nS','nC'], weld: ['pos','faces','mask','uv','fuv','grp','grpNames','nv','nf'],
+const PAY = { divide: ['pos','faces','mask','uv','fuv','grp','grpNames','nv','nf','nbS','nb','nbB','bnd','clean','sm','smn'], remesh: ['boundaryEdges','sm','smn','pos','mask','tris','triN','nt','nv','nBox','nL','nS','nC'], weld: ['pos','faces','mask','uv','fuv','grp','grpNames','nv','nf','sm','smn'],
   save: ['pos','faces','uv','fuv','tuv','grp','grpNames','ord','nv','nf','nt','tris','triN','nrm','nBox'], build: null, open: null };
 const payload = (op, m) => { const o = {}; for (const k of PAY[op] || Object.keys(m)) if (m[k] !== undefined && m[k] !== null) o[k] = m[k]; return o; };
-const revive = o => { const m = Object.create(Mesh.prototype); for (const k of ['uv','fuv','grp','grpNames','ord','nBox','triN']) m[k] = null; return Object.assign(m,o); };
+const revive = o => { const m = Object.create(Mesh.prototype); for (const k of ['uv','fuv','grp','grpNames','ord','nBox','triN','sm','smn']) m[k] = null; return Object.assign(m,o); };
 const buffers = o => { const s = new Set(), g = x => { if (ArrayBuffer.isView(x)) s.add(x.buffer); else if (x instanceof ArrayBuffer) s.add(x); }; for (const k in o) { g(o[k]); if (Array.isArray(o[k])) o[k].forEach(g); } return [...s]; };
 async function runOp(op, m, a, prog) { let r;
   if (op === 'open') { const p = await readModel(a.buf,a.ext); a.buf = null; prog(.5); r = { mesh: p.mesh.build(), xf: p.xf, skipped: p.skipped }; }

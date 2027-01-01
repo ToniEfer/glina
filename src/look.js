@@ -6,9 +6,9 @@ const T0 = { ou: 0, ov: 0, lu: 1, lv: 1, rot: 0, op: 1, tile: true, link: true, 
 const F0 = { src: 'grid', ou: 0, ov: 0, lu: 1.25, lv: 1.25, rot: 0, op: .92, bri: .86, tile: true, link: true, h: 0 };
 const S0 = { on: true, op: .55, soft: .25, az: 145, el: 55, contact: .5 };
 const look = { uvw: { ...T0 }, own: { ...T0 }, ownOn: false, fl: { ...F0 }, sh: { ...S0 } };
-try { const o = JSON.parse(localStorage.getItem('glina-look') || '{}'), into = (a,b) => { for (const k in a) if (b && typeof b[k] === typeof a[k] && !Number.isNaN(b[k])) a[k] = b[k]; }; for (const k of ['uvw','own','fl','sh']) into(look[k],o[k]); st.grid = o.grid === true; look.fl.h = 0; } catch (e) {}
+try { const o = JSON.parse(localStorage.getItem('glina-look') || '{}'), into = (a,b) => { for (const k in a) if (b && typeof b[k] === typeof a[k] && !Number.isNaN(b[k])) a[k] = b[k]; }; for (const k of ['uvw','own','fl','sh']) into(look[k],o[k]); st.grid = o.grid === true; st.axis = o.axis === true; st.wp = o.wp === true; for (const k of ['mo','wpo']) if (o[k] >= 0 && o[k] <= 1) st[k] = o[k]; look.fl.h = 0; } catch (e) {}
 let shDirty = true;
-function lookChanged() { shDirty = true; draw(); clearTimeout(lookChanged.t); lookChanged.t = setTimeout(() => { try { localStorage.setItem('glina-look',JSON.stringify({ uvw: look.uvw, own: look.own, fl: look.fl, sh: look.sh, grid: st.grid })); } catch (e) {} },300); }
+function lookChanged() { shDirty = true; draw(); clearTimeout(lookChanged.t); lookChanged.t = setTimeout(() => { try { localStorage.setItem('glina-look',JSON.stringify({ uvw: look.uvw, own: look.own, fl: look.fl, sh: look.sh, grid: st.grid, axis: st.axis, wp: st.wp, mo: st.mo, wpo: st.wpo })); } catch (e) {} },300); }
 const texNow = () => st.mat === 4 ? look.uvw : look.own, texOn = () => st.mat === 4 || look.ownOn && !!texs.own, floorAt = () => floorY+look.fl.h;
 
 const texs = {}; /* wbudowane ładują się przy pierwszym użyciu; own i floor to pliki użytkownika */

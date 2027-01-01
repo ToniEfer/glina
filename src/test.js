@@ -27,3 +27,6 @@ for(const t of Object.keys(C.TOOLS)){if(t==='move')continue;const m=C.makePrimit
  for(let i=0;i<m.nv;i++){const j=mir.get(key(-p0[i*3]||0,p0[i*3+1],p0[i*3+2]));if(j===undefined||Math.hypot(m.pos[i*3]+m.pos[j*3],m.pos[i*3+1]-m.pos[j*3+1],m.pos[i*3+2]-m.pos[j*3+2])>2e-3)bad++}
  m.flush();const chk=m.nrm.slice(),bx=m.nBox.slice();m.buildGeom();let ne=0;for(let i=0;i<chk.length;i++)ne=Math.max(ne,Math.abs(chk[i]-m.nrm[i]));for(let i=0;i<bx.length;i++)ne=Math.max(ne,Math.abs(bx[i]-m.nBox[i]));if(ne>1e-6)console.log('FAIL normalne/pudełka',t,ne);const r=S.end();for(let i=0;i<r.idx.length;i++){const v=r.idx[i];for(let k=0;k<3;k++)m.pos[v*3+k]=r.pos[i*3+k];m.mask[v]=r.mask[i]}
  ok(m.pos.every((x,i)=>x===p0[i])&&!m.pos.some(isNaN)&&m.mask.every((x,i)=>x===k0[i]),`${t}: min ${lo.toFixed(3)} max ${hi.toFixed(3)} ${ms.toFixed(1)}ms/dab, asymetria ${bad}`)}
+// zapisane maski wędrują z siatką
+{const m=C.makePrimitive('sphere',48);m.sm=[Uint8Array.from({length:m.nv},(_,v)=>m.pos[v*3+1]>0?255:0)];m.smn=['a'];m.build();const chk=(x,n)=>{let b=0;for(let v=0;v<x.nv;v++){const y=x.pos[v*3+1];if(y>.06&&x.sm[0][v]<250||y<-.06&&x.sm[0][v]>5)b++}ok(x.sm&&x.sm[0].length===x.nv&&b===0&&x.smn[0]==='a','zapisana maska: '+n+', błędnych '+b)};
+chk(m,'build');chk(C.divide(m,true).build(),'divide');chk(C.remesh(m,96,0),'remesh');chk(C.weld(m).build(),'weld')}

@@ -27,7 +27,13 @@ html.pen-on #cv,html.touching,html.touching *{cursor:var(--nc1)!important}html.p
 #cur{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;color:#fff}#cur.mask{color:#1b1d1f}#cur.smooth{color:#8fd0ff}#cur.inv{color:var(--iv)}#cur.inv polygon{stroke-width:2.2}
 body.inv .br.on{background:#5a2352}body.inv .br.on path{stroke:var(--iv)}body.inv .br.on .f{fill:var(--iv)}body.inv .br.on img{outline-color:var(--iv)}body.inv #inv{background:var(--iv);color:#2a0826}body.inv #pk2 path{stroke:var(--iv)}body.inv #pk2 .f{fill:#ff4fe633;stroke:none}
 #full{padding:0 7px;display:grid;place-items:center}#full svg{width:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#full[aria-pressed=true]{color:var(--ac)}
-#cur polygon{fill:none;stroke:currentColor;stroke-width:1.5}#ring2{opacity:.45}#ring3{opacity:.35;stroke-dasharray:4 4}#dot{fill:currentColor}
+#cur polygon{fill:none;stroke:currentColor;stroke-width:1.5}#ring2{opacity:.45}#ring3{opacity:.35;stroke-dasharray:4 4}#dot{fill:currentColor}html.quad #cur{overflow:hidden}
+#cur #lasso{fill:#1b1d1f55;stroke:#fff;stroke-dasharray:5 4}#cur #lasso.inv{fill:#ff4fe62b;stroke:var(--iv)}
+#gz{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;font-size:11px;font-weight:650}#gz path{stroke-width:2;stroke-linecap:round}#gz text{text-anchor:middle;paint-order:stroke;stroke:#1d1f2099;stroke-width:2.5px}#gz .gs{text-anchor:start;fill:#e8eaeb;font-weight:400;font-size:12px}
+#pframe,.pn{position:absolute;display:none}html.quad #pframe{display:block;border:1.5px solid var(--ac);pointer-events:none;opacity:.8}.pn{padding:5px 10px;border-radius:5px;background:#27292bd9;color:var(--mu)}.pn:hover,.pn.on{color:#fff}html.quad .pn{display:block}html.quad:not(.phone) .pn[data-v=persp]{left:50px!important}html.quad:not(.phone) #views [data-v]{display:none}
+#quad svg{width:16px;height:16px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}#views #quad[aria-pressed=true]{background:var(--ac);color:#1c1411}
+.mbs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.mbs button{display:grid;justify-items:center;gap:3px;padding:5px 2px 4px;border-radius:4px;color:var(--mu);min-width:0}.mbs button:hover{background:#383c3f;color:var(--tx)}.mbs i{width:36px;height:36px;border-radius:4px;background:var(--in);overflow:hidden;display:grid;place-items:center}.mbs i>*{width:100%;height:100%;display:block}.mbs .l{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.mbs .own svg{fill:none;stroke:#fff;stroke-width:1.6}.mbs span{font-size:11px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mbs .on{background:var(--acd);color:#fff}.mbs .on i{box-shadow:0 0 0 1.5px var(--ac)}
+.sv .bt:first-child{display:flex;justify-content:space-between;align-items:center}.sv .bt:last-child{flex:none;width:30px;padding:0;font-size:16px}
 #pivot{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border:1.5px solid #fff;border-radius:50%;pointer-events:none;box-shadow:0 0 0 1px #0006}
 #navs{position:absolute;right:10px;top:10px;display:flex;gap:4px}#navs button{width:38px;height:38px;border-radius:5px;background:#27292bd9;display:grid;place-items:center;touch-action:none;position:relative}#navs svg{width:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}#navs button.on{background:var(--ac);color:#1c1411}#navs [data-nav]{cursor:grab}#navs small{position:absolute;right:3px;bottom:1px;font-size:10px;opacity:.75}
 #views{position:absolute;left:10px;top:10px;display:flex;background:#27292bd9;border-radius:5px;overflow:hidden}#views button{padding:6px 10px;color:var(--mu)}#views button:hover,#views button.on{color:#fff}#views button.on{box-shadow:inset 0 -2px var(--ac)}
@@ -74,7 +80,7 @@ html.phone #blist{display:grid;grid-template-columns:repeat(auto-fill,minmax(68p
 html.phone #shelf{display:grid;gap:0!important;max-width:none;margin:0;padding:8px 12px 4px;flex:none}html.phone #shelf .pl{display:none}
 html.phone .sl,html.phone #shelf .sl{grid-template-columns:104px minmax(0,1fr) 58px;gap:10px;height:38px}html.phone .sl input{order:3;height:32px;font-size:16px;background:none;text-align:right;padding:0}html.phone .sl input:focus{background:var(--in);text-align:center}html.phone .tr{height:38px}html.phone .tr i{width:20px;height:20px;margin-top:-10px}html.phone .tr u{height:4px}
 html.phone .sel input,html.phone .sel select,html.phone .num input{height:36px;font-size:16px}html.phone .tg{height:38px}html.phone .tg i{width:18px;height:18px}html.phone .bt{height:40px}html.phone .sh{height:44px;padding:0 14px 0 11px}html.phone .fold>.sb{padding:0 14px 14px}html.phone .mt{width:36px;height:36px}html.phone .sb{gap:4px}html.phone .row{gap:8px}
-html.phone #views{position:static;margin:10px 14px 6px;background:var(--in)}html.phone #views button{flex:1;padding:10px 4px;font-size:13px}html.phone #peek{pointer-events:none}html.phone #peek>div{display:none}html.phone #pk1{width:120px;height:120px}
+html.phone .mbs i{width:44px;height:44px}html.phone .sv .bt:last-child{width:44px}html.phone .pn{font-size:12px;padding:3px 7px}html.phone #views #quad{flex:none;padding:10px 12px}html.phone #views{position:static;margin:10px 14px 6px;background:var(--in)}html.phone #views button{flex:1;padding:10px 4px;font-size:13px}html.phone #peek{pointer-events:none}html.phone #peek>div{display:none}html.phone #pk1{width:120px;height:120px}
 html.phone .menu>div>button{height:44px}html.phone #start{padding:10px;place-items:start center}html.phone #start>div{padding:16px;gap:14px}html.phone #start .bt{height:44px}html.phone #start .go{display:grid;grid-template-columns:1fr 1fr}html.phone #recent{max-height:none;grid-template-columns:1fr 1fr}html.phone #toast{bottom:42px;width:max-content;max-width:calc(100% - 24px)}html.phone dialog{padding:16px;max-height:86dvh;overflow:auto}html.phone dialog .c>div:not(.only-touch),html.phone dialog p{display:none}html.phone dialog .bt{margin-top:16px;width:100%}html.phone dialog dl{grid-template-columns:1fr 1fr;gap:9px 12px}html.phone dialog dt{white-space:normal}
 @media(orientation:landscape){html.phone #brushes,html.phone #side,html.phone #ed{top:calc(46px + env(safe-area-inset-top));max-height:none;height:auto;border-radius:0;width:min(330px,60vw)}html.phone #side{left:auto;transform:translateX(110%)}html.phone #brushes,html.phone #ed{right:auto;transform:translateX(-110%)}html.phone.sheet-brush #brushes,html.phone.sheet-side #side,html.phone #ed{transform:none}html.phone.sheet-side #view{margin:0 min(330px,60vw) 0 0}html.phone.ed-open #view{margin:0 0 0 min(330px,60vw)}html.phone #qs{grid-auto-flow:column;gap:0}html.phone .vs u{height:min(38vh,150px)}html.phone #mbar button{height:56px}}
 @media(max-width:1340px){#name{display:none}}@media(max-width:1180px){#hint{display:none}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -83,17 +89,17 @@ html.phone .menu>div>button{height:44px}html.phone #start{padding:10px;place-ite
 <button class="h" id="undo" title="Ctrl+Z" disabled>Cofnij</button><button class="h" id="redo" title="Ctrl+Shift+Z" disabled>Ponów</button><span id="name"></span><div id="shelf"></div><button class="h" id="hlp" title="?">Skróty</button><button class="h" id="full" title="Pełny ekran (F)" aria-label="Pełny ekran"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button><div class="menu end"><button class="h ic" aria-expanded="false" title="Ustawienia" aria-label="Ustawienia"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.600"/><circle cx="8" cy="17" r="2.600"/></svg></button><div><label class="sel">Język<select id="lang"><option value="en">English</option><option value="pl">Polski</option></select></label><label class="sel">Układ<select id="uklad"><option value="auto">Automatyczny</option><option value="phone">Telefon</option><option value="desktop">Komputer</option></select></label><button class="bt only-touch" id="gesty">Gesty</button></div></div></header>
 <nav id="brushes" aria-label="Pędzle"><div id="blist"></div><div id="bnew"><button id="badd" title="Tworzy własny pędzel na bazie aktywnego">+ Nowy</button><button id="bload" title="Obraz PNG/JPG jako tekstura albo wyeksportowane pędzle (PNG, ZIP). Możesz też przeciągnąć je na okno.">Wczytaj</button><button id="bedit">Edytuj</button></div></nav>
 <main id="view"><canvas id="cv"></canvas>
-<svg id="cur" aria-hidden="true"><polygon id="ring" visibility="hidden"/><polygon id="ring2" visibility="hidden"/><polygon id="ring3" visibility="hidden"/><circle id="dot" r="2" visibility="hidden"/></svg><div id="pivot" hidden></div>
-<div id="views"><button data-v="persp" title="F1">Perspektywa</button><button data-v="top" title="F2">Góra</button><button data-v="right" title="F3">Prawo</button><button data-v="front" title="F4">Przód</button></div>
+<svg id="cur" aria-hidden="true"><polygon id="ring" visibility="hidden"/><polygon id="ring2" visibility="hidden"/><polygon id="ring3" visibility="hidden"/><polygon id="lasso"/><circle id="dot" r="2" visibility="hidden"/></svg><svg id="gz" aria-hidden="true"></svg><div id="pframe"></div><button class="pn" data-v="persp" title="Powiększ okno (F1)">Perspektywa</button><button class="pn" data-v="top" title="Powiększ okno (F2)">Góra</button><button class="pn" data-v="right" title="Powiększ okno (F3)">Prawo</button><button class="pn" data-v="front" title="Powiększ okno (F4)">Przód</button><div id="pivot" hidden></div>
+<div id="views"><button id="quad" title="4 okna (F5 albo 4, środkowy przycisk myszy)" aria-label="4 okna"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM12 4v16M4 12h16"/></svg></button><button data-v="persp" title="F1">Perspektywa</button><button data-v="top" title="F2">Góra</button><button data-v="right" title="F3">Prawo</button><button data-v="front" title="F4">Przód</button></div>
 <div id="navs"><button data-nav="move" title="Przesuń (przytrzymaj 1)" aria-label="Przesuń"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg><small>1</small></button><button data-nav="zoom" title="Przybliż (przytrzymaj 2)" aria-label="Przybliż"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6M10 7.500v5M7.500 10h5"/></svg><small>2</small></button><button data-nav="rotate" title="Obróć (przytrzymaj 3)" aria-label="Obróć"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.500-5.800M18 2v4.500h-4.500"/></svg><small>3</small></button><button id="fit" title="Pokaż całość (H)" aria-label="Pokaż całość"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
 <div id="hint">Przytrzymaj <b>1</b> przesuń, <b>2</b> zoom, <b>3</b> obrót. <b>Shift</b> wygładza, <b>Alt</b> odwraca, <b>Ctrl</b> maskuje, <b>B</b> pędzle</div>
 <div id="qs"></div><div id="ed" hidden><header><span id="edt">Edycja pędzla</span></header><div id="edb"></div><footer><button class="bt" id="ednew">Zapisz jako nowy</button><div class="row"><button class="bt" id="edsave">Zapisz</button><button class="bt" id="edno">Anuluj</button></div></footer></div><div id="pop" hidden></div><div id="toast" role="status"></div><div id="perf"></div><div id="ver"></div><div id="start" hidden><div><div class="hd"><h2>Glina</h2><button class="bt" id="sclose">Zamknij</button></div><div><h3>Zacznij</h3><div class="go"><button class="bt" id="sopen">Otwórz</button><button class="bt" data-new="sphere">Nowa kula</button><button class="bt" data-new="cube">Nowy sześcian</button><button class="bt" data-new="cylinder">Nowy walec</button></div></div><div><h3>Ostatnio otwarte</h3><div id="recent"></div><p id="norecent">Tu pojawią się modele, które otworzysz lub zapiszesz. Plik możesz też przeciągnąć na okno.</p></div><p class="note">Formaty: OBJ, FBX, STL, PLY, GLB, glTF, 3MF</p></div></div><div id="busy" hidden><div><span></span><b><i></i></b></div></div></main>
 <aside id="side"></aside><div id="mbar"></div><div id="peek" hidden><canvas id="pk1"></canvas><div><div><div id="pk3"></div><div id="pk4"></div></div><svg id="pk2" viewBox="0 0 144 120" preserveAspectRatio="none"></svg></div></div><input type="file" id="file" accept=".obj,.fbx,.stl,.ply,.glb,.gltf,.3mf" hidden><input type="file" id="bfile" accept="image/*,.zip,.glina,.json" multiple hidden><input type="file" id="afile" accept="image/*" hidden>
 <dialog id="help"><h2 class="no-phone">Skróty</h2><div class="c">
 <div class="only-touch"><h3>Gesty dotykowe</h3><dl><dt>Jeden palec na modelu</dt><dd>rzeźbi</dd><dt>Jeden palec obok modelu</dt><dd>obraca widok</dd><dt>Dwa palce</dt><dd>przesuwają i powiększają</dd><dt>Stuknięcie dwoma palcami</dt><dd>cofa</dd><dt>Stuknięcie trzema palcami</dt><dd>ponawia</dd><dt>Stuknięcie w ikonę obrotu</dt><dd>palec obraca także na modelu</dd><dt>Rysik</dt><dd>rysuje, a palce obracają widok</dd></dl></div>
-<div><h3>Nawigacja jak w C4D</h3><dl><dt>1 + pociągnięcie</dt><dd>przesuń widok</dd><dt>2 + pociągnięcie</dt><dd>zoom do punktu pod kursorem</dd><dt>3 + pociągnięcie</dt><dd>obrót wokół punktu pod kursorem</dd><dt>F1, F2, F3, F4</dt><dd>perspektywa, góra, prawo, przód</dd><dt>H</dt><dd>pokaż cały model</dd><dt>Boczny przycisk pióra</dt><dd>przesuń</dd><dt>Prawy przycisk myszy</dt><dd>obrót</dd><dt>Środkowy, kółko</dt><dd>przesuń, zoom</dd></dl></div>
+<div><h3>Nawigacja jak w C4D</h3><dl><dt>1 + pociągnięcie</dt><dd>przesuń widok</dd><dt>2 + pociągnięcie</dt><dd>zoom do punktu pod kursorem</dd><dt>3 + pociągnięcie</dt><dd>obrót wokół punktu pod kursorem</dd><dt>F1, F2, F3, F4</dt><dd>perspektywa, góra, prawo, przód</dd><dt>F5 albo 4</dt><dd>cztery okna i z powrotem</dd><dt>Środkowy klik w oknie</dt><dd>powiększa to okno</dd><dt>H</dt><dd>pokaż cały model</dd><dt>Boczny przycisk pióra</dt><dd>przesuń</dd><dt>Prawy przycisk myszy</dt><dd>obrót</dd><dt>Środkowy, kółko</dt><dd>przesuń, zoom</dd></dl></div>
 <div><h3>Rzeźbienie</h3><dl><dt>B, potem litera</dt><dd>wybór pędzla</dd><dt>Shift</dt><dd>wygładzanie</dd><dt>Alt, gumka pióra</dt><dd>odwrócenie pędzla</dd><dt>S, U, O + ruch</dt><dd>rozmiar, siła, twardość</dd><dt>[ i ]</dt><dd>rozmiar skokowo</dd><dt>X, I</dt><dd>symetria, odwrotność</dd><dt>Dwuklik na pędzlu</dt><dd>edycja i zapis jako nowy</dd><dt>Pole przy suwaku</dt><dd>wpisz wartość, Enter zatwierdza</dd></dl></div>
-<div><h3>Maska</h3><dl><dt>Ctrl + malowanie</dt><dd>maskuj</dd><dt>Ctrl Alt + malowanie</dt><dd>odmaskuj</dd><dt>Ctrl + dotknięcie tła</dt><dd>odwróć maskę</dd><dt>Ctrl + ruch po tle</dt><dd>wyczyść maskę</dd></dl></div>
+<div><h3>Maska</h3><dl><dt>Ctrl + malowanie</dt><dd>maskuj</dd><dt>Ctrl Alt + malowanie</dt><dd>odmaskuj</dd><dt>Ctrl + dotknięcie tła</dt><dd>odwróć maskę</dd><dt>Ctrl + ruch po tle</dt><dd>wyczyść maskę</dd><dt>Pędzel maski</dt><dd>wybierasz w panelu Maska</dd></dl></div>
 <div><h3>Plik i siatka</h3><dl><dt>Ctrl Z, Ctrl Shift Z</dt><dd>cofnij, ponów</dd><dt>Ctrl S, Ctrl O</dt><dd>zapisz, otwórz</dd><dt>Ctrl D</dt><dd>Divide</dd><dt>Ctrl R</dt><dd>Remesh</dd><dt>W, G</dt><dd>krawędzie, podłoga</dd><dt>F</dt><dd>pełny ekran</dd><dt>Tab</dt><dd>ukryj panele</dd></dl></div></div>
 <p>Na Macu działa Cmd i Ctrl, a F1–F4 mogą wymagać klawisza fn. Jeśli na Windows pióro jest widoczne jako „Mysz”, włącz „Użyj Windows Ink” w ustawieniach tabletu Wacom i odśwież stronę.</p><button class="bt" autofocus>Zamknij</button></dialog>
 <div id="fatal" hidden>Ta przeglądarka nie obsługuje WebGL2. Otwórz plik w Chrome.</div>
@@ -125,6 +131,7 @@ class Mesh {
     this.mask = o.mask || new Float32Array(this.nv);
     this.uv = o.uv || null; this.fuv = o.fuv || null;
     this.grp = o.grp || null; this.grpNames = o.grpNames || null;
+    this.sm = o.sm || null; this.smn = o.smn || null; // zapisane maski (0..255 na punkt) i ich nazwy
     this.ord = o.ord || null; this.tuv = null; this.clean = !!o.clean; this.ready = false;
   }
   build() { if (!this.nL) this.initOrder(); this.buildTopo(); this.buildGeom(); this.ready = true; return this; }
@@ -163,6 +170,7 @@ class Mesh {
     for (let v = 0; v < nv; v++) { const r = re[v]; Q[r*3] = P[v*3]; Q[r*3+1] = P[v*3+1]; Q[r*3+2] = P[v*3+2]; M[r] = this.mask[v]; ord[r] = this.ord ? this.ord[v] : v; }
     const G = new Uint32Array(nf*4); for (let i = 0; i < nf*4; i++) G[i] = F[i] === NONE ? NONE : re[F[i]];
     this.pos = Q; this.mask = M; this.ord = ord; this.faces = G;
+    if (this.sm) this.sm = this.sm.map(s => { const r = new Uint8Array(nv); for (let v = 0; v < nv; v++) r[re[v]] = s[v]; return r; });
   }
   /* UV na punkt; na szwach dokładamy kopie punktów (src mówi, czyje to kopie). Porównujemy wartości, nie indeksy. */
   splitUV() { const { nv, tris: T, tuv: U, uv } = this, A = new Buf(Float32Array,nv*2+1024), src = new Buf(Uint32Array,1024), nxt = new Buf(Int32Array,1024), has = new Uint8Array(nv), head = new Int32Array(nv).fill(-1), I = new Uint32Array(T.length); A.n = nv*2; const E = 2e-6;
@@ -273,7 +281,7 @@ class Mesh {
         q = P[a+1]; w0 = P[b+1]; w1 = P[c+1]; g = py-(q > w0 ? (q > w1 ? q : w1) : (w0 > w1 ? w0 : w1)); if (g < 0) { g = (q < w0 ? (q < w1 ? q : w1) : (w0 < w1 ? w0 : w1))-py; if (g < 0) g = 0; } e2 += g*g; if (e2 >= best) continue;
         q = P[a+2]; w0 = P[b+2]; w1 = P[c+2]; g = pz-(q > w0 ? (q > w1 ? q : w1) : (w0 > w1 ? w0 : w1)); if (g < 0) { g = (q < w0 ? (q < w1 ? q : w1) : (w0 < w1 ? w0 : w1))-pz; if (g < 0) g = 0; } e2 += g*g; if (e2 >= best) continue;
         const d = ptTri(px,py,pz,P[a],P[a+1],P[a+2],P[b],P[b+1],P[b+2],P[c],P[c+1],P[c+2]);
-        if (d < best) { best = d; ok = true; const u=PT[0], v=PT[1], w=1-u-v; for (let k=0;k<3;k++) out[k] = P[a+k]*w+P[b+k]*u+P[c+k]*v; out[3] = M[A]*w+M[Bv]*u+M[C]*v; } }
+        if (d < best) { best = d; ok = true; const u=PT[0], v=PT[1], w=1-u-v; for (let k=0;k<3;k++) out[k] = P[a+k]*w+P[b+k]*u+P[c+k]*v; out[3] = M[A]*w+M[Bv]*u+M[C]*v; if (out.length > 4) { out[4] = A; out[5] = Bv; out[6] = C; out[7] = u; out[8] = v; } } }
     }
     return ok;
   }
@@ -442,19 +450,21 @@ function divide(m, smooth) {
     else if (smooth && bn === 2 && fc[v] > 1) { x = x*.75+bx/8; y = y*.75+by/8; z = z*.75+bz/8; }
     Q[o] = x; Q[o+1] = y; Q[o+2] = z;
   }
-  return new Mesh(Q, G, { mask: K, uv: uv && uv.done(), fuv, grp, grpNames: m.grpNames, clean: m.clean });
+  const sm = m.sm && m.sm.map(S => { const r = new Uint8Array(NV); r.set(S); for (let v = 0; v < nv; v++) for (let j = nbS[v]; j < nbS[v+1]; j++) if (nb[j] > v) r[nv+eid[j]] = (S[v]+S[nb[j]])/2;
+    for (let f = 0; f < nf; f++) { const n = F[f*4+3] === NONE ? 3 : 4; let k = 0; for (let i = 0; i < n; i++) k += S[F[f*4+i]]; r[nv+ne+f] = k/n; } return r; });
+  return new Mesh(Q, G, { mask: K, uv: uv && uv.done(), fuv, grp, grpNames: m.grpNames, clean: m.clean, sm, smn: m.smn });
 }
 
 /* ---------- sklejanie pokrywających się punktów ---------- */
 function weld(m, eps = 1e-5) {
-  let cap = 1024; while (cap < m.nv*2) cap *= 2; const H = new Uint32Array(cap).fill(NONE), re = new Uint32Array(m.nv), P = new Buf(Float32Array), K = new Buf(Float32Array), O = new Buf(Uint32Array), q = x => Math.round(x/eps), A = m.pos; let n = 0;
+  let cap = 1024; while (cap < m.nv*2) cap *= 2; const H = new Uint32Array(cap).fill(NONE), re = new Uint32Array(m.nv), P = new Buf(Float32Array), K = new Buf(Float32Array), src = new Buf(Uint32Array), q = x => Math.round(x/eps), A = m.pos; let n = 0;
   for (let v = 0; v < m.nv; v++) { const x = A[v*3], y = A[v*3+1], z = A[v*3+2], a = q(x), b = q(y), c = q(z); let h = (Math.imul(a,73856093)^Math.imul(b,19349663)^Math.imul(c,83492791))>>>0 & cap-1;
-    for (;;) { const e = H[h]; if (e === NONE) { H[h] = re[v] = n++; P.p3(x,y,z); K.p1(m.mask[v]); break; } if (q(P.a[e*3]) === a && q(P.a[e*3+1]) === b && q(P.a[e*3+2]) === c) { re[v] = e; break; } h = h+1 & cap-1; } }
+    for (;;) { const e = H[h]; if (e === NONE) { H[h] = re[v] = n++; P.p3(x,y,z); K.p1(m.mask[v]); src.p1(v); break; } if (q(P.a[e*3]) === a && q(P.a[e*3+1]) === b && q(P.a[e*3+2]) === c) { re[v] = e; break; } h = h+1 & cap-1; } }
   const F = new Buf(Uint32Array), FT = new Buf(Uint32Array), G = new Buf(Uint16Array);
   for (let f = 0; f < m.nf; f++) { const c = [], t = [];
     for (let k = 0; k < 4; k++) { const v = m.faces[f*4+k]; if (v === NONE) break; const w = re[v]; if (!c.includes(w)) { c.push(w); t.push(m.fuv ? m.fuv[f*4+k] : 0); } }
     if (c.length < 3) continue; if (c.length === 3) { c.push(NONE); t.push(NONE); } F.p4(...c); if (m.fuv) FT.p4(...t); if (m.grp) G.p1(m.grp[f]); }
-  return new Mesh(P.done(), F.done(), { mask: K.done(), uv: m.uv, fuv: m.fuv && FT.done(), grp: m.grp && G.done(), grpNames: m.grpNames });
+  return new Mesh(P.done(), F.done(), { mask: K.done(), uv: m.uv, fuv: m.fuv && FT.done(), grp: m.grp && G.done(), grpNames: m.grpNames, sm: m.sm && m.sm.map(S => Uint8Array.from(src.done(),v => S[v])), smn: m.smn });
 }
 
 /* ---------- Remesh: woksele + surface nets + rzut na oryginał ----------
@@ -509,10 +519,10 @@ function remesh(m, res, symX = 0, prog = () => {}) {
   for (let f = 0; f < G.length; f += 4) for (let k = 1; k < 3; k++) { const a=G[f]*3,b=G[f+k]*3,c=G[f+k+1]*3; vol += R[a]*(R[b+1]*R[c+2]-R[b+2]*R[c+1])+R[a+1]*(R[b+2]*R[c]-R[b]*R[c+2])+R[a+2]*(R[b]*R[c+1]-R[b+1]*R[c]); }
   if (vol < 0) for (let f = 0; f < G.length; f += 4) { const x = G[f+1]; G[f+1] = G[f+3]; G[f+3] = x; }
   const r = new Mesh(R,G,{ clean: true }); r.initOrder(); r.ord = null; prog(.65); r.buildTopo(); prog(.72);
-  const free = new Uint8Array(r.nv), out = [0,0,0,0], X = r.pos; let nfr = 0;
+  const free = new Uint8Array(r.nv), S0m = m.sm || [], out = S0m.length ? [0,0,0,0,0,0,0,0,0] : [0,0,0,0], X = r.pos; let nfr = 0; if (S0m.length) { r.sm = S0m.map(() => new Uint8Array(r.nv)); r.smn = m.smn; }
   const relax = only => { const c = X.slice(), S = r.nbS, N = r.nb; for (let v = 0; v < r.nv; v++) { if (only && !free[v]) continue; let x=0,y=0,z=0; const s=S[v],e=S[v+1],n=(e-s)*2; for (let j=s;j<e;j++) { const w=N[j]*3; x+=c[w];y+=c[w+1];z+=c[w+2]; } X[v*3]=c[v*3]/2+x/n; X[v*3+1]=c[v*3+1]/2+y/n; X[v*3+2]=c[v*3+2]/2+z/n; } };
   for (let i = 0; i < 4; i++) relax(false); // równe oczka, potem rzut na oryginał
-  for (let v = 0; v < r.nv; v++) { if (m.closest(X[v*3],X[v*3+1],X[v*3+2],1.2*h,out)) { X[v*3]=out[0]; X[v*3+1]=out[1]; X[v*3+2]=out[2]; r.mask[v]=out[3]; } else { free[v]=1; nfr++; } if (!(v & 262143)) prog(.75+.22*v/r.nv); }
+  for (let v = 0; v < r.nv; v++) { if (m.closest(X[v*3],X[v*3+1],X[v*3+2],1.2*h,out)) { X[v*3]=out[0]; X[v*3+1]=out[1]; X[v*3+2]=out[2]; r.mask[v]=out[3]; for (let i = 0; i < S0m.length; i++) { const S = S0m[i]; r.sm[i][v] = S[out[4]]*(1-out[7]-out[8])+S[out[5]]*out[7]+S[out[6]]*out[8]+.5; } } else { free[v]=1; nfr++; } if (!(v & 262143)) prog(.75+.22*v/r.nv); }
   if (nfr) for (let i = 0; i < 20; i++) relax(true); // zaklejone dziury wygładzamy
   r.buildGeom(); r.ready = true; return r;
 }
@@ -558,6 +568,8 @@ class Sculptor {
     const shape = (x,y,z) => { let t; if (al) { const u = (x*e0+y*e1+z*e2)*ir, v = (x*f0+y*f1+z*f2)*ir; if (u <= -1 || u >= 1 || v <= -1 || v >= 1) return 0; t = Math.sqrt(Math.sqrt(u*u*u*u+v*v*v*v));
         const px = (u+1)*.5*(AW-1), py = (1-v)*.5*(AH-1), i = px|0, j = py|0, fx = px-i, fy = py-j, o = j*AW+i; av = (AD[o]*(1-fx)+AD[o+1]*fx)*(1-fy)+(AD[o+AW]*(1-fx)+AD[o+AW+1]*fx)*fy; } else t = Math.sqrt(x*x+y*y+z*z)*ir;
       if (t >= 1) return 0; if (lut) { const p = t*63, i = p|0; return lut[i]*(1-p+i)+lut[i+1 > 63 ? 63 : i+1]*(p-i); } return falloff(t,hk); };
+    if (tool === 'mask' && op && op.blur) { m.nh = 0; const M = m.mask, C = m.chunk; for (let r = 0; r < 2; r++) for (let i = 0; i < n; i++) { const v = Q[i], j = v*3; if (G && N[j]*d0+N[j+1]*d1+N[j+2]*d2 > .2) continue;
+        const w = shape(P[j]-cx,P[j+1]-cy,P[j+2]-cz)*(s > 1 ? 1 : s); if (!w) continue; let a = M[v], k = 1; for (let q = m.nbS[v], e = m.nbS[v+1]; q < e; q++) { a += M[m.nb[q]]; k++; } const t = inv ? M[v]+(M[v]-.5)*w*.4 : M[v]+(a/k-M[v])*w; if (t === M[v]) continue; this.keep(v); M[v] = t > 1 ? 1 : t < 0 ? 0 : t; C[v>>>12] = 1; } return n; }
     if (tool === 'mask') { m.nh = 0; if (al) frame(-d0,-d1,-d2); const M = m.mask, C = m.chunk; for (let i = 0; i < n; i++) { const v = Q[i], j = v*3; if (G && N[j]*d0+N[j+1]*d1+N[j+2]*d2 > .2) continue;
         const x = P[j]-cx, y = P[j+1]-cy, z = P[j+2]-cz, w = shape(x,y,z)*av*s; if (!w) continue; this.keep(v); const k = M[v]+sg*w; M[v] = k > 1 ? 1 : k < 0 ? 0 : k; C[v>>>12] = 1; } return n; }
     if (tool === 'snake') { for (let i = 0; i < n; i++) { const v = Q[i], j = v*3, x = P[j]-cx, y = P[j+1]-cy, z = P[j+2]-cz, w = shape(x,y,z); if (w > 0) this.add(v,w,mv[0]*w,mv[1]*w,mv[2]*w); } return n; }
@@ -588,10 +600,10 @@ class Sculptor {
 }
 
 /* ---------- ciężkie operacje: ten sam kod w workerze i w testach ---------- */
-const PAY = { divide: ['pos','faces','mask','uv','fuv','grp','grpNames','nv','nf','nbS','nb','nbB','bnd','clean'], remesh: ['boundaryEdges','pos','mask','tris','triN','nt','nv','nBox','nL','nS','nC'], weld: ['pos','faces','mask','uv','fuv','grp','grpNames','nv','nf'],
+const PAY = { divide: ['pos','faces','mask','uv','fuv','grp','grpNames','nv','nf','nbS','nb','nbB','bnd','clean','sm','smn'], remesh: ['boundaryEdges','sm','smn','pos','mask','tris','triN','nt','nv','nBox','nL','nS','nC'], weld: ['pos','faces','mask','uv','fuv','grp','grpNames','nv','nf','sm','smn'],
   save: ['pos','faces','uv','fuv','tuv','grp','grpNames','ord','nv','nf','nt','tris','triN','nrm','nBox'], build: null, open: null };
 const payload = (op, m) => { const o = {}; for (const k of PAY[op] || Object.keys(m)) if (m[k] !== undefined && m[k] !== null) o[k] = m[k]; return o; };
-const revive = o => { const m = Object.create(Mesh.prototype); for (const k of ['uv','fuv','grp','grpNames','ord','nBox','triN']) m[k] = null; return Object.assign(m,o); };
+const revive = o => { const m = Object.create(Mesh.prototype); for (const k of ['uv','fuv','grp','grpNames','ord','nBox','triN','sm','smn']) m[k] = null; return Object.assign(m,o); };
 const buffers = o => { const s = new Set(), g = x => { if (ArrayBuffer.isView(x)) s.add(x.buffer); else if (x instanceof ArrayBuffer) s.add(x); }; for (const k in o) { g(o[k]); if (Array.isArray(o[k])) o[k].forEach(g); } return [...s]; };
 async function runOp(op, m, a, prog) { let r;
   if (op === 'open') { const p = await readModel(a.buf,a.ext); a.buf = null; prog(.5); r = { mesh: p.mesh.build(), xf: p.xf, skipped: p.skipped }; }
@@ -713,7 +725,7 @@ if (typeof module !== 'undefined') module.exports = Object.assign(typeof CORE_X 
 /* ============================================================
    GLINA / aplikacja: WebGL2, nawigacja C4D, pióro, interfejs
    ============================================================ */
-const VERSION = '0.9.0';
+const VERSION = '0.10.0';
 /* ============================================================
    Języki. W kodzie napisy są po polsku, tu jest ich angielska wersja.
    tr('tekst') tłumaczy stały napis, tl`tekst ${x}` napis z wstawkami ({0}, {1}).
@@ -741,6 +753,9 @@ const EN = {
 'Maska':'Mask','Ctrl + malowanie':'Ctrl + paint','maskuj':'mask','Ctrl Alt + malowanie':'Ctrl Alt + paint','odmaskuj':'unmask','Ctrl + dotknięcie tła':'Ctrl + tap the background','odwróć maskę':'invert the mask','Ctrl + ruch po tle':'Ctrl + drag on the background','wyczyść maskę':'clear the mask','Plik i siatka':'File and mesh','cofnij, ponów':'undo, redo','zapisz, otwórz':'save, open','krawędzie, podłoga':'edges, floor','pełny ekran':'full screen','ukryj panele':'hide the panels',
 'Na Macu działa Cmd i Ctrl, a F1–F4 mogą wymagać klawisza fn. Jeśli na Windows pióro jest widoczne jako „Mysz”, włącz „Użyj Windows Ink” w ustawieniach tabletu Wacom i odśwież stronę.':'On a Mac both Cmd and Ctrl work, and F1–F4 may need the fn key. If the pen shows up as “Mouse” on Windows, turn on “Use Windows Ink” in the Wacom tablet settings and reload the page.','Ta przeglądarka nie obsługuje WebGL2. Otwórz plik w Chrome.':'This browser does not support WebGL2. Open the file in Chrome.',
 'Wypycha powierzchnię':'Pushes the surface out','Dokłada płaskie warstwy':'Adds flat layers','Szybko buduje masę':'Builds up mass quickly','Przesuwa bryłę jak palcem':'Moves the form like a finger','Wyciąga rogi, włosy, macki':'Pulls out horns, hair, tentacles','Pompuje wzdłuż normalnych':'Inflates along the normals','Tnie ostrą bruzdę':'Cuts a sharp groove','Fałda ze ściągnięciem brzegów':'A fold with pinched edges','Ściąga punkty, ostrzy krawędź':'Pulls points together, sharpens an edge','Wyrównuje do płaszczyzny':'Levels to a plane','Szlifuje tylko wypukłości':'Polishes raised areas only','Ścina na płasko':'Trims flat','Wygładza (Shift)':'Smooths (Shift)','Chroni przed pędzlem (Ctrl)':'Protects from the brush (Ctrl)','{0}: {1} (B, potem {2})':'{0}: {1} (B, then {2})',' Podwójne kliknięcie otwiera edycję.':' Double-click to edit.','(B, potem {0})':'(B, then {0})',
+'4 okna':'4 views','4 okna (F5 albo 4, środkowy przycisk myszy)':'4 views (F5 or 4, middle mouse button)','F5 albo 4, także kliknięcie środkowym przyciskiem w oknie':'F5 or 4, or click a view with the middle button','Powiększ okno (F1)':'Maximize view (F1)','Powiększ okno (F2)':'Maximize view (F2)','Powiększ okno (F3)':'Maximize view (F3)','Powiększ okno (F4)':'Maximize view (F4)','F5 albo 4':'F5 or 4','cztery okna i z powrotem':'four views and back','Środkowy klik w oknie':'Middle-click in a view','powiększa to okno':'maximizes that view',
+'Scena':'Scene','Osie X, Y, Z w punkcie 0,0,0 z pliku':'X, Y, Z axes at point 0,0,0 of the file','Siatka robocza przez punkt 0,0,0. W rzutach leży w płaszczyźnie okna.':'A working grid through 0,0,0. In Top, Right and Front it lies in the plane of the view.','Krycie siatki':'Grid opacity','Siatka: {0}':'Grid: {0}',
+'Zwykły':'Basic','Twardy':'Hard','Spray':'Spray','Rozmycie':'Blur','Lasso':'Lasso','Prostokąt':'Rectangle','Nowy':'New','Pędzel maski':'Mask brush','wybierasz w panelu Maska':'pick it in the Mask panel','Własny pędzel maski: kształt, obraz, zachowanie śladu':'Your own mask brush: shape, image, stroke behavior','Wybrany pędzel działa też z Ctrl.':'The selected brush also works with Ctrl.','Krycie maski':'Mask opacity','Zmienia tylko wygląd. Maska chroni tak samo, także przy 0.':'Changes the display only. The mask protects just the same, even at 0.','Zapisz maskę':'Save mask','Zapamiętuje bieżącą maskę. Przywrócisz ją po wyczyszczeniu.':'Stores the current mask. You can restore it after clearing.','Przywróć':'Restore','Przywróć tę maskę':'Restore this mask','Usuń zapisaną maskę':'Delete the saved mask','Maska {0}':'Mask {0}','Zapisano: {0}':'Saved: {0}','Maska jest pusta. Najpierw zamaluj fragment modelu.':'The mask is empty. Paint part of the model first.','Maskuje':'Masks','Odmaskowuje':'Unmasks',
 'Wosk':'Wax','Szary':'Grey','Grafit':'Graphite','UVW map':'UVW map','Własny':'Custom',
 'Rozmiar':'Size','Siła':'Strength','Twardość':'Hardness','Przytrzymaj S i przesuń pióro':'Hold S and move the pen','Przytrzymaj U i przesuń pióro':'Hold U and move the pen','Przytrzymaj O i przesuń pióro':'Hold O and move the pen','Odwrotność':'Invert','Zamienia wypukłe na wklęsłe. Klawisz I, a chwilowo Alt.':'Turns raised into recessed. Key I, or hold Alt.','Symetria X':'Symmetry X','Klawisz X':'Key X','Symetria X włączona':'Symmetry X on','Symetria X wyłączona':'Symmetry X off',
 'Siatka':'Mesh','Punkty':'Points','Ściany':'Faces','Wymiary':'Size','otwarta':'open','szczelna':'watertight','zachowane':'kept','brak':'none','Dzieli każdą ścianę na cztery. Zachowuje UV i obiekty.':'Splits every face into four. Keeps UVs and objects.','Wygładzaj przy podziale':'Smooth when dividing','Wyłącz, żeby zachować ostre krawędzie':'Turn off to keep hard edges','Oczka':'Resolution','Oczka wzdłuż najdłuższego boku':'Cells along the longest side','Po Remeshu ok. {0} ścian':'About {0} faces after Remesh','Buduje równą siatkę, zlewa nakładające się bryły i zamyka dziury. Usuwa UV.':'Builds an even mesh, fuses overlapping forms and closes holes. Removes UVs.','Sklej punkty':'Weld points','Dla plików, które pękają przy rzeźbieniu':'For files that crack when sculpted',
@@ -761,7 +776,7 @@ const EN = {
 'Bez zgody na odczyt nie otworzę tego pliku.':'Without permission to read it, this file cannot be opened.','Pliku {0} nie ma już w tym miejscu.':'The file {0} is no longer there.','Nie udało się otworzyć pliku. Wskaż go przez „Otwórz”.':'Could not open the file. Pick it with “Open”.','Autozapis jest pusty.':'The autosave is empty.','Autozapis, {0}':'Autosave, {0}','dziś, {0}':'today, {0}','wczoraj, {0}':'yesterday, {0}','{0}, {1} ścian':'{0}, {1} faces',
 'W pliku nie ma ścian (linii „f”).':'The file has no faces (“f” lines).','W pliku nie ma siatki, którą da się rzeźbić.':'The file has no mesh that can be sculpted.','Plik jest uszkodzony albo ma nieobsługiwany wariant formatu.':'The file is damaged or uses an unsupported variant of the format.','Ten plik glTF ma skompresowaną siatkę. Zapisz go bez kompresji Draco lub Meshopt.':'This glTF file has a compressed mesh. Save it without Draco or Meshopt compression.','Ten plik glTF korzysta z osobnych plików. Zapisz go jako GLB.':'This glTF file relies on separate files. Save it as GLB.','Wyszłoby ponad 5 mln ścian. Zmniejsz rozdzielczość.':'That would give over 5M faces. Lower the resolution.','Za duża rozdzielczość dla tych proporcji modelu.':'The resolution is too high for these model proportions.','Model jest otwartą powierzchnią bez objętości, więc nie da się go przebudować. Użyj Divide.':'The model is an open surface with no volume, so it cannot be remeshed. Use Divide.'
 };
-for (const k of ['Standard','Clay','ClayBuildup','Move','SnakeHook','Inflate','DamStandard','Crease','Pinch','Flatten','hPolish','TrimDynamic','Smooth','Divide','Remesh','UV','Offset U','Offset V','Length U','Length V','mm','Shift','Alt','Ctrl','Tab','English','Polski','Ctrl O','Ctrl S','Ctrl Shift S','Ctrl D','Ctrl R','Ctrl+Z','Ctrl+Shift+Z','F1','F2','F3','F4','F1, F2, F3, F4','Ctrl Z, Ctrl Shift Z','Ctrl S, Ctrl O']) EN[k] = EN[k] || k;
+for (const k of ['World Axis','Workplane','×','Standard','Clay','ClayBuildup','Move','SnakeHook','Inflate','DamStandard','Crease','Pinch','Flatten','hPolish','TrimDynamic','Smooth','Divide','Remesh','UV','Offset U','Offset V','Length U','Length V','mm','Shift','Alt','Ctrl','Tab','English','Polski','Ctrl O','Ctrl S','Ctrl Shift S','Ctrl D','Ctrl R','Ctrl+Z','Ctrl+Shift+Z','F1','F2','F3','F4','F1, F2, F3, F4','Ctrl Z, Ctrl Shift Z','Ctrl S, Ctrl O']) EN[k] = EN[k] || k;
 
 const root = document.documentElement;
 const $ = s => document.querySelector(s), el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; };
@@ -788,7 +803,8 @@ const BR = [ // id, nazwa, litera, opis, profil przekroju (ikona)
   ['mask','Maska','A','Chroni przed pędzlem (Ctrl)','M2 18H10M12 18H28M30 18H38M12 18V10H28V18']
 ];
 const st = { tool: 'standard', size: 60, s: {}, hard: {}, sym: false, inv: false, pSize: false, pStr: true, gamma: 1, stab: 0, guard: true,
-  mat: 0, uvsp: .12, uvgl: 24, wire: false, flat: false, grid: false, cav: true, res: 128, smt: true, symAt: 0, mm: 100 };
+  mat: 0, uvsp: .12, uvgl: 24, wire: false, flat: false, grid: false, cav: true, res: 128, smt: true, symAt: 0, mm: 100,
+  mb: 'mask', mo: 1, axis: false, wp: false, wpo: .8 }; // mb: pędzel maski, mo: krycie maski na ekranie, wp: Workplane
 for (const k in TOOLS) { st.s[k] = TOOLS[k].s; st.hard[k] = TOOLS[k].hard; }
 
 /* materiały: kolor światła, kolor cienia, połysk (siła i ostrość) */
@@ -801,8 +817,9 @@ function editMat(k, v) { if (st.mat === 4 && k !== 'hex') st[k === 'sp' ? 'uvsp'
 
 /* ---------- kamera ---------- */
 const FOV = 35*Math.PI/180;
-const cam = { pos: [0,0,5], yaw: 0, pitch: 0, dist: 5, ortho: false, R: [1,0,0], U: [0,1,0], F: [0,0,-1] };
-let W = 1, H = 1, center = [0,0,0], radius = 1.5;
+const VK = ['persp','top','right','front'], VANG = [[.6,.35],[0,Math.PI/2],[Math.PI/2,0],[0,0]];
+const cams = VK.map((v,i) => ({ pos: [0,0,5], yaw: VANG[i][0], pitch: VANG[i][1], dist: 5, ortho: i > 0, R: [1,0,0], U: [0,1,0], F: [0,0,-1] }));
+let cam = cams[0], act = 0, quad = false, VW = 1, VH = 1, OX = 0, OY = 0, W = 1, H = 1, center = [0,0,0], radius = 1.5;
 const dot = (a,b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2], addS = (a,b,k) => [a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k], sub = (a,b) => [a[0]-b[0],a[1]-b[1],a[2]-b[2]];
 function basis() { const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
   cam.R = [cy,0,-sy]; cam.F = [-sy*cp,-sp,-cy*cp]; cam.U = [-sy*sp,cp,-cy*sp]; }
@@ -813,14 +830,13 @@ function wpp(p) { const t = 2*Math.tan(FOV/2)/H; return cam.ortho ? cam.dist*t :
 function project(p) { const d = sub(p,cam.pos), z = cam.ortho ? cam.dist : dot(d,cam.F), k = H/2/(z*Math.tan(FOV/2)); return [W/2+dot(d,cam.R)*k, H/2-dot(d,cam.U)*k]; }
 function pick(x, y) { if (!mesh) return null; const [o,d] = ray(x,y), h = mesh.raycast(...o,...d); if (h) h.d = d; return h; }
 function mvp() { // projekcja * widok, kolumnami
-  const { R,U,F,pos } = cam, zc = dot(sub(center,pos),F), t = Math.tan(FOV/2), a = W/H, r = radius*1.05+.6; let n, f, P;
+  const { R,U,F,pos } = cam, zc = dot(sub(center,pos),F), t = Math.tan(FOV/2), a = W/H, r = st.axis ? Math.max(radius*1.05+.6,reach()) : radius*1.05+.6; let n, f, P;
   if (cam.ortho) { n = zc-r-20; f = zc+r+20; const h = cam.dist*t; P = [1/(h*a),1/h,-2/(f-n),-(f+n)/(f-n),0]; }
   else { f = Math.max(zc+r+16,.1); n = Math.max(zc-r, cam.dist*.004, .0008); P = [1/(t*a),1/t,-(f+n)/(f-n),-2*f*n/(f-n),-1]; }
   const tr = [-dot(R,pos),-dot(U,pos),dot(F,pos)], m = new Float32Array(16);
   for (let i = 0; i < 3; i++) { m[i*4] = P[0]*R[i]; m[i*4+1] = P[1]*U[i]; m[i*4+2] = P[2]*-F[i]; m[i*4+3] = P[4]*-F[i]; }
   m[12] = P[0]*tr[0]; m[13] = P[1]*tr[1]; m[14] = P[2]*tr[2]+P[3]; m[15] = cam.ortho ? 1 : -tr[2]; return m; }
 function frameAll() { cam.dist = radius/Math.sin(FOV/2)*1.08*(small() ? .8 : 1)*Math.max(1,H/W); cam.pos = addS(center,cam.F,-cam.dist); draw(); }
-function setView(v) { const V = { persp: [.6,.35], top: [0,Math.PI/2], right: [Math.PI/2,0], front: [0,0] }[v]; cam.ortho = v !== 'persp'; [cam.yaw,cam.pitch] = V; basis(); frameAll(); ui.view(v); }
 function measure() { const b = mesh.bbox(); center = [(b[0]+b[3])/2,(b[1]+b[4])/2,(b[2]+b[5])/2]; radius = Math.hypot(b[3]-b[0],b[4]-b[1],b[5]-b[2])/2 || 1; mesh.bb = b; }
 
 /* ---------- WebGL ---------- */
@@ -828,7 +844,7 @@ function prog(v, f) { const p = gl.createProgram(); for (const [t,s] of [[gl.VER
   ['aP','aN','aM','aT'].forEach((n,i) => gl.bindAttribLocation(p,i,n)); gl.linkProgram(p); const u = {}; for (let i = 0; i < gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p,i).name; u[n] = gl.getUniformLocation(p,n); } return { p, u }; }
 const pMesh = prog(`in vec3 aP,aN; in float aM; in vec2 aT; uniform mat4 M; uniform vec3 R,U,F,E; uniform float ort; out vec3 n,v,ob,on; out vec2 tc; out float k;
 void main(){ gl_Position=M*vec4(aP,1.); n=vec3(dot(aN,R),dot(aN,U),-dot(aN,F)); vec3 d=ort>.5?F:aP-E; v=vec3(dot(d,R),dot(d,U),-dot(d,F)); k=aM; ob=aP; on=aN; tc=aT; }`,
-`in vec3 n,v,ob,on; in vec2 tc; in float k; uniform int map; uniform sampler2D tx; uniform vec3 base,shade,t2; uniform vec4 tr; uniform float top; uniform float sp,gls; uniform bool flatS,cav; out vec4 o; uniform float dpr;
+`in vec3 n,v,ob,on; in vec2 tc; in float k; uniform int map; uniform sampler2D tx; uniform vec3 base,shade,t2; uniform vec4 tr; uniform float top; uniform float sp,gls; uniform bool flatS,cav; uniform float mo; out vec4 o; uniform float dpr;
 void main(){ vec3 V=-normalize(v), N=normalize(n); if(flatS) N=normalize(cross(dFdx(v),dFdy(v))); if(dot(N,V)<0.) N=-N;
  vec3 L1=normalize(vec3(-.45,.75,.62)), L2=normalize(vec3(.85,-.1,.35)), Hh=normalize(L1+V);
  vec3 al=base, sh=shade;
@@ -841,7 +857,7 @@ void main(){ vec3 V=-normalize(v), N=normalize(n); if(flatS) N=normalize(cross(d
  vec3 c; { float d=dot(N,L1)*.5+.5; d=mix(d*d,max(dot(N,L1),0.),.35); c=mix(sh,al,d);
   c+=al*.22*max(dot(N,L2),0.)*vec3(.75,.88,1.1); c+=sp*pow(max(dot(N,Hh),0.),gls); float f=pow(1.-max(dot(N,V),0.),3.); c+=f*.16*vec3(.8,.9,1.); 
   if(cav&&!flatS){ vec3 w=normalize(n); float cu=(dFdx(w).x+dFdy(w).y)*dpr; c*=1.+clamp(cu*2.2,-.38,.25); } }
- c=mix(c,c*vec3(.30,.32,.36),clamp(k,0.,1.)*.92); o=vec4(pow(c,vec3(.92)),1.); }`);
+ c=mix(c,c*vec3(.30,.32,.36),clamp(k,0.,1.)*.92*mo); o=vec4(pow(c,vec3(.92)),1.); }`);
 const pLine = prog(`in vec3 aP; uniform mat4 M; out vec3 w; void main(){ gl_Position=M*vec4(aP,1.); w=aP; }`,
 `in vec3 w; uniform vec4 col; uniform vec3 C; uniform float fade; out vec4 o; void main(){ float a=fade>0.?smoothstep(fade,fade*.2,distance(w.xz,C.xz)):1.; o=vec4(col.rgb,col.a*a); }`);
 /* ============================================================
@@ -852,9 +868,9 @@ const T0 = { ou: 0, ov: 0, lu: 1, lv: 1, rot: 0, op: 1, tile: true, link: true, 
 const F0 = { src: 'grid', ou: 0, ov: 0, lu: 1.25, lv: 1.25, rot: 0, op: .92, bri: .86, tile: true, link: true, h: 0 };
 const S0 = { on: true, op: .55, soft: .25, az: 145, el: 55, contact: .5 };
 const look = { uvw: { ...T0 }, own: { ...T0 }, ownOn: false, fl: { ...F0 }, sh: { ...S0 } };
-try { const o = JSON.parse(localStorage.getItem('glina-look') || '{}'), into = (a,b) => { for (const k in a) if (b && typeof b[k] === typeof a[k] && !Number.isNaN(b[k])) a[k] = b[k]; }; for (const k of ['uvw','own','fl','sh']) into(look[k],o[k]); st.grid = o.grid === true; look.fl.h = 0; } catch (e) {}
+try { const o = JSON.parse(localStorage.getItem('glina-look') || '{}'), into = (a,b) => { for (const k in a) if (b && typeof b[k] === typeof a[k] && !Number.isNaN(b[k])) a[k] = b[k]; }; for (const k of ['uvw','own','fl','sh']) into(look[k],o[k]); st.grid = o.grid === true; st.axis = o.axis === true; st.wp = o.wp === true; for (const k of ['mo','wpo']) if (o[k] >= 0 && o[k] <= 1) st[k] = o[k]; look.fl.h = 0; } catch (e) {}
 let shDirty = true;
-function lookChanged() { shDirty = true; draw(); clearTimeout(lookChanged.t); lookChanged.t = setTimeout(() => { try { localStorage.setItem('glina-look',JSON.stringify({ uvw: look.uvw, own: look.own, fl: look.fl, sh: look.sh, grid: st.grid })); } catch (e) {} },300); }
+function lookChanged() { shDirty = true; draw(); clearTimeout(lookChanged.t); lookChanged.t = setTimeout(() => { try { localStorage.setItem('glina-look',JSON.stringify({ uvw: look.uvw, own: look.own, fl: look.fl, sh: look.sh, grid: st.grid, axis: st.axis, wp: st.wp, mo: st.mo, wpo: st.wpo })); } catch (e) {} },300); }
 const texNow = () => st.mat === 4 ? look.uvw : look.own, texOn = () => st.mat === 4 || look.ownOn && !!texs.own, floorAt = () => floorY+look.fl.h;
 
 const texs = {}; /* wbudowane ładują się przy pierwszym użyciu; own i floor to pliki użytkownika */
@@ -922,6 +938,54 @@ function lookUI(sec, box) {
   g.append(el('h3','','Cień')); const sh = look.sh, SP = k => v => { sh[k] = v; lookChanged(); }, SG = k => () => sh[k]; toggle(g,'Cień na podłodze',SG('on'),v => { sh.on = v; lookChanged(); ui.sync(); }); g = box(g,SG('on'));
   slider(g,'Siła',{ min: 0, max: 1, k: 100, get: SG('op'), set: SP('op'), fmt: pct }); slider(g,'Miękkość',{ min: 0, max: 1, k: 100, get: SG('soft'), set: SP('soft'), fmt: pct }); slider(g,'Kierunek światła',{ min: 0, max: 360, step: 1, get: SG('az'), set: SP('az'), fmt: v => Math.round(v)+'°' }); slider(g,'Wysokość światła',{ min: 15, max: 90, step: 1, get: SG('el'), set: SP('el'), fmt: v => Math.round(v)+'°', tip: 'Nisko: długi cień. 90°: światło prosto z góry.' }); slider(g,'Cień kontaktowy',{ min: 0, max: 1, k: 100, get: SG('contact'), set: SP('contact'), fmt: pct, tip: 'Przyciemnienie tam, gdzie model jest blisko podłogi' }); }
 
+/* ============================================================
+   Okna widoku (jak w C4D), World Axis, Workplane
+   Każde okno ma własną kamerę. usePane() podstawia ją pod cam, a wymiary okna pod W, H (początek: OX, OY),
+   więc pędzle i nawigacja nie muszą wiedzieć, ile okien jest na ekranie.
+   ============================================================ */
+function paneRect(i) { if (!quad) return [0,0,VW,VH]; const w = Math.floor((VW-2)/2), h = Math.floor((VH-2)/2), c = i&1, r = i>>1; return [c ? w+2 : 0,r ? h+2 : 0,Math.max(1,c ? VW-w-2 : w),Math.max(1,r ? VH-h-2 : h)]; }
+function usePane(i) { act = i; cam = cams[i]; [OX,OY,W,H] = paneRect(i); }
+function eachPane(fn) { const a = act; for (let i = 0; i < 4; i++) { usePane(i); fn(i); } usePane(a); }
+const paneAt = (x, y) => (x >= paneRect(1)[0] ? 1 : 0)+(y >= paneRect(2)[1] ? 2 : 0);
+function placePane() { const s = $('#cur').style, f = $('#pframe').style; s.left = f.left = OX+'px'; s.top = f.top = OY+'px'; s.width = f.width = W+'px'; s.height = f.height = H+'px'; }
+function focusPane(i) { if (i === act) return; usePane(i); placePane(); ui.view(); draw(); }
+const aligned = i => Math.abs(cams[i].yaw-VANG[i][0])+Math.abs(cams[i].pitch-VANG[i][1]) < 1e-4;
+function resetCam() { [cam.yaw,cam.pitch] = VANG[act]; basis(); frameAll(); }
+function showPanes() { root.classList.toggle('quad',quad); usePane(act); placePane(); document.querySelectorAll('.pn').forEach((b,i) => { const r = quad ? paneRect(i) : [0,0]; b.style.left = r[0]+(small() && !(i&1) ? 50 : 10)+'px'; b.style.top = r[1]+10+'px'; }); ui.view(); draw(); needHover = true; }
+function setQuad(on) { if (stroke || nav) return; quad = on; eachPane(i => { if (i && !aligned(i)) resetCam(); }); showPanes(); ui.sync(); }
+/* F1–F4: w 4 oknach powiększa wybrane; drugi raz ten sam widok wraca do ustawienia wyjściowego */
+function setView(v) { if (stroke || nav) return; const i = VK.indexOf(v), same = !quad && act === i; quad = false; usePane(i); if (same || i && !aligned(i)) resetCam(); showPanes(); ui.sync(); }
+
+/* ---------- Workplane: nieskończona siatka liczona na piksel; gęstość dobiera się do zoomu ---------- */
+const pWp = prog(`out vec2 p; void main(){ p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.); gl_Position=vec4(p,0.,1.); }`,
+`in vec2 p; uniform mat4 M; uniform vec3 E,R,U,F,O,cu,cv; uniform vec2 k; uniform float ort,st,fr,op; uniform int ax; out vec4 o;
+float ln(vec2 g,vec2 f,float s){ vec2 q=g/s,w=f/s; vec2 a=(1.-min(abs(fract(q-.5)-.5)/w,1.))*(1.-smoothstep(.12,.45,w)); return max(a.x,a.y); }
+void main(){ vec3 a=E,d=F+R*p.x*k.x+U*p.y*k.y; if(ort>.5){ a=E+R*p.x*k.x+U*p.y*k.y; d=F; }
+ float dn=d[ax], t=(O[ax]-a[ax])/(abs(dn)<1e-6?1e-6:dn); vec3 w=a+d*t-O; vec2 g=ax==1?w.xz:ax==2?w.xy:w.zy, f=max(fwidth(g),vec2(1e-9));
+ if(abs(dn)<1e-5||(ort<.5&&t<=0.)) discard;
+ float l=max(max(ln(g,f,st)*fr*.5,ln(g,f,st*10.)*mix(.5,.85,fr)),ln(g,f,st*100.)*.85); vec4 c=vec4(vec3(.07,.075,.08),l*op);
+ vec2 z=(1.-min(abs(g)/f/1.2,1.))*(1.-smoothstep(.3,3.,f/st/10.)); float zz=max(z.x,z.y); if(zz>.01) c=mix(c,vec4(z.y>=z.x?cu:cv,min(1.,op*1.5)),zz);
+ if(c.a<.004) discard; o=c; vec4 h=M*vec4(w+O,1.); gl_FragDepth=ort>1.5?.99998:clamp(h.z/h.w*.5+.5,0.,.99998); }`);
+/* kreska o stałej grubości w pikselach; wb różne od wa daje grot */
+const pAx = prog(`uniform mat4 M; uniform vec3 a,b; uniform vec2 px,wd; void main(){ vec4 A=M*vec4(a,1.),B=M*vec4(b,1.); float e=.002; if(A.w<e&&B.w>e) A=mix(A,B,(e-A.w)/(B.w-A.w)); if(B.w<e&&A.w>e) B=mix(B,A,(e-B.w)/(A.w-B.w));
+ vec2 d=(B.xy/B.w-A.xy/A.w)/px; float l=length(d); d=l>1e-4?d/l:vec2(1.,0.); bool q=gl_VertexID>1; vec4 P=q?B:A; P.xy+=vec2(-d.y,d.x)*(float(gl_VertexID&1)*2.-1.)*(q?wd.y:wd.x)*px*P.w; gl_Position=P; }`,`uniform vec4 col; out vec4 o; void main(){ o=col; }`);
+const AXC = [[.93,.27,.22],[.42,.80,.30],[.30,.55,1]], AXH = ['#ff6a5c','#7fd65a','#6ea6ff'];
+let axL = 2; const world0 = () => xf.c.map(c => -c*xf.s); // punkt 0,0,0 z pliku w układzie aplikacji
+function measureAxis() { const O = world0(), b = mesh.bb, r = radius*1.5; let m = 0; for (let k = 0; k < 3; k++) m = Math.max(m,Math.abs(b[k]-O[k]),Math.abs(b[k+3]-O[k])); axL = Math.hypot(...sub(center,O)) > 4*radius ? r : Math.max(r*.8,m*1.3); }
+const reach = () => Math.min(60,Math.hypot(...sub(center,world0()))+axL+.1); // dalej sięga bryła widzenia, gdy rysujemy osie
+function gridStep() { const wp = cam.dist*2*Math.tan(FOV/2)/H, e = Math.log10(Math.max(1e-12,wp*7/xf.s)), n = Math.ceil(e); return { step: 10**n, fr: Math.min(1,(n-e)*1.5) }; }
+function drawWorkplane(M) { const u = pWp.u, F = cam.F, k = cam.ortho ? F.findIndex(v => Math.abs(v) > .9999) : -1, flat = k >= 0, ax = flat ? k : 1, t = Math.tan(FOV/2)*(cam.ortho ? cam.dist : 1), g = gridStep(), [iu,iv] = [[2,1],[0,2],[0,1]][ax];
+  gl.useProgram(pWp.p); gl.uniformMatrix4fv(u.M,false,M); gl.uniform3fv(u.E,cam.pos); gl.uniform3fv(u.R,cam.R); gl.uniform3fv(u.U,cam.U); gl.uniform3fv(u.F,F); gl.uniform3fv(u.O,world0()); gl.uniform2f(u.k,t*W/H,t); gl.uniform1f(u.ort,flat ? 2 : cam.ortho ? 1 : 0); gl.uniform1i(u.ax,ax);
+  gl.uniform1f(u.st,g.step*xf.s); gl.uniform1f(u.fr,g.fr); gl.uniform1f(u.op,st.wpo); gl.uniform3fv(u.cu,AXC[iu].map(v => v*.8)); gl.uniform3fv(u.cv,AXC[iv].map(v => v*.8)); gl.bindVertexArray(vao0); gl.depthMask(false); gl.drawArrays(gl.TRIANGLES,0,3); gl.depthMask(true); }
+function drawAxis(M, dpr) { const u = pAx.u, O = world0(), px = [2/(W*dpr),2/(H*dpr)], seg = (a,b,w0,w1) => { gl.uniform3fv(u.a,a); gl.uniform3fv(u.b,b); gl.uniform2f(u.wd,w0*dpr,w1*dpr); gl.drawArrays(gl.TRIANGLE_STRIP,0,4); };
+  gl.useProgram(pAx.p); gl.uniformMatrix4fv(u.M,false,M); gl.uniform2fv(u.px,px); gl.bindVertexArray(vao0); gl.depthMask(false);
+  for (const pass of [0,1]) { gl.depthFunc(pass ? gl.LEQUAL : gl.GREATER); for (let k = 0; k < 3; k++) { const d = [0,0,0]; d[k] = 1; const b = addS(O,d,axL), h = Math.min(axL*.3,13*wpp(b)), c = addS(O,d,axL-h); gl.uniform4f(u.col,...AXC[k],pass ? 1 : .28); seg(O,c,.9,.9); if (Math.abs(dot(d,cam.F)) < .985) seg(c,b,4.5,0); } }
+  gl.depthFunc(gl.LEQUAL); gl.depthMask(true); }
+/* mały znacznik osi w rogu okna i rozstaw siatki */
+function gizmo() { const x0 = OX, y0 = OY+H, low = !quad || act > 1, x = x0+34+(small() && quad && !(act&1) ? 42 : 0), y = y0-(low && !small() && innerWidth > 1180 && !(act&1) ? 66 : 44), L = quad ? 19 : 23; let s = '';
+  if (st.axis) s += [0,1,2].map(k => ({ k, z: cam.F[k], a: cam.R[k]*L, b: -cam.U[k]*L })).sort((a,b) => b.z-a.z).map(({ k, a, b }) => { const l = Math.hypot(a,b), e = l < 3 ? 0 : (l+8)/l; return `<path d="M${x} ${y}l${a.toFixed(1)} ${b.toFixed(1)}" stroke="${AXH[k]}"/>`+(e ? `<text x="${(x+a*e).toFixed(1)}" y="${(y+b*e+4).toFixed(1)}" fill="${AXH[k]}">${'XYZ'[k]}</text>` : ''); }).join('');
+  if (st.wp) { const g = gridStep(), v = g.fr > .45 ? g.step : g.step*10; s += `<text class="gs" x="${x+(st.axis ? quad ? 36 : 40 : -22)}" y="${y+4}">${tl`Siatka: ${v >= 1 ? fmt(v) : String(+v.toPrecision(1)).replace('.',DS())}`}</text>`; } return s; }
+
 const pBg = prog(`out float y; void main(){ vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.); y=p.y*.5+.5; gl_Position=vec4(p,.99999,1.); }`,
 `in float y; out vec4 o; void main(){ float d=fract(sin(dot(gl_FragCoord.xy,vec2(12.9,78.2)))*43758.5)/255.; o=vec4(mix(vec3(.245,.255,.265),vec3(.435,.45,.46),y)+d,1.); }`);
 const buf = { p: gl.createBuffer(), n: gl.createBuffer(), m: gl.createBuffer(), i: gl.createBuffer(), w: gl.createBuffer(), g: gl.createBuffer(), l: gl.createBuffer(), t: gl.createBuffer(), iu: gl.createBuffer() };
@@ -965,31 +1029,37 @@ function cull(M) { // odrzuca klastry poza kadrem i odwrócone tyłem
   for (const [a,n] of P) { const k = ran.length; if (k && ran[k-2]+ran[k-1] === a) ran[k-1] += n; else ran.push(a,n); } }
 let dirty = true; const draw = () => { dirty = true; };
 function render() {
-  const dpr = Math.min(window.devicePixelRatio||1,2), w = Math.round(W*dpr), h = Math.round(H*dpr); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  const dpr = Math.min(window.devicePixelRatio||1,2), w = Math.round(VW*dpr), h = Math.round(VH*dpr); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
   if (mesh && needUp) flushUp(); if (mesh && st.grid && look.sh.on && shDirty && !(stroke && mesh.nt > 4e5)) drawShadow();
-  gl.viewport(0,0,w,h); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.clear(gl.DEPTH_BUFFER_BIT|gl.COLOR_BUFFER_BIT);
+  gl.viewport(0,0,w,h); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.clearColor(.1,.105,.11,1); gl.clear(gl.DEPTH_BUFFER_BIT|gl.COLOR_BUFFER_BIT);
+  const a = act; let gz = ''; gl.enable(gl.SCISSOR_TEST); for (let i = 0; i < 4; i++) { if (!quad && i !== a) continue; usePane(i); const x0 = Math.round(OX*dpr), x1 = Math.round((OX+W)*dpr), y0 = Math.round(OY*dpr), y1 = Math.round((OY+H)*dpr); gl.viewport(x0,h-y1,x1-x0,y1-y0); gl.scissor(x0,h-y1,x1-x0,y1-y0);
+    renderPane(dpr,perf.lod || i !== a && !!(stroke || nav) && mesh.nt > 6e5); if (mesh && (st.axis || st.wp)) gz += gizmo(); } usePane(a); gl.disable(gl.SCISSOR_TEST); if (gz !== render.gz) $('#gz').innerHTML = render.gz = gz; }
+/* lod: uproszczona siatka, na czas ruchu albo w oknach, w których akurat nie pracujesz */
+function renderPane(dpr, lod) {
   gl.depthMask(false); gl.useProgram(pBg.p); gl.bindVertexArray(vao0); gl.drawArrays(gl.TRIANGLES,0,3); gl.depthMask(true);
   if (!mesh) return; const M = mvp();
   if (needUp) flushUp();
   const T4 = st.mat === 4 ? tex('uvw') : texOn() ? texs.own : null, tn = texNow(), useUV = !!(T4 && mesh.uv && mesh.tuv && (tn.proj === 'auto' || tn.proj === 'uv')); if (useUV && !seam) buildSeam(); const IB = useUV ? buf.iu : buf.i, m = matNow();
   gl.useProgram(pMesh.p); let u = pMesh.u; gl.uniformMatrix4fv(u.M,false,M); gl.uniform3fv(u.R,cam.R); gl.uniform3fv(u.U,cam.U); gl.uniform3fv(u.F,cam.F); gl.uniform3fv(u.E,cam.pos);
-  gl.uniform1f(u.ort,cam.ortho?1:0); { const a = tn.rot*Math.PI/180; gl.uniform1i(u.map,T4 && T4.ok ? useUV ? 1 : { flat: 3, sphere: 4, cyl: 5 }[tn.proj] || 2 : 0); gl.uniform4f(u.tr,tn.ou,tn.ov,tn.lu,tn.lv); gl.uniform3f(u.t2,Math.cos(a),Math.sin(a),tn.tile ? 1 : 0); gl.uniform1f(u.top,tn.op); } gl.uniform3fv(u.base,m.base); gl.uniform3fv(u.shade,m.shade); gl.uniform1f(u.sp,m.sp); gl.uniform1f(u.gls,m.gl); gl.activeTexture(gl.TEXTURE0); gl.uniform1i(u.tx,0); if (T4 && T4.ok) gl.bindTexture(gl.TEXTURE_2D,T4.t); gl.uniform1i(u.flatS,st.flat); gl.uniform1i(u.cav,st.cav); gl.uniform1f(u.dpr,dpr*2.5);
+  gl.uniform1f(u.ort,cam.ortho?1:0); { const a = tn.rot*Math.PI/180; gl.uniform1i(u.map,T4 && T4.ok ? useUV ? 1 : { flat: 3, sphere: 4, cyl: 5 }[tn.proj] || 2 : 0); gl.uniform4f(u.tr,tn.ou,tn.ov,tn.lu,tn.lv); gl.uniform3f(u.t2,Math.cos(a),Math.sin(a),tn.tile ? 1 : 0); gl.uniform1f(u.top,tn.op); } gl.uniform3fv(u.base,m.base); gl.uniform3fv(u.shade,m.shade); gl.uniform1f(u.sp,m.sp); gl.uniform1f(u.gls,m.gl); gl.activeTexture(gl.TEXTURE0); gl.uniform1i(u.tx,0); if (T4 && T4.ok) gl.bindTexture(gl.TEXTURE_2D,T4.t); gl.uniform1i(u.flatS,st.flat); gl.uniform1i(u.cav,st.cav); gl.uniform1f(u.mo,st.mo); gl.uniform1f(u.dpr,dpr*2.5);
   if (st.wire) { gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1,1); }
-  if (perf.lod && !lodOK) buildLodBuf(); gl.bindVertexArray(vao); if (useUV) { gl.bindBuffer(gl.ARRAY_BUFFER,buf.t); gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3,2,gl.FLOAT,false,0,0); } else gl.disableVertexAttribArray(3);
-  if (perf.lod) { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buf.l); gl.drawElements(gl.TRIANGLES,mesh.lod.length,gl.UNSIGNED_INT,0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buf.i); }
+  if (lod && !lodOK) buildLodBuf(); gl.bindVertexArray(vao); if (useUV) { gl.bindBuffer(gl.ARRAY_BUFFER,buf.t); gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3,2,gl.FLOAT,false,0,0); } else gl.disableVertexAttribArray(3);
+  if (lod) { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buf.l); gl.drawElements(gl.TRIANGLES,mesh.lod.length,gl.UNSIGNED_INT,0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buf.i); }
   else { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,IB); cull(M); for (let i = 0; i < ran.length; i += 2) gl.drawElements(gl.TRIANGLES,ran[i+1]*3,gl.UNSIGNED_INT,ran[i]*12); } gl.disable(gl.POLYGON_OFFSET_FILL);
   gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(pLine.p); u = pLine.u; gl.uniform3fv(u.C,center);
-  if (st.wire && !(perf.lod)) { if (!wireOK) buildWire(); gl.uniformMatrix4fv(u.M,false,M); gl.uniform4f(u.col,.04,.05,.06,.42); gl.uniform1f(u.fade,0); gl.bindVertexArray(vao); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buf.w); gl.drawElements(gl.LINES,wireN,gl.UNSIGNED_INT,0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buf.i); }
+  if (st.wire && !lod) { if (!wireOK) buildWire(); gl.uniformMatrix4fv(u.M,false,M); gl.uniform4f(u.col,.04,.05,.06,.42); gl.uniform1f(u.fade,0); gl.bindVertexArray(vao); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buf.w); gl.drawElements(gl.LINES,wireN,gl.UNSIGNED_INT,0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buf.i); }
+  if (st.wp) drawWorkplane(M);
   if (st.grid) { const G = M.slice(); for (let i = 0; i < 4; i++) G[12+i] += M[4+i]*(floorAt()+.0015); gl.depthMask(false); drawFloor(M);
     gl.useProgram(pLine.p); gl.uniformMatrix4fv(u.M,false,G); gl.uniform1f(u.fade,6); gl.bindVertexArray(vaoG); gl.uniform4f(u.col,.85,.20,.16,.9); gl.drawArrays(gl.LINES,0,2); gl.uniform4f(u.col,.16,.38,.88,.9); gl.drawArrays(gl.LINES,2,2); gl.depthMask(true); }
+  if (st.axis) drawAxis(M,dpr);
   gl.disable(gl.BLEND); gl.bindVertexArray(null);
 }
 
 /* ---------- dokument, undo ---------- */
-function setMesh(m, o = {}) { if (!m.ready) m.build(); mesh = m; sc = new Sculptor(m); mesh.areaV = mesh.area(); measure(); uploadAll(); if (o.frame) { floorY = mesh.bb[1]; look.fl.h = 0; frameAll(); } ui.info(); }
+function setMesh(m, o = {}) { if (!m.ready) m.build(); mesh = m; sc = new Sculptor(m); mesh.areaV = mesh.area(); measure(); uploadAll(); if (o.frame) { floorY = mesh.bb[1]; look.fl.h = 0; measureAxis(); eachPane(() => { basis(); frameAll(); }); } ui.info(); }
 function newDoc(m, x, name) { if (!m.ready) m.build();  undoS.length = redoS.length = 0; xf = x; docName = name; fileHandle = null;
   const cx = -x.c[0]*x.s, b = m.bbox(), off = Math.abs(cx-(b[0]+b[3])/2) > .03; st.symAt = off ? (b[0]+b[3])/2 : cx; 
-  ui.closeStart(); basis(); setMesh(m,{ frame: true }); st.res = Math.max(128,Math.min(1000,Math.round(Math.sqrt(m.nf/estimate(1))/8)*8)); ui.sync(); unsaved = false; ui.title(); ui.undo(); }
+  ui.closeStart(); setMesh(m,{ frame: true }); st.res = Math.max(128,Math.min(1000,Math.round(Math.sqrt(m.nf/estimate(1))/8)*8)); ui.sync(); unsaved = false; ui.title(); ui.undo(); }
 const size = e => e.k === 'stroke' ? e.d.idx.length*20 : e.k === 'mask' ? e.mask.byteLength : ['pos','faces','mask','tris','uv','fuv','tuv'].reduce((s,k) => s+(e.mesh[k] ? e.mesh[k].byteLength : 0),0);
 function push(e) { undoS.push(e); redoS.length = 0; let b = 0; for (let i = undoS.length-1; i >= 0; i--) { b += size(undoS[i]); if (b > undoBytes() || undoS.length-i > 300) { undoS.splice(0,i+1); break; } } changed(); }
 function changed() { unsaved = true; ui.title(); ui.undo(); clearTimeout(changed.t); changed.t = setTimeout(autosave,12000); }
@@ -1020,11 +1090,16 @@ const estimate = res => { const b = mesh.bb, d = Math.max(b[3]-b[0],b[4]-b[1],b[
 function doDivide() { if (busyOn) return; const c = quads(); if (c > maxF()) return toast(tl`Po podziale byłoby ${big(c)} ścian. Limit to ${big(maxF())}.`); topo('Dzielę siatkę…','divide',{ smooth: st.smt }); }
 async function doRemesh() { if (busyOn) return; const e = estimate(st.res); if (e > maxF()*1.05) return toast(tl`Wyszłoby ok. ${big(e)} ścian. Limit to ${big(maxF())}, zmniejsz rozdzielczość.`); const lost = mesh.uv || (mesh.grpNames && mesh.grpNames.length > 1); if (await topo('Przebudowuję siatkę…','remesh',{ res: st.res, symX: st.symAt }) && lost) toast('Remesh usunął UV i podział na obiekty. Ctrl+Z je przywraca.',5000); }
 function doWeld() { topo('Sklejam punkty…','weld',{},'Nie ma pokrywających się punktów.'); }
-function maskOp(op) { if (stroke || busyOn) return; const old = mesh.mask.slice(), M = mesh.mask, n = mesh.nv;
+function maskOp(op, add) { if (stroke || busyOn) return; const old = mesh.mask.slice(), M = mesh.mask, n = mesh.nv;
   if (op === 'inv') for (let i = 0; i < n; i++) M[i] = 1-M[i]; else if (op === 'clr') M.fill(0);
   else if (op === 'blur') for (let r = 0; r < 3; r++) { const c = M.slice(); for (let v = 0; v < n; v++) { let s = c[v], k = 1; for (let j = mesh.nbS[v]; j < mesh.nbS[v+1]; j++) { s += c[mesh.nb[j]]; k++; } M[v] = s/k; } }
+  else if (op === 'set') { const S = mesh.sm[add]; for (let i = 0; i < n; i++) M[i] = S[i]/255; }
   else for (let i = 0; i < n; i++) M[i] = Math.min(1,Math.max(0,(M[i]-.5)*1.8+.5));
   push({ k: 'mask', mask: old }); mesh.chunk.fill(1); needUp = true; draw(); }
+/* zapisane maski trzymamy przy siatce, więc przechodzą przez Divide, Remesh i autozapis */
+function saveMask() { if (stroke || busyOn) return; const M = mesh.mask, S = new Uint8Array(mesh.nv); let any = 0; for (let i = 0; i < S.length; i++) any |= S[i] = M[i]*255+.5; if (!any) return toast('Maska jest pusta. Najpierw zamaluj fragment modelu.');
+  const N = mesh.smn || []; let k = 1; while (N.includes(tl`Maska ${k}`)) k++; mesh.sm = [...(mesh.sm || []),S]; mesh.smn = [...N,tl`Maska ${k}`]; changed(); ui.sync(); toast(tl`Zapisano: ${mesh.smn[mesh.smn.length-1]}`); }
+function dropMask(i) { if (stroke || busyOn) return; mesh.sm = mesh.sm.filter((_,k) => k !== i); mesh.smn = mesh.smn.filter((_,k) => k !== i); changed(); ui.sync(); }
 
 /* ---------- pliki ---------- */
 const MODEL = /\.(obj|fbx|stl|ply|glb|gltf|3mf)$/i, extOf = n => (/\.([^.]+)$/.exec(n) || ['',''])[1].toLowerCase(), OPEN_EXT = ['.obj','.fbx','.stl','.ply','.glb','.gltf','.3mf'];
@@ -1041,7 +1116,7 @@ async function saveModel(as) { if (!mesh || stroke || busyOn) return; keys.clear
 function download(b, n) { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = n; a.click(); setTimeout(() => URL.revokeObjectURL(a.href),60000); }
 async function saveSTL() { if (stroke || busyOn) return; const open = mesh.boundaryEdges, r = await heavy(tl`Zapisuję ${'STL'}…`,'save',mesh,{ mm: st.mm, ext: 'stl', xf }); if (!r) return; download(new Blob(r.parts),docName+'.stl'); if (open) toast('Uwaga: siatka ma dziury. Remesh ją zamknie.',5000); }
 const idb = () => new Promise((ok,no) => { const r = indexedDB.open('glina',1); r.onupgradeneeded = () => r.result.createObjectStore('s'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
-async function autosave() { if (!mesh || !unsaved) return; if (stroke || nav || busyOn) { clearTimeout(changed.t); changed.t = setTimeout(autosave,4000); return; } try { const d = await idb(), m = mesh; d.transaction('s','readwrite').objectStore('s').put({ pos: m.pos, faces: m.faces, mask: m.mask, uv: m.uv, fuv: m.fuv, grp: m.grp, grpNames: m.grpNames, ord: m.ord, clean: m.clean, xf, docName, t: Date.now() },'last'); sessionMeta = { docName, t: Date.now(), thumb: shot() }; await kv.set('lastMeta',sessionMeta); } catch (e) { console.warn('autozapis',e); } }
+async function autosave() { if (!mesh || !unsaved) return; if (stroke || nav || busyOn) { clearTimeout(changed.t); changed.t = setTimeout(autosave,4000); return; } try { const d = await idb(), m = mesh; d.transaction('s','readwrite').objectStore('s').put({ pos: m.pos, faces: m.faces, mask: m.mask, sm: m.sm, smn: m.smn, uv: m.uv, fuv: m.fuv, grp: m.grp, grpNames: m.grpNames, ord: m.ord, clean: m.clean, xf, docName, t: Date.now() },'last'); sessionMeta = { docName, t: Date.now(), thumb: shot() }; await kv.set('lastMeta',sessionMeta); } catch (e) { console.warn('autozapis',e); } }
 
 /* ---------- pióro, klawisze, nawigacja ---------- */
 const keys = new Set(); let stroke = null, nav = null, adj = null, ptr = { x: 0, y: 0, in: false, type: 'mouse', p: 0 }, warned = 0;
@@ -1050,16 +1125,16 @@ const codeOf = e => NAVK[e.code] ? e.code : { 1: 'Digit1', 2: 'Digit2', 3: 'Digi
 let lastPen = -1e9; const isPen = e => e.pointerType === 'pen' || performance.now()-lastPen < 1200; // boczny przycisk pióra czasem przychodzi jako mysz
 let navLock = null, stick = null, fingerNav = false, fingerAsked = false; try { const v = localStorage.getItem('glina-palce'); fingerNav = v === '1'; fingerAsked = v !== null; } catch (e) {} // stałe odpowiedniki klawiszy na ekranie dotykowym
 const heldNav = () => { let r = navLock; for (const k of keys) if (NAVK[k]) r = NAVK[k]; return r; };
-function startNav(mode, x, y, id) { const h = pick(x,y); let Q = h && h.p; if (!Q) { const [o,d] = ray(x,y); if (mode === 'rotate') Q = center.slice(); else { const t = dot(sub(center,o),cam.F)/dot(d,cam.F); Q = addS(o,d,t > 0 ? t : cam.dist); } }
-  nav = { mode, x, y, Q, id, flip: Math.cos(cam.pitch) < -1e-6 ? -1 : 1 }; /* do góry nogami lewo i prawo zamieniają się; ustalamy to raz na pociągnięcie */ $('#pivot').hidden = mode !== 'rotate'; ui.nav(mode); movePivot(); }
-function movePivot() { if (nav) { const p = project(nav.Q); $('#pivot').style.transform = `translate(${p[0]}px,${p[1]}px)`; } }
-function doNav(x, y) { const dx = x-nav.x, dy = y-nav.y; nav.x = x; nav.y = y; if (!dx && !dy) return; const Q = nav.Q;
+function startNav(mode, x, y, id) { if (mode === 'rotate' && quad && cam.ortho) mode = 'move'; /* w 4 oknach rzuty zostają rzutami */ const h = pick(x,y); let Q = h && h.p; if (!Q) { const [o,d] = ray(x,y); if (mode === 'rotate') Q = center.slice(); else { const t = dot(sub(center,o),cam.F)/dot(d,cam.F); Q = addS(o,d,t > 0 ? t : cam.dist); } }
+  nav = { mode, x, y, Q, id, far: 0, flip: Math.cos(cam.pitch) < -1e-6 ? -1 : 1 }; /* do góry nogami lewo i prawo zamieniają się; ustalamy to raz na pociągnięcie */ $('#pivot').hidden = mode !== 'rotate'; ui.nav(mode); movePivot(); }
+function movePivot() { if (nav) { const p = project(nav.Q); $('#pivot').style.transform = `translate(${p[0]+OX}px,${p[1]+OY}px)`; } }
+function doNav(x, y) { const dx = x-nav.x, dy = y-nav.y; nav.x = x; nav.y = y; if (!dx && !dy) return; nav.far += Math.abs(dx)+Math.abs(dy); const Q = nav.Q;
   if (nav.mode === 'move') { const k = wpp(Q); cam.pos = addS(addS(cam.pos,cam.R,-dx*k),cam.U,dy*k); }
   else if (nav.mode === 'zoom') zoom(Q,Math.exp(-(dx-dy)*.006));
-  else { const d = sub(Q,cam.pos), a = dot(d,cam.R), b = dot(d,cam.U), c = dot(d,cam.F); cam.yaw -= dx*.0055*nav.flip; cam.pitch += dy*.0055; if (Math.abs(cam.pitch) > Math.PI) cam.pitch -= Math.sign(cam.pitch)*2*Math.PI; /* bez blokady: kamera przechodzi nad biegunem */ basis(); cam.pos = addS(addS(addS(Q,cam.R,-a),cam.U,-b),cam.F,-c); ui.view(null); }
+  else { const d = sub(Q,cam.pos), a = dot(d,cam.R), b = dot(d,cam.U), c = dot(d,cam.F); cam.yaw -= dx*.0055*nav.flip; cam.pitch += dy*.0055; if (Math.abs(cam.pitch) > Math.PI) cam.pitch -= Math.sign(cam.pitch)*2*Math.PI; /* bez blokady: kamera przechodzi nad biegunem */ basis(); cam.pos = addS(addS(addS(Q,cam.R,-a),cam.U,-b),cam.F,-c); ui.view(); }
   movePivot(); draw(); }
 function zoom(Q, k) { const nd = cam.dist*k; if (nd < .01 || nd > 200) return; cam.pos = addS(Q,sub(cam.pos,Q),k); cam.dist = nd; draw(); }
-function endNav() { nav = null; $('#pivot').hidden = true; ui.nav(heldNav()); hover(); }
+function endNav() { nav = null; if (quad) draw(); $('#pivot').hidden = true; ui.nav(heldNav()); hover(); }
 
 /* Ukrywanie strzałki. macOS przy piórze potrafi zignorować cursor:none, więc podajemy przezroczysty obrazek,
    a w czasie dotyku co chwilę podmieniamy go na bliźniaczy, co zmusza system do ponownego ustawienia kursora. */
@@ -1071,9 +1146,9 @@ for (const t of ['pointerup','pointercancel','blur']) window.addEventListener(t,
 const mirP = p => [2*st.symAt-p[0],p[1],p[2]], mirD = d => [-d[0],d[1],d[2]];
 function pressure(e) { return e.pointerType === 'pen' ? Math.pow(Math.max(.001,e.pressure),st.gamma) : 1; }
 function beginStroke(e) { const key = e.ctrlKey||e.metaKey, mod = key || stick === 'mask', eraser = (e.buttons & 32) !== 0; let tool = st.tool, inv = st.inv !== (e.altKey || eraser);
-  if (mod) { tool = 'mask'; if (key) inv = e.altKey || eraser; } else if (e.shiftKey || stick === 'smooth') tool = 'smooth';
+  if (mod) { tool = maskId(); if (key) inv = e.altKey || eraser; } else if (e.shiftKey || stick === 'smooth') tool = 'smooth';
   const def = TOOLS[tool], tid = tool; tool = def.base || tool; stroke = { tool, tid, def, sm: def.k || 1, stamp: !!def.cb && def.cb.mode === 'stempel' && tool !== 'move' && tool !== 'snake', inv, mod, q: [], last: null, sk: 1, tgt: null, hit: false, x0: e.clientX, y0: e.clientY, far: 0, id: e.pointerId, pen: e.pointerType === 'pen', t0: performance.now() }; sc.guard = st.guard; sc.begin();
-  const [x,y] = loc(e); stroke.fx = x; stroke.fy = y;
+  const [x,y] = loc(e); stroke.fx = x; stroke.fy = y; if (def.area) { stroke.area = [[x,y]]; stroke.hit = !!pick(x,y); return; }
   if (tool === 'move' || tool === 'snake') { const h = pick(x,y); if (h) { stroke.hit = true; stroke.c = h.p; stroke.r = Math.max(1,st.size)*wpp(h.p); stroke.lx = x; stroke.ly = y; if (tool === 'move') grab(h.p,stroke.r); } }
   if (stroke.stamp) { const h = pick(x,y); if (h) { stroke.hit = true; stroke.c = h.p; stroke.dv = h.d; stroke.lv = new Uint32Array(0); } }
   sample(e); }
@@ -1084,7 +1159,7 @@ function grab(c, r) { const L = new Map(), hard = st.hard[stroke.tid], lut = str
 function screenDelta(c, dx, dy) { const k = wpp(c); return addS(addS([0,0,0],cam.R,dx*k),cam.U,-dy*k); }
 function axis(S, ang) { const a = ang*Math.PI/180; return addS(addS([0,0,0],cam.R,Math.cos(a)),cam.U,Math.sin(a)); }
 function dabs(tool, c, d, r, s, inv, mv) { const S = stroke, D = S.def, hd = st.hard[S.tid]; sc.sk = S.sk*S.sm; let op = null, om = null;
-  if (D.al || D.lut) { let ta = null; if (D.al) { const b = D.cb; ta = axis(S,b.ang+(S.stamp ? S.dir : b.rot === 'losowa' ? Math.random()*360 : b.rot === 'slad' ? S.dir || 0 : 0)); } op = { al: D.al, lut: D.lut, ta }; om = { al: D.al, lut: D.lut, ta: ta && mirD(ta), mir: true }; }
+  if (D.al || D.lut || D.blur) { let ta = null; if (D.al) { const b = D.cb; ta = axis(S,b.ang+(S.stamp ? S.dir : b.rot === 'losowa' ? Math.random()*360 : b.rot === 'slad' ? S.dir || 0 : 0)); } op = { al: D.al, lut: D.lut, blur: D.blur, ta }; om = { al: D.al, lut: D.lut, blur: D.blur, ta: ta && mirD(ta), mir: true }; }
   const n = sc.dab(tool,c,d,r,s,inv,hd,mv,op); if (st.sym) sc.dab(tool,mirP(c),mirD(d),r,s,inv,hd,mv && mirD(mv),om); if (tool === 'mask') return n; sc.commit(); return n; }
 /* stempel: środek w miejscu dotknięcia, pociągnięcie ustala rozmiar i obrót; każda klatka liczy się od stanu wyjściowego */
 function stamp(x, y) { const S = stroke, dx = x-S.fx, dy = y-S.fy, px = Math.hypot(dx,dy); if (px < 4) return; const R = sc.rec, P = mesh.pos;
@@ -1096,6 +1171,7 @@ function dabAt(x, y, p) { const S = stroke, B = S.def.cb; let js = 1, jr = 1; if
   const r = st.size*S.k*(press && st.pSize ? .15+.85*p : 1)*jr; S.r = r; const s = st.s[S.tid]*(press && st.pStr ? p : 1)*S.sk*S.sm*js; const n = dabs(S.tool,h.p,h.d,r,s,S.inv);
   dense(n); }
 function process(all) { const S = stroke, t0 = performance.now(); if (!S) return; if (S.touch && !all && t0-S.t0 < 70 && S.far < 8) return; // chwila na drugi palec
+  if (S.area) { for (const q of S.q) S.area.push([q[0],q[1]]); S.q.length = 0; drawArea(S); return; }
   if (S.stamp) { const q = S.q.pop(); S.q.length = 0; if (q && S.c) { stamp(q[0],q[1]); perf.brush = performance.now()-t0; } return; }
   if (S.tool === 'move') { const q = S.q.pop(); S.q.length = 0; if (!q || !S.g) return; const d = screenDelta(S.c,q[0]-S.fx,q[1]-S.fy), G = S.g, P = mesh.pos;
     for (let i = 0; i < G.n; i++) { const v = G.idx[i], a = G.w[i*2], b = G.w[i*2+1], k = (1-mesh.mask[v])*st.s[S.tid]/(a+b); P[v*3] = G.o[i*3]+(a*a-b*b)*d[0]*k; P[v*3+1] = G.o[i*3+1]+(a*a+b*b)*d[1]*k; P[v*3+2] = G.o[i*3+2]+(a*a+b*b)*d[2]*k; }
@@ -1110,23 +1186,30 @@ function walk(x, y, p, end) { const S = stroke;
     for (let i = 0; i < n; i++) { const mv = screenDelta(S.c,dx,dy).map(v => v*st.s[S.tid]); dabs('snake',S.c,cam.F,S.r*(S.pen && st.pSize ? .15+.85*p : 1),1,false,mv); S.c = addS(S.c,mv,1); S.lx += dx; S.ly += dy; if (performance.now() > end) return i === n-1; } return true; }
   if (!S.last) { S.last = [x,y,p]; if (S.def.al && S.def.cb.rot === 'slad') S.wait = true; else dabAt(x,y,p); return true; }
   for (let guard = 0; guard < 4000; guard++) { const [lx,ly,lp] = S.last, D = Math.hypot(x-lx,y-ly), rp = st.size*(S.pen && st.pSize ? .15+.85*p : 1), step = Math.max(1.2,rp*S.def.sp)*S.sk; if (D < step) return true; const t = step/D; if (S.def.al) { const g = Math.atan2(ly-y,x-lx)*180/Math.PI; if (S.wait) { S.wait = false; S.dir = g; dabAt(lx,ly,lp); } else { let q = g-S.dir; q -= Math.round(q/360)*360; S.dir = S.dir === undefined ? g : S.dir+q*.35; } } S.last = [lx+(x-lx)*t,ly+(y-ly)*t,lp+(p-lp)*t]; dabAt(...S.last); if (performance.now() > end) return false; } return true; }
-function endStroke(quiet) { const S = stroke; if (!S) return; if (st.stab > 0 && S.q.length) { const l = S.q[S.q.length-1]; for (let i = 0; i < 12; i++) S.q.push(l); } process(true); if (S.wait) { S.wait = false; S.dir = 0; dabAt(...S.last); refresh(); } const d = sc.end(); stroke = null; if (S.tool === 'mask') { needUp = true; draw(); }
+function endStroke(quiet) { const S = stroke; if (!S) return; if (st.stab > 0 && S.q.length) { const l = S.q[S.q.length-1]; for (let i = 0; i < 12; i++) S.q.push(l); } process(true); if (S.area) applyArea(S); if (S.wait) { S.wait = false; S.dir = 0; dabAt(...S.last); refresh(); } const d = sc.end(); stroke = null; if (S.tool === 'mask') { needUp = true; draw(); }
   if (d) { push({ k: 'stroke', d }); if (S.tool !== 'mask') { mesh.fitCones(); measure(); ui.info(); draw(); } } else if (S.mod && !S.hit && !quiet) maskOp(S.far > 8 ? 'clr' : 'inv'); hover(); }
 
-const loc = e => { const r = cv.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top]; };
+/* lasso i prostokąt: kształt rysujemy jako obraz i dla każdego punktu sprawdzamy, czy w niego trafia (na wylot) */
+const areaPts = S => { const l = S.area[S.area.length-1]; return S.def.area === 'rect' ? [[S.fx,S.fy],[l[0],S.fy],l,[S.fx,l[1]]] : S.area; };
+function drawArea(S) { $('#lasso').setAttribute('points',S && S.far > 3 ? areaPts(S).map(p => p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ') : ''); $('#lasso').setAttribute('class',S && S.inv ? 'inv' : ''); }
+function applyArea(S) { drawArea(null); if (S.far < 8) return; const w = Math.ceil(W), h = Math.ceil(H), c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d',{ willReadFrequently: true }); g.beginPath(); areaPts(S).forEach((p,i) => i ? g.lineTo(p[0],p[1]) : g.moveTo(p[0],p[1])); g.closePath(); g.fill(); const A = g.getImageData(0,0,w,h).data;
+  const m = mvp(), P = mesh.pos, K = mesh.mask, s = st.s[S.tid]*(S.inv ? -1 : 1)/255, sx = 2*st.symAt, at = (x,y,z) => { const q = m[3]*x+m[7]*y+m[11]*z+m[15]; if (q <= 0) return 0; const a = ((m[0]*x+m[4]*y+m[8]*z+m[12])/q*.5+.5)*W|0, b = (.5-(m[1]*x+m[5]*y+m[9]*z+m[13])/q*.5)*H|0; return a < 0 || b < 0 || a >= w || b >= h ? 0 : A[(b*w+a)*4+3]; };
+  for (let v = 0; v < mesh.nv; v++) { const x = P[v*3], y = P[v*3+1], z = P[v*3+2]; let a = at(x,y,z); if (st.sym && a < 255) a = Math.max(a,at(sx-x,y,z)); if (!a) continue; S.hit = true; const k = Math.max(0,Math.min(1,K[v]+a*s)); if (k === K[v]) continue; sc.keep(v); K[v] = k; mesh.chunk[v>>>12] = 1; } }
+const idle = () => !stroke && !nav && !adj && !fingers.size;
+const loc = e => { const r = cv.getBoundingClientRect(), x = e.clientX-r.left, y = e.clientY-r.top; if (quad && idle()) focusPane(paneAt(x,y)); return [x-OX,y-OY]; };
 cv.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' || !mesh || busyOn) return; e.preventDefault(); document.activeElement && document.activeElement.blur(); ui.closePop(); if (stroke || nav) return; adj = null;
   try { cv.setPointerCapture(e.pointerId); } catch (_) {} const [x,y] = loc(e), k = heldNav();
-  if (k) startNav(k,x,y,e.pointerId); else if (e.button === 1 || e.button === 2 && isPen(e)) startNav('move',x,y,e.pointerId); else if (e.button === 2 && !e.ctrlKey) startNav(e.altKey ? 'zoom' : 'rotate',x,y,e.pointerId); else { beginStroke(e); touchCursor(true); } setPtr(e); });
+  if (k) startNav(k,x,y,e.pointerId); else if (e.button === 1 && !isPen(e)) { startNav('move',x,y,e.pointerId); nav.mid = true; } else if (e.button === 1 || e.button === 2 && isPen(e)) startNav('move',x,y,e.pointerId); else if (e.button === 2 && !e.ctrlKey) startNav(e.altKey ? 'zoom' : 'rotate',x,y,e.pointerId); else { beginStroke(e); touchCursor(true); } setPtr(e); });
 /* przejście z rysowania do nawigacji bez odrywania pióra; świeżo zaczęty ślad znika */
-function toNav(mode) { const S = stroke, id = S.id; if (performance.now()-S.t0 < 250) cancelStroke(); else endStroke(true); startNav(mode,ptr.x,ptr.y,id); }
-function cancelStroke() { mesh.flush(); const d = sc.end(); stroke = null; if (d) swapEntry({ k: 'stroke', d }); touchCursor(false); }
+function toNav(mode) { const S = stroke, id = S.id; if (S.area || performance.now()-S.t0 < 250) cancelStroke(); else endStroke(true); startNav(mode,ptr.x,ptr.y,id); }
+function cancelStroke() { drawArea(null); mesh.flush(); const d = sc.end(); stroke = null; if (d) swapEntry({ k: 'stroke', d }); touchCursor(false); }
 cv.addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; setPtr(e);
   if (nav) { if (e.buttons === 0 && e.pointerId === nav.id) endNav(); else doNav(ptr.x,ptr.y); return; }
   if (stroke && e.pointerId === stroke.id && stroke.pen && (e.buttons & 6)) { toNav('move'); return; }
   if (stroke) { if (e.pointerId !== stroke.id) return; const c = e.getCoalescedEvents ? e.getCoalescedEvents() : []; (c.length ? c : [e]).forEach(sample); needHover = true; return; }
   if (adj) { const d = ptr.x-adj.x; if (adj.k === 'KeyS') setSize(adj.v*Math.exp(d*.006)); else if (adj.k === 'KeyU') setS(adj.v+d*.003); else setHard(adj.v+d*.003); }
   needHover = true; });
-const up = e => { if (e.pointerType === 'touch') return; if (nav && (e.pointerId === nav.id || e.type === 'pointerup' && e.buttons === 0)) endNav(); else if (stroke && e.pointerId === stroke.id) endStroke(); setPtr(e); };
+const up = e => { if (e.pointerType === 'touch') return; if (nav && (e.pointerId === nav.id || e.type === 'pointerup' && e.buttons === 0)) { const t = nav.mid && nav.far < 4 && e.type === 'pointerup'; endNav(); if (t) setQuad(!quad); /* środkowy klik jak w C4D: jedno okno albo cztery */ } else if (stroke && e.pointerId === stroke.id) endStroke(); setPtr(e); };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('lostpointercapture', up);
 cv.addEventListener('pointerleave', () => { if (!stroke && !nav) { ptr.in = false; hover(); } });
 cv.addEventListener('contextmenu', e => e.preventDefault()); cv.addEventListener('auxclick', e => e.preventDefault());
@@ -1136,6 +1219,7 @@ let needHover = false;
 function hover() { needHover = false; const A = $('#ring'), B = $('#ring2'), C = $('#ring3'), D = $('#dot'); const x = adj ? adj.x0 : ptr.x, y = adj ? adj.y0 : ptr.y; const pen = document.documentElement.classList.contains('pen-on'), hide = flat => { for (const q of [A,B,C,D]) q.setAttribute('visibility','hidden'); if (!pen || !ptr.in) return; // systemowy kursor jest ukryty, więc poza modelem rysujemy własny znak
     if (flat) { let s = ''; for (let i = 0; i < 48; i++) s += (x+Math.cos(i*Math.PI/24)*st.size).toFixed(1)+','+(y+Math.sin(i*Math.PI/24)*st.size).toFixed(1)+' '; B.setAttribute('points',s); B.setAttribute('visibility','visible'); $('#cur').setAttribute('class',invNow() ? 'inv' : ''); } if (flat || !nav) { D.setAttribute('cx',x); D.setAttribute('cy',y); D.setAttribute('visibility','visible'); } };
   if (!ptr.in || nav || heldNav() || !mesh) { hide(); cv.style.cursor = nav || heldNav() ? 'grab' : 'default'; return; }
+  if (TOOLS[cur()].area) { hide(); cv.style.cursor = 'crosshair'; return; }
   const h = stroke && stroke.c ? { p: stroke.stamp ? stroke.c : stroke.tool === 'move' ? addS(stroke.c,screenDelta(stroke.c,ptr.x-stroke.fx,ptr.y-stroke.fy),1) : stroke.c, n: cam.F.map(v => -v) } : pick(x,y); if (!h) { hide(true); cv.style.cursor = 'crosshair'; return; } cv.style.cursor = NOCUR;
   let n = h.n; if (!n) { n = [0,0,0]; for (let k = 0; k < 3; k++) { const v = mesh.tris[h.tri*3+k]*3; n = [n[0]+mesh.nrm[v],n[1]+mesh.nrm[v+1],n[2]+mesh.nrm[v+2]]; } }
   const l = Math.hypot(...n)||1; n = n.map(v => v/l); let a = Math.abs(n[1]) < .9 ? [n[2],0,-n[0]] : [0,-n[2],n[1]]; const al = Math.hypot(...a); a = a.map(v => v/al); const b = [n[1]*a[2]-n[2]*a[1],n[2]*a[0]-n[0]*a[2],n[0]*a[1]-n[1]*a[0]];
@@ -1144,19 +1228,20 @@ function hover() { needHover = false; const A = $('#ring'), B = $('#ring2'), C =
   for (const q of [A,B,D]) q.setAttribute('visibility','visible'); C.setAttribute('visibility',st.sym ? 'visible' : 'hidden'); $('#cur').setAttribute('class',invNow() ? 'inv' : (TOOLS[tool].base || tool) === 'mask' ? 'mask' : tool === 'smooth' ? 'smooth' : ''); }
 /* czy pędzel działa teraz odwrotnie; Smooth nie ma odwrotności */
 const invNow = () => (TOOLS[cur()].base || cur()) !== 'smooth' && (stroke ? stroke.inv : keys.has('Ctrl') && stick !== 'mask' ? keys.has('Alt') : st.inv !== keys.has('Alt'));
-const cur = () => stroke ? stroke.tid : keys.has('Ctrl') || stick === 'mask' ? 'mask' : keys.has('Shift') || stick === 'smooth' ? 'smooth' : st.tool;
+const maskId = () => TOOLS[st.mb] ? st.mb : 'mask', shelfId = t => MB.has(t) ? 'mask' : CB.has(t) && CB.get(t).draft ? shelfId(CB.get(t).from) : t; // pędzle maski siedzą na półce pod jednym przyciskiem
+const cur = () => stroke ? stroke.tid : keys.has('Ctrl') || stick === 'mask' ? maskId() : keys.has('Shift') || stick === 'smooth' ? 'smooth' : st.tool;
 
 window.addEventListener('keydown', e => { if (e.target.matches && e.target.matches('input:not([type=color]),select')) { if (e.key === 'Enter' || e.key === 'Escape') e.target.blur(); return; }
   const mod = e.ctrlKey||e.metaKey, c = codeOf(e); keys[e.altKey ? 'add' : 'delete']('Alt'); keys[mod ? 'add' : 'delete']('Ctrl'); keys[e.shiftKey ? 'add' : 'delete']('Shift'); needHover = true; ui.active();
   if (mod) { const f = { KeyZ: () => e.shiftKey ? redo() : undo(), KeyY: redo, KeyS: () => saveModel(e.shiftKey), KeyO: pickFile, KeyD: doDivide, KeyR: doRemesh, KeyI: () => maskOp('inv') }[c === 'KeyZ' || c === 'KeyY' ? (e.key.toLowerCase() === 'y' ? 'KeyY' : e.key.toLowerCase() === 'z' ? 'KeyZ' : c) : c]; if (f) { e.preventDefault(); if (!busyOn && (!e.repeat || c === 'KeyZ')) f(); } return; }
-  if (c === 'AltLeft' || c === 'AltRight' || c === 'F1' || c === 'F2' || c === 'F3' || c === 'F4' || c === 'Tab' || c === 'Space') { if (c !== 'Tab' || !document.activeElement || document.activeElement === document.body) e.preventDefault(); }
+  if (c === 'AltLeft' || c === 'AltRight' || c === 'F1' || c === 'F2' || c === 'F3' || c === 'F4' || c === 'F5' && !e.shiftKey || c === 'Tab' || c === 'Space') { if (c !== 'Tab' || !document.activeElement || document.activeElement === document.body) e.preventDefault(); }
   if (NAVK[c] && !ui.popOpen()) { if (keys.has(c)) return; keys.add(c); if (stroke) toNav(NAVK[c]); else if (nav) startNav(NAVK[c],ptr.x,ptr.y,nav.id); else ui.nav(NAVK[c]); return; } // przed testem powtórzeń: po utracie fokusu klawisz wraca sam
   if (e.repeat) return;
   if (ui.popOpen()) { if (c === 'Escape') return ui.closePop(); const b = BR.find(b => 'Key'+b[2] === c), o = b ? null : [...CB.values()].find(b => 'Key'+b.key === c); if (b || o) { setTool(b ? b[0] : o.id); ui.closePop(); return; } }
   if (stroke || nav) return;
   if ((c === 'KeyS' || c === 'KeyU' || c === 'KeyO') && !adj) { adj = { k: c, x: ptr.x, x0: ptr.x, y0: ptr.y, v: c === 'KeyS' ? st.size : c === 'KeyU' ? st.s[st.tool] : st.hard[st.tool] }; return; }
   const f = { KeyB: ui.openPop, KeyX: () => { st.sym = !st.sym; ui.sync(); toast(st.sym ? 'Symetria X włączona' : 'Symetria X wyłączona'); }, KeyI: () => { st.inv = !st.inv; ui.sync(); showPeek(); }, KeyF: fullscreen, KeyH: frameAll, KeyW: () => { st.wire = !st.wire; ui.sync(); draw(); }, KeyG: () => { st.grid = !st.grid; lookChanged(); ui.sync(); },
-    BracketLeft: () => setSize(st.size/1.15), BracketRight: () => setSize(st.size*1.15), F1: () => setView('persp'), F2: () => setView('top'), F3: () => setView('right'), F4: () => setView('front'), Tab: () => { if (document.activeElement === document.body) { document.body.classList.toggle('clean'); resize(); } }, Slash: () => ui.help(), Escape: () => { closeMenus(); $('#help').close(); ui.closeStart(); } }[c]; if (f) f(); });
+    BracketLeft: () => setSize(st.size/1.15), BracketRight: () => setSize(st.size*1.15), F1: () => setView('persp'), F2: () => setView('top'), F3: () => setView('right'), F4: () => setView('front'), F5: () => { if (!e.shiftKey) setQuad(!quad); }, Digit4: () => setQuad(!quad), Numpad4: () => setQuad(!quad), Tab: () => { if (document.activeElement === document.body) { document.body.classList.toggle('clean'); resize(); } }, Slash: () => ui.help(), Escape: () => { closeMenus(); $('#help').close(); ui.closeStart(); } }[c]; if (f) f(); });
 window.addEventListener('keyup', e => { keys.delete(codeOf(e)); if (e.key === 'Meta') for (const k in NAVK) keys.delete(k); // macOS gubi keyup przy Cmd
   keys[e.altKey ? 'add' : 'delete']('Alt'); keys[e.ctrlKey||e.metaKey ? 'add' : 'delete']('Ctrl'); keys[e.shiftKey ? 'add' : 'delete']('Shift'); if (adj && e.code === adj.k) adj = null; if (!nav) ui.nav(heldNav()); needHover = true; ui.active(); });
 window.addEventListener('blur', () => { keys.clear(); adj = null; ui.nav(heldNav()); ui.active(); needHover = true; });
@@ -1195,15 +1280,15 @@ function toggle(par, label, get, set, tip) { const e = el('button','tg',`<i></i>
 function button(par, label, fn, tip, cls) { const e = el('button','bt '+(cls||''),label); if (tip) e.title = tip; e.onclick = () => { fn(); e.blur(); }; par.append(e); return e; }
 const pct = v => Math.round(v*100)+PC();
 const keepOwn = () => { const b = CB.get(st.tool); if (b && !b.draft) saveBrushes(); };
-function setTool(t) { if (edS && edS.id !== t) leaveEd(); st.tool = t; ui.sync(); ui.active(); needHover = true; }
+function setTool(t) { if (t === 'mask') t = maskId(); if (edS && edS.id !== t) leaveEd(); if (MB.has(t) || CB.has(t) && CB.get(t).base === 'mask' && !CB.get(t).draft) st.mb = t; st.tool = t; ui.sync(); ui.active(); needHover = true; }
 function setSize(v) { st.size = Math.max(2,Math.min(500,v)); ui.sync(); showPeek(); needHover = true; } function setS(v) { st.s[st.tool] = Math.max(0,Math.min(1,v)); ui.sync(); keepOwn(); showPeek(); } function setHard(v) { st.hard[st.tool] = Math.max(0,Math.min(.95,v)); ui.sync(); keepOwn(); showPeek(); needHover = true; }
 const ui = {
-  sync() { syncs.forEach(f => f()); ui.active(); }, active() { const c = cur(), t = CB.has(c) && CB.get(c).draft ? CB.get(c).from : c; document.querySelectorAll('[data-b]').forEach(b => b.classList.toggle('on',b.dataset.b === t)); document.body.classList.toggle('inv',invNow()); const i = $('#inv'); if (i) i.setAttribute('aria-pressed',st.inv !== keys.has('Alt')); },
+  sync() { syncs.forEach(f => f()); ui.active(); }, active() { const t = shelfId(cur()); document.querySelectorAll('[data-b]').forEach(b => b.classList.toggle('on',b.dataset.b === t)); document.body.classList.toggle('inv',invNow()); const i = $('#inv'); if (i) i.setAttribute('aria-pressed',st.inv !== keys.has('Alt')); },
   title() { $('#name').textContent = docName+(unsaved ? ' *' : ''); document.title = docName+(unsaved ? ' *' : '')+' · Glina'; }, undo() { $('#undo').disabled = !undoS.length; $('#redo').disabled = !redoS.length; },
   info() { syncs.forEach(f => f()); const b = mesh.bb, d = k => { const v = (b[k+3]-b[k])/xf.s; return v >= 100 ? v.toFixed(0) : v.toFixed(2).replace('.',DS()); }; $('#info').innerHTML = `<dt>${tr('Punkty')}</dt><dd>${fmt(mesh.nv)}</dd><dt>${tr('Ściany')}</dt><dd>${fmt(mesh.nf)}</dd><dt>${tr('Wymiary')}</dt><dd>${d(0)} × ${d(1)} × ${d(2)}</dd><dt>${tr('Siatka')}</dt><dd class="${mesh.boundaryEdges ? 'warn' : ''}">${mesh.boundaryEdges ? tr('otwarta') : tr('szczelna')}</dd><dt>UV</dt><dd>${mesh.uv ? tr('zachowane') : tr('brak')}</dd>`; },
-  view(v) { document.querySelectorAll('[data-v]').forEach(b => b.classList.toggle('on',b.dataset.v === v)); }, nav(m) { document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('on',b.dataset.nav === m)); needHover = true; },
+  view() { const k = !act || aligned(act) ? VK[act] : null; document.querySelectorAll('[data-v]').forEach(b => b.classList.toggle('on',b.dataset.v === k)); $('#quad').setAttribute('aria-pressed',quad); }, nav(m) { document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('on',b.dataset.nav === m)); needHover = true; },
   pen(e) { const pen = e.pointerType === 'pen', p = pen ? Math.pow(e.pressure,st.gamma) : e.buttons ? 1 : 0; $('#pen').textContent = pen ? tl`Pióro ${Math.round(p*100)+PC()}` : tr('Mysz'); $('#penbar').style.transform = `scaleX(${pen ? p : 0})`; },
-  popOpen: () => !$('#pop').hidden, closePop() { $('#pop').hidden = true; }, openPop() { const p = $('#pop'), r = $('#view').getBoundingClientRect(); p.hidden = false; p.style.left = Math.max(8,Math.min(r.width-p.offsetWidth-8,ptr.x-p.offsetWidth/2))+'px'; p.style.top = Math.max(8,Math.min(r.height-p.offsetHeight-8,ptr.y-p.offsetHeight/2))+'px'; },
+  popOpen: () => !$('#pop').hidden, closePop() { $('#pop').hidden = true; }, openPop() { const p = $('#pop'), r = $('#view').getBoundingClientRect(); p.hidden = false; p.style.left = Math.max(8,Math.min(r.width-p.offsetWidth-8,ptr.x+OX-p.offsetWidth/2))+'px'; p.style.top = Math.max(8,Math.min(r.height-p.offsetHeight-8,ptr.y+OY-p.offsetHeight/2))+'px'; },
   help() { $('#help').showModal(); }, closeStart() {}
 };
 { const icon = d => `<svg viewBox="0 0 40 28" aria-hidden="true"><path d="${d} V28 H2Z" class="f"/><path d="${d}"/></svg>`;
@@ -1213,17 +1298,18 @@ const ui = {
   const sec = (t, open) => { const s = el('section','fold'), h = el('button','sh',`<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.500l3 3 3-3"/></svg>${t}`), b = el('div','sb'), set = v => { h.setAttribute('aria-expanded',v); b.hidden = !v; }; set(folded[t] === undefined ? open && !tel : !!folded[t]); all.push({ b, h, set, t }); h.onclick = () => { const v = b.hidden; if (v && root.classList.contains('phone')) for (const q of all) { q.set(false); folded[q.t] = false; } set(v); folded[t] = v; try { localStorage.setItem(PK,JSON.stringify(folded)); } catch (e) {} h.blur(); }; s.append(h,b); $('#side').append(s); return b; }, box = (p, on) => { const g = el('div','sb'); p.append(g); syncs.push(() => { g.hidden = !on(); }); return g; }, row = p => { const r = el('div','row'); p.append(r); return r; };
   let s = sec('Siatka',true); s.append(Object.assign(el('dl'),{ id: 'info' })); button(s,'Divide <kbd>Ctrl D</kbd>',doDivide,'Dzieli każdą ścianę na cztery. Zachowuje UV i obiekty.','w'); toggle(s,'Wygładzaj przy podziale',() => st.smt,v => st.smt = v,'Wyłącz, żeby zachować ostre krawędzie');
   slider(s,'Oczka',{ min: 32, max: 1000, pow: 1.6, step: 8, get: () => st.res, set: v => { st.res = v; ui.sync(); }, tip: 'Oczka wzdłuż najdłuższego boku' }); { const n = el('p','note'); s.append(n); syncs.push(() => { n.textContent = mesh && mesh.areaV ? tl`Po Remeshu ok. ${big(estimate(st.res))} ścian` : ''; }); } button(s,'Remesh <kbd>Ctrl R</kbd>',doRemesh,'Buduje równą siatkę, zlewa nakładające się bryły i zamyka dziury. Usuwa UV.','w'); button(s,'Sklej punkty',doWeld,'Dla plików, które pękają przy rzeźbieniu','w');
-  s = sec('Maska',true); let r = row(s); button(r,'Odwróć',() => maskOp('inv'),'Ctrl+I albo Ctrl i dotknięcie tła'); button(r,'Wyczyść',() => maskOp('clr'),'Ctrl i pociągnięcie po tle'); r = row(s); button(r,'Rozmyj',() => maskOp('blur')); button(r,'Wyostrz',() => maskOp('sharp'));
+  s = sec('Maska',true); s.append(Object.assign(el('div','sb'),{ id: 'maskui' })); let r = row(s); button(r,'Odwróć',() => maskOp('inv'),'Ctrl+I albo Ctrl i dotknięcie tła'); button(r,'Wyczyść',() => maskOp('clr'),'Ctrl i pociągnięcie po tle'); r = row(s); button(r,'Rozmyj',() => maskOp('blur')); button(r,'Wyostrz',() => maskOp('sharp'));
   s = sec('Pióro',true); s.append(el('div','pen','<i id="penbar"></i><span id="pen">Mysz</span>')); toggle(s,'Palce tylko obracają widok',() => fingerNav,v => setFinger(v),'Dla pracy rysikiem na ekranie dotykowym'); s.lastChild.classList.add('only-touch'); toggle(s,'Nacisk steruje siłą',() => st.pStr,v => st.pStr = v); toggle(s,'Nacisk steruje rozmiarem',() => st.pSize,v => st.pSize = v); slider(s,'Krzywa nacisku',{ min: .4, max: 2.5, get: () => st.gamma, set: v => st.gamma = v, fmt: v => v.toFixed(2).replace('.',DS()), tip: 'Poniżej 1 miękka, powyżej 1 twarda' }); slider(s,'Stabilizacja',{ min: 0, max: 1, get: () => st.stab, set: v => st.stab = v, fmt: pct }); toggle(s,'Chroń tył cienkich form',() => st.guard,v => st.guard = v,'Pędzel nie dotyka powierzchni odwróconej od kamery');
+  s = sec('Scena',true); toggle(s,'4 okna',() => quad,v => setQuad(v),'F5 albo 4, także kliknięcie środkowym przyciskiem w oknie'); const SV = k => v => { st[k] = v; lookChanged(); ui.sync(); }; toggle(s,'World Axis',() => st.axis,SV('axis'),'Osie X, Y, Z w punkcie 0,0,0 z pliku'); toggle(s,'Workplane',() => st.wp,SV('wp'),'Siatka robocza przez punkt 0,0,0. W rzutach leży w płaszczyźnie okna.'); slider(box(s,() => st.wp),'Krycie siatki',{ min: .05, max: 1, k: 100, get: () => st.wpo, set: v => { st.wpo = v; lookChanged(); }, fmt: pct });
   lookUI(sec,box);
   s = sec('Druk 3D',false); const lab = el('label','num','Wysokość <input type="number" min="1" max="2000" value="100"> mm'); lab.querySelector('input').onchange = e => { st.mm = Math.max(1,+e.target.value||100); e.target.value = st.mm; }; s.append(lab); button(s,'Eksportuj STL',saveSTL,'Oś Z w górę, model stoi na zerze','w');
   $('#undo').onclick = e => { undo(); e.currentTarget.blur(); }; $('#redo').onclick = e => { redo(); e.currentTarget.blur(); }; $('#save').onclick = () => saveModel(false); $('#saveas').onclick = () => saveModel(true); $('#lang').onchange = e => { setLang(e.target.value); }; $('#hlp').onclick = ui.help; $('#full').onclick = () => { fullscreen(); $('#full').blur(); }; $('#help button').onclick = () => $('#help').close();
   document.querySelectorAll('[data-new]').forEach(b => b.onclick = () => { b.blur(); if (busyOn || unsaved && !confirm(tr('Masz niezapisane zmiany. Zacząć od nowej bryły?'))) return; prim(b.dataset.new); });
-  document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { setView(b.dataset.v); b.blur(); }); $('#fit').onclick = () => { frameAll(); $('#fit').blur(); };
-  document.querySelectorAll('[data-nav]').forEach(b => { let far = 0, x0 = 0, y0 = 0; b.onpointerdown = e => { e.preventDefault(); b.setPointerCapture(e.pointerId); far = 0; x0 = e.clientX; y0 = e.clientY; startNav(b.dataset.nav,W/2,H/2,e.pointerId); nav.x = e.clientX; nav.y = e.clientY; }; b.onpointermove = e => { far = Math.max(far,Math.hypot(e.clientX-x0,e.clientY-y0)); if (nav && nav.id === e.pointerId) doNav(e.clientX,e.clientY); }; b.onpointercancel = endNav; b.onpointerup = e => { if (far < 6 && (e.pointerType === 'touch' || root.classList.contains('phone'))) navLock = navLock === b.dataset.nav ? null : b.dataset.nav; endNav(); }; /* stuknięcie blokuje tryb */ });
+  document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { setView(b.dataset.v); b.blur(); }); $('#quad').onclick = () => { setQuad(!quad); $('#quad').blur(); }; $('#fit').onclick = () => { quad ? eachPane(frameAll) : frameAll(); $('#fit').blur(); };
+  document.querySelectorAll('[data-nav]').forEach(b => { let far = 0, x0 = 0, y0 = 0; b.onpointerdown = e => { e.preventDefault(); b.setPointerCapture(e.pointerId); far = 0; x0 = e.clientX; y0 = e.clientY; if (quad && b.dataset.nav === 'rotate') focusPane(0); startNav(b.dataset.nav,W/2,H/2,e.pointerId); nav.x = e.clientX; nav.y = e.clientY; }; b.onpointermove = e => { far = Math.max(far,Math.hypot(e.clientX-x0,e.clientY-y0)); if (nav && nav.id === e.pointerId) doNav(e.clientX,e.clientY); }; b.onpointercancel = endNav; b.onpointerup = e => { if (far < 6 && (e.pointerType === 'touch' || root.classList.contains('phone'))) navLock = navLock === b.dataset.nav ? null : b.dataset.nav; endNav(); }; /* stuknięcie blokuje tryb */ });
 }
 function prim(k) { newDoc(makePrimitive(k,{ sphere: 112, cube: 96, cylinder: 96 }[k]),{ c: [0,0,0], s: .01, lib: '' },tr({ sphere: 'Kula', cube: 'Sześcian', cylinder: 'Walec' }[k])); }
-function resize() { const r = $('#view').getBoundingClientRect(); W = Math.max(1,r.width); H = Math.max(1,r.height); draw(); needHover = true; }
+function resize() { const r = $('#view').getBoundingClientRect(); VW = Math.max(1,r.width); VH = Math.max(1,r.height); showPanes(); }
 new ResizeObserver(resize).observe($('#view'));
 /* Pomiar płynności: jeśli pełna siatka nie nadąża przy obracaniu, na czas ruchu rysujemy uproszczoną. */
 const perf = { lod: false, slow: 0, fps: 0, brush: 0, budget: 11, last: 0, moved: 0, t: 0 };
@@ -1249,9 +1335,14 @@ function procAlpha(kind) { let seed = 7; const rnd = () => (seed = seed*16807%21
   else if (kind === 'skala') px((x,y) => { let v = 0, a = .5, f = 3; for (let i = 0; i < 5; i++) { v += a*Math.abs(nz(x*f+9,y*f+9)*2-1); f *= 2.1; a *= .5; } return Math.max(0,1-v*1.9); });
   else if (kind === 'rysy') px((x,y) => Math.max(0,nz(x*13+40,y*1.3+40)*.7+nz(x*29+5,y*1.9+5)*.5-.55)*2.2);
   else if (kind === 'tkanina') px((x,y) => { const a = Math.sin(x*28), b = Math.sin(y*28), c = Math.floor((x+2)*28/Math.PI)+Math.floor((y+2)*28/Math.PI) & 1; return c ? Math.abs(a)**.6 : Math.abs(b)**.6*.75; });
+  else if (kind === 'spray') { for (let i = 0; i < 260; i++) { const a = rnd()*6.2832, q = Math.sqrt(rnd())*.95, cx = (Math.cos(a)*q+1)*AN/2, cy = (Math.sin(a)*q+1)*AN/2, r = 3+rnd()*5; for (let y = Math.max(0,cy-r|0); y < Math.min(AN,cy+r); y++) for (let x = Math.max(0,cx-r|0); x < Math.min(AN,cx+r); x++) d[y*AN+x] = Math.max(d[y*AN+x],Math.min(1,(1-Math.hypot(x-cx,y-cy)/r)*2)); } }
   else px((x,y) => { const t = Math.max(Math.abs(x),Math.abs(y)); return t < .7 ? 1 : t < .8 ? (.8-t)*10 : 0; });
   return { w: AN, h: AN, d: Uint8Array.from(d,v => Math.max(0,Math.min(1,v))*255) }; }
 const STOCK = [['pory','Pory'],['luska','Łuska'],['skala','Skała'],['rysy','Rysy'],['tkanina','Tkanina'],['kwadrat','Kwadrat']].map(([k,n]) => ({ k, n, get a() { return this._ || (this._ = procAlpha(k)); } }));
+/* Pędzle maski: ten sam silnik co pędzle własne, tylko zamalowują maskę. Wybrany działa też z Ctrl. */
+const MB = new Map([['mask','Zwykły'],['m-hard','Twardy',{},{ hard: .95, s: 1 }],['m-spray','Spray',{ sp: .5, jit: .55, jsize: .5, jstr: .4, rot: 'losowa', a: 'spray' },{ s: .8, hard: .3 }],['m-pory','Pory',{ sp: .95, rot: 'losowa', a: 'pory' },{ s: 1, hard: .3 }],['m-luska','Łuska',{ sp: 1.7, a: 'luska' },{ s: 1, hard: .7 }],['m-skala','Skała',{ sp: .8, rot: 'losowa', a: 'skala' },{ s: 1, hard: .3 }],['m-rysy','Rysy',{ sp: .7, rot: 'slad', a: 'rysy' },{ s: 1, hard: .5 }],['m-tkanina','Tkanina',{ sp: 1.7, a: 'tkanina' },{ s: 1, hard: .7 }],
+  ['m-blur','Rozmycie',{ blur: true },{ s: .6, hard: .2 }],['m-lasso','Lasso',{ area: 'lasso' },{ s: 1 }],['m-rect','Prostokąt',{ area: 'rect' },{ s: 1 }]].map(([id,name,o = {},v = {}]) => [id,{ ...dummy, id, name, base: 'mask', ...o, v }]));
+for (const [id,b] of MB) { const { v, a, blur, area } = b; delete b.v; delete b.a; delete b.blur; delete b.area; if (id === 'mask') continue; st.s[id] = v.s; st.hard[id] = v.hard || 0; if (a) b.alpha = a === 'spray' ? procAlpha('spray') : STOCK.find(q => q.k === a).a; Object.assign(runtime(b),{ k: 1, blur, area }); }
 const thumbs = new WeakMap();
 function thumb(a) { let u = thumbs.get(a); if (u) return u; const c = document.createElement('canvas'), S = 56; c.width = c.height = S; const g = c.getContext('2d'), im = g.createImageData(S,S); for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const v = a.d[(y*a.h/S|0)*a.w+(x*a.w/S|0)], i = (y*S+x)*4; im.data[i] = im.data[i+1] = im.data[i+2] = v; im.data[i+3] = 255; } g.putImageData(im,0,0); thumbs.set(a,u = c.toDataURL()); return u; }
 /* obraz -> alfa: jasne = wypukłe; tło i przezroczystość rozpoznajemy same */
@@ -1271,7 +1362,7 @@ const esc = s => s.replace(/[&<>"]/g,c => '&#'+c.charCodeAt(0)+';');
 function drawBrushes() { document.querySelectorAll('.br.own').forEach(e => e.remove()); for (const b of CB.values()) if (!b.draft) for (const host of ['#blist','#pop']) { const e = el('button','br own',brushIcon(b)+`<span>${esc(b.name)}</span>`+(host === '#pop' && b.key ? `<kbd>${b.key}</kbd>` : '')); e.dataset.b = b.id; e.title = b.name+(b.key ? ' '+tl`(B, potem ${b.key})` : '')+'.'+tr(' Podwójne kliknięcie otwiera edycję.'); e.onclick = () => brushClick(b.id,host,e); $(host).append(e); } ui.active(); }
 function addBrush(o, at) { const id = 'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), used = new Set([...BR.map(b => b[2]),...[...CB.values()].map(b => b.key)]), key = o.key && !used.has(o.key) ? o.key : [...'QGJLNRVYZOUX'].find(k => !used.has(k)) || '';
   const b = { ...dummy, ...o, id, key }; CB.set(id,b); st.s[id] = o.s ?? .3; st.hard[id] = o.hard ?? 0; runtime(b); return b; }
-function newBrush(o = {}) { if (edS) { leaveEd(); if (!TOOLS[st.tool]) st.tool = 'standard'; } const src = CB.get(st.tool), base = src ? src.base : ['smooth','mask'].includes(st.tool) && o.alpha ? 'standard' : st.tool; let n = CB.size+1; while ([...CB.values()].some(b => b.name === tl`Pędzel ${n}`)) n++;
+function newBrush(o = {}) { if (edS) { leaveEd(); if (!TOOLS[st.tool]) st.tool = 'standard'; } const src = CB.get(st.tool) || MB.get(st.tool), base = src && !(o.alpha && src.base === 'mask' && MB.has(src.id)) ? src.base : src || st.tool === 'smooth' && o.alpha ? 'standard' : st.tool; let n = CB.size+1; while ([...CB.values()].some(b => b.name === tl`Pędzel ${n}`)) n++;
   const b = addBrush({ ...(src || {}), base, sp: src ? src.sp : TOOLS[base].sp || .1, s: st.s[st.tool], hard: st.hard[st.tool], ...o, name: o.name || tl`Pędzel ${n}` }); drawBrushes(); setTool(b.id); openEd(); saveBrushes(); return b; }
 function edited(icon = true) { const b = CB.get(st.tool); if (!b) return; runtime(b); if (icon) drawBrushes(); ui.sync(); needHover = true; if (!b.draft) saveBrushes(); }
 /* ---------- zapis biblioteki ---------- */
@@ -1299,10 +1390,11 @@ async function setAlphaFrom(f) { try { const r = await imageAlpha(f), b = CB.get
    Pędzel wbudowany edytujemy na kopii roboczej (draft), która znika, jeśli jej nie zapiszesz. */
 let edS = null; const clone = b => { const p = plain(b); p.curve = p.curve && [...p.curve]; return p; }, sig = p => JSON.stringify({ ...p, alpha: null, draft: 0 }), changedEd = () => { const b = edS && CB.get(edS.id); if (!b) return false; const p = plain(b); return p.alpha !== edS.snap.alpha || sig(p) !== sig(edS.snap); };
 const freeName = n => { const base = n.replace(/ \d+$/,'').slice(0,20), used = new Set([...BR.map(b => b[1]),...BR.map(b => tr(b[1])),...[...CB.values()].filter(b => !b.draft).map(b => b.name)]); let k = 2; while (used.has(base+' '+k)) k++; return base+' '+k; };
+
 let lastClick = { id: null, t: -1e9 };
 function brushClick(id, host, e) { const n = performance.now(), dbl = host === '#blist' && lastClick.id === id && n-lastClick.t < 450; lastClick = { id, t: dbl ? -1e9 : n }; if (dbl) editBrush(id); else if (!(edS && CB.get(edS.id) && (edS.id === id || CB.get(edS.id).from === id))) setTool(id); if (small() && host === '#blist') { stick = null; sheet(''); } ui.closePop(); e.blur(); }
 function editBrush(id) { if (edS && (edS.id === id || (CB.get(edS.id) || {}).from === id)) return; if (CB.has(id)) { setTool(id); return openEd(); } draftFrom(id); }
-function draftFrom(id) { setTool(id); const src = CB.get(id), base = src ? src.base : id, name = freeName(src ? src.name : tr(BR.find(b => b[0] === id)[1])); const b = addBrush({ ...(src ? clone(src) : {}), base, sp: src ? src.sp : TOOLS[base].sp || .1, s: st.s[id], hard: st.hard[id], name, key: '', draft: true, from: id }); setTool(b.id); openEd(); }
+function draftFrom(id) { setTool(id); if (id === 'mask') id = st.tool; const src = CB.get(id) || MB.get(id), base = src ? src.base : id, name = freeName(src ? MB.has(id) ? tr('Maska')+' '+tr(src.name) : src.name : tr(BR.find(b => b[0] === id)[1])); const b = addBrush({ ...(src ? clone(src) : {}), base, sp: src ? src.sp : TOOLS[base].sp || .1, s: st.s[id], hard: st.hard[id], name, key: '', draft: true, from: id }); setTool(b.id); openEd(); }
 function openEd() { edS = { id: st.tool, snap: clone(CB.get(st.tool)) }; root.classList.add('ed-open'); $('#ed').hidden = false; $('#edb').scrollTop = 0; syncEd(); } function closeEd() { root.classList.remove('ed-open'); edS = null; $('#ed').hidden = true; }
 function dropDraft(b) { CB.delete(b.id); delete TOOLS[b.id]; delete st.s[b.id]; delete st.hard[b.id]; }
 function restoreSnap(b, snap) { Object.assign(b,snap,{ curve: snap.curve && [...snap.curve] }); st.s[b.id] = snap.s; st.hard[b.id] = snap.hard; runtime(b); }
@@ -1331,7 +1423,20 @@ function select(par, label, opts, get, set) { const l = el('label','sel',`${labe
   button(s,'Usuń pędzel',() => { const b = CB.get(st.tool); if (!b || !confirm(tl`Usunąć pędzel „${b.name}”? Tego nie da się cofnąć.`)) return; closeEd(); CB.delete(b.id); st.tool = b.base; setTool(b.base); delete TOOLS[b.id]; drawBrushes(); saveBrushes(); },'','w');
   $('#edsave').onclick = saveEd; $('#ednew').onclick = saveAsNew; $('#edno').onclick = cancelEd;
   $('#badd').onclick = () => { if (!(edS && CB.get(edS.id).draft)) draftFrom(st.tool); $('#badd').blur(); }; $('#bload').onclick = () => { $('#bfile').click(); $('#bload').blur(); }; $('#bfile').onchange = e => { brushFiles([...e.target.files]); e.target.value = ''; }; $('#afile').onchange = e => { if (e.target.files[0]) setAlphaFrom(e.target.files[0]); e.target.value = ''; }; }
-function syncEd() { const b = ed(); $('#edalpha').hidden = !usesAlpha(b); $('#edmode').hidden = !usesAlpha(b); $('#edrot').hidden = b.mode === 'stempel'; $('#edtrail').hidden = b.mode === 'stempel' || b.base === 'move'; $('#edown').hidden = $('#edsave').hidden = !!b.draft; if (b.draft !== undefined || b.id) $('#edt').textContent = b.draft ? tl`Na bazie: ${CB.get(b.from) ? CB.get(b.from).name : tr(BR.find(q => q[0] === b.from)[1])}` : tr('Edycja pędzla'); ui.sync(); }
+function syncEd() { const b = ed(); $('#edalpha').hidden = !usesAlpha(b); $('#edmode').hidden = !usesAlpha(b); $('#edrot').hidden = b.mode === 'stempel'; $('#edtrail').hidden = b.mode === 'stempel' || b.base === 'move'; $('#edown').hidden = $('#edsave').hidden = !!b.draft; if (b.draft !== undefined || b.id) $('#edt').textContent = b.draft ? tl`Na bazie: ${CB.get(b.from) ? CB.get(b.from).name : MB.has(b.from) ? tr('Maska')+', '+tr(MB.get(b.from).name) : tr(BR.find(q => q[0] === b.from)[1])}` : tr('Edycja pędzla'); ui.sync(); }
+
+/* ---------- panel maski ---------- */
+function maskUI(s) { const ic = { mask: '<svg viewBox="0 0 40 40"><defs><radialGradient id="mg"><stop offset=".3" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><circle cx="20" cy="20" r="17" fill="url(#mg)"/></svg>', 'm-hard': '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="#fff"/></svg>', 'm-blur': '<svg viewBox="0 0 40 40" class="l"><path d="M20 6c6 8 10 12 10 18a10 10 0 0 1-20 0c0-6 4-10 10-18z"/></svg>', 'm-lasso': '<svg viewBox="0 0 40 40" class="l"><path d="M14 30C2 26 6 9 21 9s18 14 6 19c-6 2.500-13 1-13-3s7-3 6 2-4 6-7 6" stroke-dasharray="3.500 3"/></svg>', 'm-rect': '<svg viewBox="0 0 40 40" class="l"><path d="M7 11h26v18H7z" stroke-dasharray="3.500 3"/></svg>' };
+  const g = el('div','mbs'); s.append(g); const pickM = id => { st.mb = id; setTool(id); }, mk = (id,img,name) => { const b = el('button','',`<i>${img}</i><span></span>`); b.lastChild.textContent = name; b.title = name; b.onclick = () => { pickM(id); b.blur(); }; b.ondblclick = () => { if (!TOOLS[id].area && !TOOLS[id].blur) editBrush(id); }; b.dataset.m = id; return b; };
+  for (const [id,b] of MB) g.append(mk(id,ic[id] || `<img alt="" src="${thumb(b.alpha)}">`,b.name));
+  const plus = el('button','','<i><svg viewBox="0 0 40 40" class="l"><path d="M20 10v20M10 20h20"/></svg></i><span>Nowy</span>'); plus.title = 'Własny pędzel maski: kształt, obraz, zachowanie śladu'; plus.onclick = () => { plus.blur(); draftFrom(TOOLS[maskId()].area || TOOLS[maskId()].blur ? 'm-hard' : maskId()); }; g.append(plus);
+  let sig0 = ''; syncs.push(() => { const L = [...CB.values()].filter(b => b.base === 'mask' && !b.draft), q = L.map(b => b.id+b.name+b.neg+(b.alpha ? thumb(b.alpha).length : 0)).join(); if (q !== sig0) { sig0 = q; g.querySelectorAll('.own').forEach(e => e.remove()); for (const b of L) { const e = mk(b.id,brushIcon(b),b.name); e.classList.add('own'); plus.before(e); } } const on = CB.has(st.tool) && CB.get(st.tool).draft && CB.get(st.tool).base === 'mask' ? null : maskId(); g.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on',b.dataset.m === on)); });
+  s.append(el('p','note','Wybrany pędzel działa też z Ctrl.')); s.lastChild.classList.add('no-phone');
+  slider(s,'Krycie maski',{ min: 0, max: 1, k: 100, get: () => st.mo, set: v => { st.mo = v; lookChanged(); }, fmt: pct, tip: 'Zmienia tylko wygląd. Maska chroni tak samo, także przy 0.' });
+  const sv = el('div','sb'); button(sv,'Zapisz maskę',saveMask,'Zapamiętuje bieżącą maskę. Przywrócisz ją po wyczyszczeniu.','w'); const list = el('div','sb'); sv.append(list); let sig1 = null;
+  syncs.push(() => { const N = mesh && mesh.smn || [], q = LANG+N.join('|'); if (q === sig1) return; sig1 = q; list.hidden = !N.length; list.replaceChildren(); N.forEach((n,i) => { const r = el('div','row sv'), a = button(r,'',() => maskOp('set',i),tr('Przywróć tę maskę')), x = button(r,'×',() => dropMask(i),tr('Usuń zapisaną maskę')); a.textContent = n; a.append(el('kbd','',tr('Przywróć'))); x.ariaLabel = tr('Usuń zapisaną maskę'); list.append(r); }); });
+  s.append(sv); }
+maskUI($('#maskui')); // panel powstaje wcześniej niż lista pędzli
 
 /* ---------- pędzle jako PNG: zwykły obraz wysokości, a ustawienia siedzą w metadanych iTXt ---------- */
 const CRC = (() => { const T = new Uint32Array(256); for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = c&1 ? 0xEDB88320^c>>>1 : c>>>1; T[i] = c; } return u => { let c = ~0; for (let i = 0; i < u.length; i++) c = T[(c^u[i])&255]^c>>>8; return ~c>>>0; }; })();
@@ -1360,7 +1465,7 @@ async function exportBrushes(list) { try { if (list.length === 1) return downloa
 const kv = { async get(k) { const d = await idb(); return new Promise((ok,no) => { const r = d.transaction('s').objectStore('s').get(k); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); },
   async set(k, v) { const d = await idb(); return new Promise((ok,no) => { const t = d.transaction('s','readwrite'); t.objectStore('s').put(v,k); t.oncomplete = () => ok(); t.onerror = t.onabort = () => no(t.error); }); } };
 let recent = [], sessionMeta = null;
-function shot() { try { render(); const c = document.createElement('canvas'), g = c.getContext('2d'), k = Math.min(cv.width/1.5,cv.height); c.width = 192; c.height = 128; g.drawImage(cv,(cv.width-k*1.5)/2,(cv.height-k)/2,k*1.5,k,0,0,192,128); return c.toDataURL('image/jpeg',.8); } catch (e) { return ''; } }
+function shot() { const q = quad; try { quad = false; usePane(act); render(); const c = document.createElement('canvas'), g = c.getContext('2d'), k = Math.min(cv.width/1.5,cv.height); c.width = 192; c.height = 128; g.drawImage(cv,(cv.width-k*1.5)/2,(cv.height-k)/2,k*1.5,k,0,0,192,128); return c.toDataURL('image/jpeg',.8); } catch (e) { return ''; } finally { quad = q; usePane(act); draw(); } }
 /* Pamiętamy uchwyt do pliku na dysku. Gdy przeglądarka go nie daje, trzymamy kopię pliku do 60 MB. */
 async function remember(name, src) { const e = { name, t: Date.now(), nf: mesh.nf, thumb: shot(), handle: src.handle || null, file: src.handle ? null : src.file && src.file.size < 6e7 ? src.file : null }; if (!e.handle && !e.file) return;
   const keep = []; for (const r of recent) { let same = r.name === name && !(r.handle && e.handle); if (r.handle && e.handle) try { same = await r.handle.isSameEntry(e.handle); } catch (_) {} if (!same) keep.push(r); } recent = [e,...keep].slice(0,6);
@@ -1386,7 +1491,7 @@ function showPeek() { const P = $('#peek'); if (!P || !peek.on) return; const t 
   const im = g.createImageData(N,N), B = m.base, K = m.shade, step = 2; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const xa = Math.max(0,x-step), xb = Math.min(N-1,x+step), ya = Math.max(0,y-step), yb = Math.min(N-1,y+step), dx = (Z[y*N+xb]-Z[y*N+xa])/(2*step), dy = (Z[yb*N+x]-Z[ya*N+x])/(2*step), l = 1/Math.sqrt(dx*dx+dy*dy+1), d = Math.max(0,(dx*.45+dy*.6+.66)*l), q = Math.min(1,d*1.05), h = Math.pow(Math.max(0,(dx*.25+dy*.33+.91)*l),24)*m.sp, o = (y*N+x)*4; for (let k = 0; k < 3; k++) im.data[o+k] = 255*Math.min(1,(K[k]+(B[k]-K[k])*q+h)); im.data[o+3] = 255; }
   g.putImageData(im,0,0); g.strokeStyle = inv ? '#ff4fe6' : '#ffffffb0'; g.lineWidth = D; g.beginPath(); g.arc(N/2,N/2,R*D,0,7); g.stroke();
   let p = ''; for (let i = 0; i <= 80; i++) { const x = i/80*2-1; p += (i ? 'L' : 'M')+(8+i*1.6).toFixed(1)+' '+(60-f(x*R*.999,al ? 0 : 0)*s*sg*48).toFixed(1); } $('#pk2').innerHTML = `<path d="M0 60H8M136 60H144" class="b"/><path d="${p}V60H8Z" class="f"/><path d="${p}"/>`;
-  const n = BR.find(q => q[0] === t); $('#pk3').textContent = b ? b.name : tr(n[1]); $('#pk4').innerHTML = [tl`Rozmiar ${Math.round(st.size)} px`+(st.size > 70 ? tl`, podgląd ${pct(R/st.size)}` : ''),tl`Siła ${pct(s)}`,tl`Twardość ${pct(hd)}`,tr(inv ? 'Wklęsły' : 'Wypukły')].join('<br>');
+  const n = BR.find(q => q[0] === t); $('#pk3').textContent = b ? MB.has(t) ? tr(b.name) : b.name : tr(n[1]); $('#pk4').innerHTML = [tl`Rozmiar ${Math.round(st.size)} px`+(st.size > 70 ? tl`, podgląd ${pct(R/st.size)}` : ''),tl`Siła ${pct(s)}`,tl`Twardość ${pct(hd)}`,tr((T.base || t) === 'mask' ? inv ? 'Odmaskowuje' : 'Maskuje' : inv ? 'Wklęsły' : 'Wypukły')].join('<br>');
   const r = $('#shelf').getBoundingClientRect(); P.hidden = false; P.style.left = (small() ? 62 : Math.max(8,Math.min(innerWidth-P.offsetWidth-8,r.left)))+'px'; P.style.top = document.body.classList.contains('clean') ? '10px' : '50px'; clearTimeout(peek.t); peek.t = setTimeout(function hide() { if (adj || document.querySelector('#shelf .sl:active')) peek.t = setTimeout(hide,500); else P.hidden = true; },1300); }
 
 /* ============================================================
@@ -1401,7 +1506,7 @@ function gestureState() { const [a,b] = [...fingers.values()]; return { x: (a.x+
 function planeAt(x, y) { const h = pick(x,y); if (h) return h.p; const [o,d] = ray(x,y), t = dot(sub(center,o),cam.F)/dot(d,cam.F); return addS(o,d,t > 0 ? t : cam.dist); }
 cv.addEventListener('pointerdown',e => { if (e.pointerType !== 'touch') return; e.preventDefault(); if (!mesh || busyOn || stroke && stroke.pen) return; if (document.activeElement) document.activeElement.blur(); if (root.classList.contains('sheet-brush')) { sheet(''); return; }
   try { cv.setPointerCapture(e.pointerId); } catch (_) {} const [x,y] = loc(e); if (!fingers.size) { tap = { n: 0, t: performance.now(), moved: false }; spent = false; } fingers.set(e.pointerId,{ x, y, x0: x, y0: y }); tap.n = Math.max(tap.n,fingers.size);
-  if (fingers.size === 1) { ptr = { x, y, in: true, type: 'touch', p: 1 }; if (navLock || fingerNav || !pick(x,y)) startNav(navLock || 'rotate',x,y,e.pointerId); else { beginStroke(e); stroke.touch = true; } return; }
+  if (fingers.size === 1) { ptr = { x, y, in: true, type: 'touch', p: 1 }; if (navLock || fingerNav || !TOOLS[cur()].area && !pick(x,y)) startNav(navLock || 'rotate',x,y,e.pointerId); else { beginStroke(e); stroke.touch = true; } return; }
   if (fingers.size === 2) { if (stroke) { if (performance.now()-stroke.t0 > 260 && stroke.far > 12) return; cancelStroke(); } if (nav) { nav = null; $('#pivot').hidden = true; } gest = gestureState(); gest.Q = planeAt(gest.x,gest.y); spent = true; ptr.in = false; hover(); ui.nav(null); } });
 cv.addEventListener('pointermove',e => { if (e.pointerType !== 'touch') return; const f = fingers.get(e.pointerId); if (!f) return; const [x,y] = loc(e); f.x = x; f.y = y; if (Math.hypot(x-f.x0,y-f.y0) > 9) tap.moved = true;
   if (stroke && stroke.id === e.pointerId) { ptr = { x, y, in: true, type: 'touch', p: 1 }; const c = e.getCoalescedEvents ? e.getCoalescedEvents() : []; (c.length ? c : [e]).forEach(sample); needHover = true; }
@@ -1419,7 +1524,7 @@ function setFinger(v) { fingerNav = v; fingerAsked = true; try { localStorage.se
 /* ---------- układ ---------- */
 function sheet(name) { const was = root.classList.contains('sheet-'+name); root.classList.remove('sheet-brush','sheet-side'); if (name && !was) root.classList.add('sheet-'+name); closeMenus(); barState(); }
 function setStick(v) { stick = stick === v ? null : v; ui.sync(); needHover = true; }
-function barState() { if (!$('#mbar')) return; const t = cur(), b = document.querySelector(`#blist [data-b="${CB.has(t) && CB.get(t).draft ? CB.get(t).from : t}"]`), act = document.querySelector(`#blist [data-b="${st.tool}"]`) || b; if (act) { const q = act.querySelector('svg,img'); $('#mb-brush i').innerHTML = q ? q.outerHTML : ''; $('#mb-brush span').textContent = act.querySelector('span').textContent; }
+function barState() { if (!$('#mbar')) return; const t = cur(), b = document.querySelector(`#blist [data-b="${shelfId(t)}"]`), act = document.querySelector(`#blist [data-b="${CB.has(st.tool) && !CB.get(st.tool).draft ? st.tool : shelfId(st.tool)}"]`) || b; if (act) { const q = act.querySelector('svg,img'); $('#mb-brush i').innerHTML = q ? q.outerHTML : ''; $('#mb-brush span').textContent = act.querySelector('span').textContent; }
   const on = { 'mb-smooth': stick === 'smooth', 'mb-mask': stick === 'mask', 'mb-inv': st.inv, 'mb-sym': st.sym, 'mb-brush': root.classList.contains('sheet-brush'), 'mb-side': root.classList.contains('sheet-side') }; for (const k in on) $('#'+k).setAttribute('aria-pressed',on[k]); }
 { const ic = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`, B = [['mb-brush','Pędzel','',() => sheet('brush')],['mb-smooth','Wygładź',ic('<path d="M3 15c3 0 3-5 6-5s3 5 6 5 3-3 6-3"/>'),() => setStick('smooth')],['mb-mask','Maska',ic('<rect x="5" y="5" width="14" height="14" rx="2"/><path d="M5 14L14 5M8 19L19 8M14 19l5-5"/>'),() => setStick('mask')],['mb-inv','Odwróć',ic('<path d="M3 9h4c3 0 3-5 5-5s2 5 5 5h4M3 15h4c3 0 3 5 5 5s2-5 5-5h4"/>'),() => { st.inv = !st.inv; ui.sync(); needHover = true; }],['mb-sym','Symetria',ic('<path d="M12 3v18" stroke-dasharray="2.500 3"/><path d="M8 7L3 17h5zM16 7l5 10h-5z"/>'),() => { st.sym = !st.sym; ui.sync(); needHover = true; }],['mb-side','Panel',ic('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.600"/><circle cx="8" cy="17" r="2.600"/>'),() => sheet('side')]];
   for (const [id,n,i,fn] of B) { const b = el('button','',`<i>${i}</i><span>${n}</span>`); b.id = id; b.onclick = () => { fn(); b.blur(); }; $('#mbar').append(b); } syncs.push(barState);
@@ -1437,7 +1542,7 @@ window.addEventListener('resize',layout); layout();
 { const close = ui.closeStart; ui.closeStart = () => { const was = !$('#start').hidden; close(); if (was && onPhone()) try { if (!localStorage.getItem('glina-wstep')) { localStorage.setItem('glina-wstep','1'); toast('Palec na modelu rzeźbi, obok modelu obraca. Dwa palce przesuwają i powiększają.',6500); } } catch (e) {} }; $('#sclose').onclick = () => ui.closeStart(); }
 
 $('#ver').textContent = 'v'+VERSION;
-resize(); cam.yaw = .6; cam.pitch = .35; basis(); prim('sphere'); ui.view('persp'); ui.sync(); ui.active(); requestAnimationFrame(loop); peek.on = true;
+resize(); prim('sphere'); ui.view(); ui.sync(); ui.active(); requestAnimationFrame(loop); peek.on = true;
 openStart(); restoreTex();
 capture(); $('#lang').value = LANG; applyLang();
 
